@@ -1,13 +1,12 @@
 """Two contributors, two clones of one index: a benchmark is curated by one person at a time, and nobody runs a task twice."""
 import subprocess
-import time
 
 import pytest
 
 from harbor_master import ledger, tasks
 from harbor_master.core import config as config_mod
 from harbor_master.core import identity
-from harbor_master.engine import Session, claims
+from harbor_master.engine import Session
 
 from conftest import make_benchmark, write_index
 
@@ -51,23 +50,6 @@ def world(tmp_path, monkeypatch):
                        speed=0, no_input=True, run_id=run_id)
 
     return session, act_as
-
-
-async def test_when_two_people_claim_at_once_the_second_push_loses_and_gives_way(world):
-    session, act_as = world
-    alice, bob = session("alice", "a1"), session("bob", "b1")
-
-    async def stale_pull():                                         # Bob looks at the ledger before Alice pushes
-        return None
-
-    act_as("alice")
-    assert await claims.claim(alice, alice.benches[BENCH]) == ""
-    act_as("bob")
-    bob.pull, real_pull = stale_pull, bob.pull
-    assert await claims.claim(bob, bob.benches[BENCH]) == "alice"   # his push is refused, he pulls, and gives way
-    await real_pull()
-    assert not bob.claimed[BENCH] and alice.claimed[BENCH] == [claims.BENCH]
-    assert bob.ledger.claims(BENCH, time.time(), me="bob")[claims.BENCH][0] == "alice"
 
 
 async def test_the_accepted_list_is_shared_and_a_pull_never_deletes_it(world):

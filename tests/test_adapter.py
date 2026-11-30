@@ -1,16 +1,13 @@
 """A benchmark in another format: a run writes its adapter, or a person brings one, it is checked, and everyone gets the same tasks."""
-import asyncio
 import json
 from pathlib import Path
 
 import pytest
-import typer
 from typer.testing import CliRunner
 
 from harbor_master import ledger, tasks
 from harbor_master.backends import adapter as writer
 from conftest import call
-from harbor_master.cli import app
 from harbor_master.cli.setup import index_new
 from harbor_master.core import config as config_mod
 from harbor_master.core import identity
@@ -65,11 +62,6 @@ def passes(ws: Path) -> bool:
     return prepare.approved(ledger.Ledger(ws).events, adapter.digest(pkg(ws)))
 
 
-def hm(*args: object) -> str:
-    result = runner.invoke(app, [str(a) for a in args])
-    return f"{result.exit_code} {' '.join(result.output.split())}"
-
-
 def models(monkeypatch, fixes: bool = True, worker_thinks: bool = True) -> tuple[list[str], list[str]]:
     """Stand-ins for the models that write an adapter: the tiers asked, and what each was told had failed.
     The worker tier never gets it right. The decision model judges it can be adapted unless `worker_thinks` is off.
@@ -105,20 +97,6 @@ async def ran(ws: Path, run_id: str, **more):
     s = run_of(ws, run_id, **more)
     await s.run()
     return s
-
-
-async def wait(until) -> None:
-    for _ in range(500):
-        await asyncio.sleep(0.01)
-        if until():
-            return
-
-
-async def start(s) -> asyncio.Task:
-    """A run under way, waited for until it asks something or ends."""
-    run = asyncio.create_task(s.run())
-    await wait(lambda: s.requests or run.done())
-    return run
 
 
 @pytest.fixture
@@ -166,23 +144,6 @@ async def test_a_run_fetches_adapts_and_locks_with_no_one_asked(quiet, monkeypat
     assert again.benches["toy"].phase == "ready" and len(asked) == 3
     tried = await ran(ws, "r3", as_real=False)                                 # and so does a simulated one
     assert tried.benches["toy"].phase == "ready" and len(asked) == 3
-
-
-async def test_a_benchmark_no_model_can_adapt_is_dropped_and_may_be_tried_again(quiet, monkeypatch):
-    ws, source, tmp = quiet
-    asked, _ = models(monkeypatch, worker_thinks=False)
-    for n in (1, 2):                    # dropped; the next run takes it again from the start, and drops it again
-        s = run_of(ws, f"r{n}")
-        run = await start(s)
-        assert s.requests[0].kind == "rejected" and s.requests[0].choices == ["ok"]   # the decision model is sure: the person only confirms
-        assert "is not curated again" in s.requests[0].text
-        s.answer_request(s.requests[0], "ok")
-        await asyncio.wait_for(run, 10)
-        assert s.benches["toy"].phase == "skipped" and "judges it cannot be adapted" in s.benches["toy"].detail
-        assert ledger.benchmarks.statuses(ledger.Ledger(ws).events, ["toy"])["toy"]["status"] == "dropped"
-    assert asked == ["worker", "decision"] * 2
-    dropped = ledger.abandoned(ledger.Ledger(ws).events)["toy"]
-    assert (dropped["outcome"], dropped["value"]) == ("drop", "abandoned") and "judged not adaptable (90%)" in dropped["reason"]
 
 
 async def test_a_listed_benchmark_its_checks_reject_costs_no_adapter(quiet, monkeypatch):

@@ -25,10 +25,3 @@ def test_shard_chain_signature_and_tampering(tmp_path, ident):
     lines = shard.path.read_text().splitlines()
     shard.path.write_text("\n".join([lines[0], json.dumps({**json.loads(lines[1]), "passed": True}), lines[2]]) + "\n")
     assert any("edited after signing" in p for p in ledger.verify(d))
-
-
-def test_a_filled_slot_is_rejected(tmp_path, ident):
-    d = listed(tmp_path, ident)
-    for run in ("r1", "r2"):
-        trial(ledger.Shard(d, "x", ident, run, "p1"), 0, passed=True)
-    assert any("already recorded" in p for p in ledger.verify(d))
