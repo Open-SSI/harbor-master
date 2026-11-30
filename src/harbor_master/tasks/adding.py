@@ -137,7 +137,19 @@ def from_found(ws: Path, ident, data: dict, id_: str = "") -> dict:
             raise
         entry = draft(ws, ident, data["repository"].strip(), "", id_)
     describe.merge(entry, data)
+    _data(entry, data)
     return keep(ws, entry)
+
+
+def _data(entry: dict, data: dict) -> None:
+    """The extra data sources the agent named, pinned. One that cannot be pinned is left out: the person sees the
+    draft, and can name it by hand (data: URL FILE)."""
+    try:
+        pinned = supported.pin_data(data.get("data"))
+    except ValueError:
+        return
+    if pinned:
+        entry["data"] = pinned
 
 
 async def refine(ws: Path, ident, entry: dict, note: str) -> tuple[dict, float]:
@@ -148,6 +160,7 @@ async def refine(ws: Path, ident, entry: dict, note: str) -> tuple[dict, float]:
     if not _same(data["repository"], entry.get("github", "")):
         return from_found(ws, ident, data), cost
     describe.merge(entry, data)
+    _data(entry, data)
     return keep(ws, entry), cost
 
 
@@ -250,6 +263,9 @@ def lines(entry: dict) -> list[tuple[str, str]]:
     under = "at its top" if entry.get("tasks") in (".", "") else f"under {entry.get('tasks')}"
     rows.append(("tasks", f"{entry.get('task_count')} Harbor tasks {under}" if entry.get("format") == "harbor"
                  else "not Harbor task folders: the first run writes an adapter"))
+    for d in entry.get("data") or []:
+        rows.append(("data", f"{', '.join(d.get('files') or []) or 'all of'} from {d['url']} ({d['commit'][:10]})"
+                             + (f", into {d['into']}" if d.get("into", ".") != "." else "")))
     return rows
 
 

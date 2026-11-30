@@ -14,6 +14,8 @@ from pathlib import Path
 REQUIRED = ("id", "name", "version", "released", "github", "ref", "commit", "tasks")
 PINNED = ".hm-pinned"       # in a source folder fetched as an archive: the commit it holds
 PREVIEW = ".hm-preview"     # in a source folder that holds only the small files, for a draft: a run downloads it all
+DATA = ".hm-data"           # in a source folder: the extra data sources fetched into it, as the entry named them
+ARCHIVES = (".tar.gz", ".tgz", ".tar", ".zip")
 SMALL = 512 * 1024          # the largest file a draft's light copy holds
 
 
@@ -121,7 +123,7 @@ def _hub_download(org: str, name: str, commit: str, repo: Path) -> bool:
         return False
 
 
-def _dataset(name: str, commit: str, repo: Path, small: bool = False) -> bool:
+def _dataset(name: str, commit: str, repo: Path, small: bool = False, only: list[str] | None = None) -> bool:
     """A Hugging Face dataset's files at one revision: each file as it is, not the pointer git keeps for a large one.
     With `small`, only the files up to SMALL each: a draft's light copy, which a run replaces with the whole.
     Raises ValueError for a gated dataset the token cannot read."""
@@ -130,7 +132,10 @@ def _dataset(name: str, commit: str, repo: Path, small: bool = False) -> bool:
     try:
         with _hf_open(f"https://huggingface.co/api/datasets/{name}/revision/{commit}?blobs=true", timeout=60) as r:
             siblings = json.load(r).get("siblings", [])
-        files = [f["rfilename"] for f in siblings if not small or (f.get("size") or 0) <= SMALL]
+        files = [f["rfilename"] for f in siblings if (not small or (f.get("size") or 0) <= SMALL)
+                 and (not only or f["rfilename"] in only)]
+        if only and len(files) < len(set(only)):
+            raise ValueError(f"{name} at {commit[:10]} has no file {', '.join(sorted(set(only) - set(files)))}")
         with tempfile.TemporaryDirectory(dir=repo.parent) as tmp:
             def one(rel: str) -> None:
                 target = (Path(tmp) / "d" / rel).resolve()
@@ -354,7 +359,67 @@ def fetch(entry: dict, sources: Path) -> Path:
     if head != entry["commit"]:
         raise ValueError(f"{repo} is at {head[:10] or 'no commit'}, not the pinned commit {entry['commit'][:10]} ({entry['ref']}). "
                          "Remove that folder and submit again.")
+    fetch_data(entry, repo)         # its tasks or data, where they are kept apart from its code
     return repo / entry["tasks"]
+
+
+def pin_data(items) -> list[dict]:
+    """Extra data sources pinned, from what the drafting agent or a person named: [{url, files, into}]. A benchmark
+    whose tasks live apart from its code (code on GitHub, tasks in a Hugging Face archive) names them here, and a run
+    fetches them into its source folder before an adapter runs, which has no network. Raises ValueError for one that
+    cannot be pinned."""
+    out = []
+    for item in items or []:
+        url = str(item.get("url", "")).strip().rstrip("/").removesuffix(".git")
+        if not url:
+            continue
+        if not (_huggingface(url) or _github(url)):
+            raise ValueError(f"{url}: extra data must come from a Hugging Face dataset or a GitHub repository")
+        _, commit = pin(url, str(item.get("ref", "")))
+        into = str(item.get("into") or ".").strip("/") or "."
+        if into.startswith("..") or "/../" in f"/{into}/":
+            raise ValueError(f"{into}: the data must go inside the benchmark's folder")
+        out.append({"url": url, "commit": commit, "files": [str(f) for f in item.get("files") or []], "into": into})
+    return out
+
+
+def fetch_data(entry: dict, repo: Path) -> None:
+    """Fetch the entry's extra data sources (pin_data) into the benchmark's folder, each at its pinned revision, and
+    unpack the archives among them where they were asked to go. Done once: the folder notes what it holds."""
+    import zipfile
+    specs = [d for d in entry.get("data") or [] if isinstance(d, dict) and d.get("url") and d.get("commit")]
+    stamp = json.dumps(specs, sort_keys=True)
+    if not specs or ((repo / DATA).is_file() and (repo / DATA).read_text() == stamp):
+        return
+    for spec in specs:
+        url, commit = spec["url"], spec["commit"]
+        into = (repo / spec.get("into", ".")).resolve()
+        if into != repo.resolve() and repo.resolve() not in into.parents:
+            raise ValueError(f"{spec.get('into')}: the data must go inside the benchmark's folder")
+        with tempfile.TemporaryDirectory(dir=repo) as tmp:      # inside it, so that the screen sees the download move
+            got = Path(tmp) / "d"
+            dataset, where = _huggingface(url), _github(url)
+            ok = (_dataset(dataset, commit, got, only=spec.get("files") or None) if dataset else
+                  _archive(*where, commit, got) if where else False)
+            if not ok:
+                raise ValueError(f"Could not download its data from {url} at {commit[:10]}.")
+            into.mkdir(parents=True, exist_ok=True)
+            for f in sorted(p for p in got.rglob("*") if p.is_file() and p.name not in (PINNED, PREVIEW)):
+                if f.name.endswith((".tar.gz", ".tgz", ".tar")):
+                    with tarfile.open(f) as tar:
+                        tar.extractall(into, filter="data")
+                elif f.suffix == ".zip":
+                    with zipfile.ZipFile(f) as z:
+                        for member in z.namelist():
+                            target = (into / member).resolve()
+                            if target != into and into not in target.parents:
+                                raise ValueError(f"{member} in {f.name} is outside the benchmark's folder")
+                        z.extractall(into)
+                else:
+                    target = into / f.relative_to(got)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.move(str(f), str(target))
+    (repo / DATA).write_text(stamp)
 
 
 def discard_dropped(ws: Path, names: list[str] | None = None) -> list[str]:

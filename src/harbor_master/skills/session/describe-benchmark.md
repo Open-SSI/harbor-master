@@ -38,6 +38,7 @@ Return:
 - access: whether the tasks themselves can be downloaded. public: anyone can download them with what grades them (answers, tests). A private set kept beside public tasks that ship everything is still public. gated: only after asking for access or agreeing to terms. held_out: what can be downloaded lacks what grades it, or is only a sample, while the benchmark's own tasks are kept private. unknown when no source says.
 - best_reported: the best share of its tasks that any model or agent is reported to solve, from its paper or leaderboard, as a number from 0 to 1; -1 when none is reported.
 - assessed_from: one sentence on where the last five came from.
+- data: only when the repository's README says its tasks or data are downloaded from somewhere else (for example, code on GitHub with the tasks in a Hugging Face archive): each place as {url, files}, where url is written like repository and files lists the exact file names to take there (an archive is unpacked into the repository's top folder). Empty when the repository holds its own tasks.
 - sources: the addresses of the pages these came from, at most five.
 
 If the person said something, it overrides the sources: change what they asked, and keep the rest of the draft as it is.

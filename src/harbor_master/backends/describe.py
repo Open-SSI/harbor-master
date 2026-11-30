@@ -24,7 +24,7 @@ GRADING = ["programmatic", "llm_judge", "human", "none", "unknown"]
 SOLUTIONS = ["all", "some", "none", "unknown"]
 ACCESS = ["public", "gated", "held_out", "unknown"]
 SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["repository", "release", *EDITABLE, *ASSESSED, "sources"],
+    "type": "object", "additionalProperties": False, "required": ["repository", "release", *EDITABLE, *ASSESSED, "data", "sources"],
     "properties": {"repository": {"type": "string", "description": "the plain address to download it from, or empty"},
                    "release": {"type": "string", "description": "the newest release tag, or empty"},
                    "name": {"type": "string"}, "description": {"type": "string"}, "paper": {"type": "string"},
@@ -37,6 +37,10 @@ SCHEMA = {
                    "access": {"type": "string", "enum": ACCESS},
                    "best_reported": {"type": "number", "description": "the best share of tasks any model or agent is reported to solve, 0 to 1, or -1"},
                    "assessed_from": {"type": "string", "description": "one sentence: where those five came from"},
+                   "data": {"type": "array", "maxItems": 3, "description": "where its tasks or data are kept apart from the repository, else empty",
+                            "items": {"type": "object", "additionalProperties": False, "required": ["url", "files"],
+                                      "properties": {"url": {"type": "string"},
+                                                     "files": {"type": "array", "items": {"type": "string"}}}}},
                    "sources": {"type": "array", "items": {"type": "string"}, "maxItems": 5}},
 }
 PAPER = re.compile(r"https?://(?:arxiv\.org/(?:abs|pdf)/[\w.\-/]+|doi\.org/[\w.\-/()]+|openreview\.net/forum\?id=[\w\-]+)")
@@ -78,13 +82,21 @@ def merge(entry: dict, data: dict) -> dict:
 def direct(entry: dict, text: str) -> bool:
     """A reply written as `paper: URL`, one to a line, is taken as it stands. Anything else needs the agent."""
     found = {}
+    data = []
     for line in (ln for ln in text.splitlines() if ln.strip()):
-        m = re.match(r"\s*(name|description|paper|released|license|homepage)\s*[:=]\s*(.+)$", line, re.I)
+        m = re.match(r"\s*(name|description|paper|released|license|homepage|data)\s*[:=]\s*(.+)$", line, re.I)
         if m is None:
             return False
-        found[m.group(1).lower()] = m.group(2).strip()
+        if m.group(1).lower() == "data":        # data: URL [FILE ...], its tasks where they are kept apart from its code
+            url, *files = m.group(2).split()
+            data.append({"url": url, "files": files})
+        else:
+            found[m.group(1).lower()] = m.group(2).strip()
     merge(entry, found)
-    return bool(found)
+    if data:
+        from ..tasks import supported
+        entry["data"] = supported.pin_data(data)
+    return bool(found or data)
 
 
 def _lines(entry: dict, keys) -> str:
