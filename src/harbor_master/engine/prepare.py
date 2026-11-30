@@ -89,7 +89,7 @@ async def confirm_drop(s: Session, bench: BenchState, why: str, gate: str, recor
 def approved(events, digest: str) -> bool:
     """An adapter may be used when someone on the contributor list signed that this very version passed its checks."""
     return any(e["type"] == "decision" and e.get("stage") == "adapt" and e.get("outcome") == "pass" and e.get("digest") == digest
-               for e in events)
+               and e.get("checks") == adapter_mod.CHECKS for e in events)       # passed under the checks of this version
 
 
 def foreign(entry: dict | None) -> bool:
@@ -196,17 +196,18 @@ async def check(adapter_dir: Path, source: Path, work: Path, entry: dict, sandbo
     `cfg` in a real run, the worker tier reads the benchmark and a few tasks: tasks that run but are not the
     benchmark's own (its data left out, a zero-shot or multiple-choice variant in place of its agentic setting) fail."""
     say("running the adapter, checking the tasks it writes, and running it again to see it writes the same ones")
-    problems, notes, out = await asyncio.to_thread(adapter_mod.check, adapter_dir, source, work, entry.get("task_count"), sandbox)
+    problems, notes, out = await asyncio.to_thread(adapter_mod.check, adapter_dir, source, work, entry.get("task_count"), sandbox, limits)
     say(f"the adapter's code checks failed: {problems[0][:200]}" if problems else
         f"the adapter wrote {len(adapter_mod.find_tasks(out))} tasks, the same on a second run" + "".join(f"; {n}" for n in notes))
     if not problems and oracle:
         problems = await oracle_problems(out, oracle, work / "harbor", limits, say)
-    if not problems and oracle and cfg is not None:
-        say("the worker model reads the benchmark and a few tasks, to check they are the benchmark's own")
+    only_fit = all(p.startswith(adapter_mod.UNFIT) for p in problems)     # the tasks are there: the review reads them too
+    if only_fit and oracle and cfg is not None:
+        say("the worker model reads the benchmark and a few tasks, to check they are the benchmark's own and fit what they need")
         try:
-            unfaithful, cost, tokens = await writer.fidelity(cfg, entry, source, out, notes)
+            unfaithful, cost, tokens = await writer.fidelity(cfg, entry, source, out, notes + problems)
             usage("worker", cost, tokens)
-            problems = [unfaithful] if unfaithful else []
+            problems = problems + ([unfaithful] if unfaithful else [])
             say(f"not the benchmark's own: {unfaithful[:200]}" if unfaithful else "the tasks are the benchmark's own")
         except (RuntimeError, NotImplementedBackend) as err:
             notes.append(f"whether the tasks are the benchmark's own was not checked: {str(err)[:160]}")
@@ -242,7 +243,7 @@ def record(append: Callable[..., dict], cfg: Config, adapter_dir: Path, built: B
     model = cfg.tier(built.tier).model if built.tier in ("worker", "frontier") else ""
     return append("decision", digest=adapter_mod.digest(adapter_dir) if adapter_dir.exists() else "none", stage="adapt", gate="adapter",
                   tier=built.tier, model=model, value=f"{built.tasks} tasks" if outcome == "pass" else "abandoned", outcome=outcome,
-                  cost=built.cost, skill=built.skill, oracle_checked=oracle, rounds=built.rounds, reason=reason)
+                  cost=built.cost, skill=built.skill, oracle_checked=oracle, rounds=built.rounds, reason=reason, checks=adapter_mod.CHECKS)
 
 
 # ----- inside a run -----

@@ -70,9 +70,11 @@ async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: st
     """One session of the worker tier, or of the frontier tier when the worker's adapter keeps failing.
     Returns its typed reply, what it cost, its tokens, and the skill's tag."""
     skill = skills.load(SKILL)
+    limits = (f"This index builds each image in at most {cfg.triage.max_build_seconds} s and runs each verifier in at most "
+              f"{cfg.triage.max_verifier_seconds} s; it drops a task whose verifier needs longer.")
     again = ("A first version of the adapter did not pass these checks. Return every file again, corrected:\n" + feedback) if feedback else ""
     reply = await sessions.ask(cfg.tier(tier), skill.system,
-                             skill.fill(benchmark=about(entry), layout=layout(source_dir), guide=harbor_guide(), feedback=again),
+                             skill.fill(benchmark=about(entry), layout=layout(source_dir), guide=harbor_guide(), feedback=again, limits=limits),
                              SCHEMA, cwd=source_dir, max_turns=40)
     return reply.data, reply.cost, reply.tokens, skill.tag
 
@@ -80,20 +82,33 @@ async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: st
 FIDELITY = "adapt/check-fidelity"
 FIDELITY_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["verdict", "found"],
-    "properties": {"verdict": {"type": "string", "enum": ["faithful", "inputs_missing", "setting_changed"]},
+    "properties": {"verdict": {"type": "string", "enum": ["faithful", "inputs_missing", "setting_changed", "unfit"]},
                    "found": {"type": "string", "description": "The files read, what the benchmark gives and asks, what the tasks do."}},
 }
 
 
-def sample(out_dir: Path, n: int = 3, limit: int = 1500) -> str:
-    """A few generated tasks, spread over the set, as text: each one's instruction, environment and reference solution."""
+def _category(d: Path) -> str:
+    import tomllib
+    try:
+        meta = tomllib.loads((d / "task.toml").read_text()).get("metadata") or {}
+    except (OSError, tomllib.TOMLDecodeError):
+        return ""
+    return str(meta.get("category") or meta.get("field") or meta.get("type") or "")
+
+
+def sample(out_dir: Path, n: int = 3, limit: int = 1500, most: int = 6) -> str:
+    """A few generated tasks as text: one of each category the tasks name (up to `most`), else spread over the set.
+    Each one's instruction, task.toml, environment, test and reference solution."""
     from ..tasks.intake import find_tasks
     made = find_tasks(out_dir)
-    picked = sorted({made[i * len(made) // n] for i in range(n)}) if made else []
+    first = {}
+    for d in made:
+        first.setdefault(_category(d), d)
+    picked = sorted(first.values())[:most] if len(first) > 1 else (sorted({made[i * len(made) // n] for i in range(n)}) if made else [])
     parts = []
     for d in picked:
         parts.append(f"### {d.name}")
-        for rel in ("instruction.md", "environment/Dockerfile", "solution/solve.sh"):
+        for rel in ("instruction.md", "task.toml", "environment/Dockerfile", "tests/test.sh", "solution/solve.sh"):
             f = d / rel
             parts.append(f"--- {rel}\n" + (f.read_text(errors="replace")[:limit] if f.is_file() else "(none)"))
         parts.append("--- files: " + ", ".join(sorted(str(p.relative_to(d)) for p in d.rglob("*") if p.is_file())[:30]))
@@ -109,7 +124,8 @@ async def fidelity(cfg: Config, entry: dict, source_dir: Path, out_dir: Path, no
                                FIDELITY_SCHEMA, cwd=source_dir, max_turns=20)
     verdict, found = reply.data.get("verdict", ""), reply.data.get("found", "")
     said = {"inputs_missing": "the tasks do not give the solver the data, files or tools the benchmark gives it",
-            "setting_changed": "the tasks ask something other than the benchmark's own setting"}.get(verdict, "")
+            "setting_changed": "the tasks ask something other than the benchmark's own setting",
+            "unfit": "the tasks do not ask for what they need, or tell the solver what is not so"}.get(verdict, "")
     return (f"{said}: {found[:1200]}" if said else ""), reply.cost, reply.tokens
 
 

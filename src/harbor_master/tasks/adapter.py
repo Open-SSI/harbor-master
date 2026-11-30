@@ -16,6 +16,7 @@ network and the standard library only, with the benchmark's pinned source mounte
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import os
 import re
@@ -252,7 +253,55 @@ def inspect(out_dir: Path, expected: int | None = None) -> tuple[list[str], list
     return problems, notes
 
 
-def check(adapter_dir: Path, source_dir: Path, work: Path, expected: int | None = None, sandbox: bool = True) -> tuple[list[str], list[str], Path]:
+CHECKS = "2"     # what an adapter's approval was checked for: an approval made under other checks is checked again
+UNFIT = "unfit: "    # how a problem of fit begins: the tasks are there, and the review still reads them
+OFFLINE = re.compile(r"\byou (?:have|will have|get) no (?:internet|network)\b|\b(?:internet|network)(?: access)? is (?:not available|unavailable|"
+                     r"disabled|blocked|off)\b|\bthere is no (?:internet|network)\b|\byou are offline\b|\bwithout (?:internet|network) access\b",
+                     re.I)
+
+
+def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]]:
+    """Whether each task asks for what it needs and claims only what it enforces. A claim the task does not enforce is a
+    problem, sent back to the model that wrote the adapter. The resources by category, and the timeouts over this
+    index's limits, are notes, read by the review that follows."""
+    problems, notes, kinds, offline, over_build, over_verify = [], [], {}, [], 0, 0
+    limits = limits or {}
+    for d in find_tasks(out_dir):
+        try:
+            cfg = tomllib.loads((d / "task.toml").read_text())
+        except (OSError, tomllib.TOMLDecodeError):
+            continue
+        env, meta = cfg.get("environment") or {}, cfg.get("metadata") or {}
+        if OFFLINE.search((d / "instruction.md").read_text(errors="replace")) and env.get("network_mode") != "no-network" \
+                and not env.get("allow_internet") is False:
+            offline.append(d.name)
+        image = (d / "environment" / "Dockerfile").read_bytes() if (d / "environment" / "Dockerfile").is_file() else b""
+        kind = str(meta.get("category") or meta.get("field") or meta.get("type") or "all")
+        kinds.setdefault(kind, set()).add((env.get("gpus", 0), env.get("memory_mb", ""), hashlib.sha256(image).hexdigest()[:8]))
+        kinds[kind + "#n"] = kinds.get(kind + "#n", 0) + 1
+        if limits.get("max_build_seconds") and float(env.get("build_timeout_sec", 0) or 0) > limits["max_build_seconds"]:
+            over_build += 1
+        if limits.get("max_verifier_seconds") and float((cfg.get("verifier") or {}).get("timeout_sec", 0) or 0) > limits["max_verifier_seconds"]:
+            over_verify += 1
+    if offline:
+        problems.append(f"{UNFIT}{len(offline)} tasks (such as {', '.join(offline[:3])}) tell the solver it has no internet or network access, "
+                        "but their task.toml leaves the network open. Claim only what the task enforces: drop the claim and state the "
+                        "benchmark's own rule instead (for example, not to look up the answers)")
+    names = sorted(k for k in kinds if not k.endswith("#n"))
+    if names:
+        notes.append("resources by category: " + "; ".join(
+            f"{k} ({kinds[k + '#n']} tasks): " + ", ".join(f"gpus {g}, memory {m or '-'} MB, image {i}" for g, m, i in sorted(kinds[k], key=str))
+            for k in names[:8]))
+    if over_build:
+        notes.append(f"{over_build} tasks allow an image build longer than this index's {limits['max_build_seconds']} s: such a build fails "
+                     "its trials, so keep each image to what its tasks need")
+    if over_verify:
+        notes.append(f"{over_verify} tasks allow a verifier longer than this index's {limits['max_verifier_seconds']} s: the screen drops them")
+    return problems, notes
+
+
+def check(adapter_dir: Path, source_dir: Path, work: Path, expected: int | None = None, sandbox: bool = True,
+          limits: dict | None = None) -> tuple[list[str], list[str], Path]:
     """Everything that can be checked without a model or an agent: the layout, a run, the tasks it writes,
     and that a second run writes the same ones. Returns the problems, the notes, and the generated tasks."""
     out = work / "tasks"
@@ -263,6 +312,9 @@ def check(adapter_dir: Path, source_dir: Path, work: Path, expected: int | None 
     if not ok:
         return [f"it failed when run: {said or 'no output'}"], [], out
     problems, notes = inspect(out, expected)
+    if not problems:
+        more, said = fit(out, limits)
+        problems, notes = problems + more, notes + said
     if not problems:
         again = work / "again"
         ok, said = generate(adapter_dir, source_dir, again, sandbox)
