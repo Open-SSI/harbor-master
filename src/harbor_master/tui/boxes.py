@@ -403,6 +403,8 @@ def add_dropped(s, entry: dict, checked: list) -> dict:
              reason=(why[:1].lower() + why[1:]).splitlines()[0][:160], digest_override=checks_mod.key(entry))
     if not entry.get("made_up"):
         ledger_mod.benchmarks.write_list(s.ws)
+    from ..tasks import supported
+    supported.discard_dropped(s.ws, [entry["id"]])      # its light copy: nobody curates it
     return entry
 
 

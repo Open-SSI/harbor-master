@@ -308,9 +308,16 @@ async def ready(s: Session, bench: BenchState) -> bool:
     if entry is None or (not foreign(entry) and bench.path != Path() and bench.path.exists()):
         return True
     real = ledger_mod.Ledger(ws).events             # the index's own ledger, whatever kind of run this is
-    bench.phase, bench.detail = "fetch", "downloading it at its pinned release"
     STAGE.set("adapt")
     sources = config_mod.local(ws) / "sources"
+    bench.phase, bench.detail = "fetch", "downloading its small files, for the checks"
+    try:        # the cheap checks on the whole benchmark, on a light copy: one they reject is never downloaded whole
+        light = await asyncio.to_thread(tasks_mod.supported.preview, entry, sources)
+    except (ValueError, subprocess.CalledProcessError, OSError) as err:
+        return _skip(bench, f"could not be fetched: {str(getattr(err, 'stderr', '') or err).strip()[:160]}", "fetch_failed")
+    if not await checked(s, bench, entry, light):
+        return False
+    bench.phase, bench.detail = "fetch", "downloading it at its pinned release"
     watching = asyncio.create_task(_downloading(bench, sources / entry["id"]))
     try:
         source = await asyncio.to_thread(tasks_mod.supported.fetch, entry, sources)
@@ -318,8 +325,6 @@ async def ready(s: Session, bench: BenchState) -> bool:
         return _skip(bench, f"could not be fetched: {str(getattr(err, 'stderr', '') or err).strip()[:160]}", "fetch_failed")
     finally:
         watching.cancel()
-    if not await checked(s, bench, entry, source):       # the cheap checks on the whole benchmark, before anything costly
-        return False
     if not s.simulate:          # before anything is adapted or screened: can its tasks run here at all
         from ..tasks import environments
         bench.detail = "checking that its tasks' container images are public"

@@ -378,6 +378,8 @@ class Session:
         while not self.benches and not self.quitting:      # started with none: the screen asks which one to curate
             await asyncio.sleep(0.1)
         self._started = True
+        from ..tasks import supported
+        await asyncio.to_thread(supported.discard_dropped, self.ws)     # what an earlier run dropped, and left downloaded
         self._shared_tasks = [asyncio.create_task(shared.run_shared(self, b)) for b in self.benches.values()]
         self._workers = [asyncio.create_task(self._cell_loop(c)) for c in self.cells]
         await self._until_done()

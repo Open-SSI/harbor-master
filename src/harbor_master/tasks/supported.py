@@ -38,6 +38,30 @@ def _huggingface(url: str) -> str | None:
     return m.group(1) if m else None
 
 
+def _hf_token() -> str | None:
+    """A token that can read gated Hugging Face datasets: HF_TOKEN, else the one `hf auth login` saved."""
+    from ..core import keys
+    if keys.get("HF_TOKEN"):
+        return keys.get("HF_TOKEN")
+    home = Path(os.environ.get("HF_HOME") or Path.home() / ".cache/huggingface")
+    try:
+        return Path(os.environ.get("HF_TOKEN_PATH") or home / "token").read_text().strip() or None
+    except OSError:
+        return None
+
+
+def _hf_open(url: str, timeout: float):
+    """Open a Hugging Face address, with the token when there is one."""
+    token = _hf_token()
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"} if token else {}),
+                                  timeout=timeout)
+
+
+def _gated(name: str) -> str:
+    return (f"The dataset {name} is gated: open https://huggingface.co/datasets/{name} and accept its terms (or ask for "
+            "access), then sign in with `hf auth login` or put a token in HF_TOKEN in secrets.env, and paste the link again.")
+
+
 HUB = "https://hub.harborframework.com/datasets/"
 
 
@@ -97,23 +121,40 @@ def _hub_download(org: str, name: str, commit: str, repo: Path) -> bool:
         return False
 
 
-def _dataset(name: str, commit: str, repo: Path) -> bool:
-    """A Hugging Face dataset's files at one revision: each file as it is, not the pointer git keeps for a large one."""
+def _dataset(name: str, commit: str, repo: Path, small: bool = False) -> bool:
+    """A Hugging Face dataset's files at one revision: each file as it is, not the pointer git keeps for a large one.
+    With `small`, only the files up to SMALL each: a draft's light copy, which a run replaces with the whole.
+    Raises ValueError for a gated dataset the token cannot read."""
+    import urllib.error
+    import urllib.parse
     try:
-        with urllib.request.urlopen(f"https://huggingface.co/api/datasets/{name}/revision/{commit}", timeout=60) as r:
-            files = [s["rfilename"] for s in json.load(r).get("siblings", [])]
+        with _hf_open(f"https://huggingface.co/api/datasets/{name}/revision/{commit}?blobs=true", timeout=60) as r:
+            siblings = json.load(r).get("siblings", [])
+        files = [f["rfilename"] for f in siblings if not small or (f.get("size") or 0) <= SMALL]
         with tempfile.TemporaryDirectory(dir=repo.parent) as tmp:
-            for rel in files:
+            def one(rel: str) -> None:
                 target = (Path(tmp) / "d" / rel).resolve()
                 if Path(tmp).resolve() not in target.parents:
                     raise OSError(f"{rel} is outside the dataset")
                 target.parent.mkdir(parents=True, exist_ok=True)
-                with urllib.request.urlopen(f"https://huggingface.co/datasets/{name}/resolve/{commit}/{rel}", timeout=120) as response, \
+                with _hf_open(f"https://huggingface.co/datasets/{name}/resolve/{commit}/{urllib.parse.quote(rel)}",
+                              timeout=120) as response, \
                         target.open("wb") as out:
                     shutil.copyfileobj(response, out, 1 << 20)
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(8) as pool:         # one at a time, a dataset of many small files takes minutes
+                list(pool.map(one, files))
+            (Path(tmp) / "d").mkdir(exist_ok=True)
             shutil.move(str(Path(tmp) / "d"), str(repo))
         (repo / PINNED).write_text(commit + "\n")
+        if small:
+            (repo / PREVIEW).write_text(f"files up to {SMALL // 1024} KB only; {len(siblings) - len(files)} larger ones are left out\n")
         return True
+    except urllib.error.HTTPError as err:
+        shutil.rmtree(repo, ignore_errors=True)
+        if err.code in (401, 403):
+            raise ValueError(_gated(name)) from None
+        return False
     except (OSError, ValueError, KeyError):
         shutil.rmtree(repo, ignore_errors=True)
         return False
@@ -205,11 +246,17 @@ def preview(entry: dict, sources: Path) -> Path:
     downloads the rest (fetch). A folder on this machine, or a Hugging Face dataset, is fetched in full. A fetch whose
     connection stalls is started again. Returns the tasks folder; raises ValueError when it could not be read."""
     repo, url, commit = sources / entry["id"], entry["github"], entry["commit"]
-    if Path(url).exists() or _huggingface(url) or _hub(url):
+    if Path(url).exists() or _hub(url):
         return fetch(entry, sources)
     if repo.exists() and _at(repo) == commit:
         return repo / entry["tasks"]
     shutil.rmtree(repo, ignore_errors=True)
+    if _huggingface(url):
+        sources.mkdir(parents=True, exist_ok=True)
+        if not _dataset(_huggingface(url), commit, repo, small=True):
+            raise ValueError(f"Could not download the dataset {_huggingface(url)} at {commit[:10]} from Hugging Face. "
+                             "Paste the link again to try once more.")
+        return repo / entry["tasks"]
     try:
         repo.mkdir(parents=True)
         _git_in(repo, "init", "--quiet")
@@ -310,6 +357,26 @@ def fetch(entry: dict, sources: Path) -> Path:
     return repo / entry["tasks"]
 
 
+def discard_dropped(ws: Path, names: list[str] | None = None) -> list[str]:
+    """Delete what was downloaded for each benchmark that stands dropped in the index's own ledger (a simulated drop
+    deletes nothing): its copy in sources/, and the tasks an adapter made from it. A run that takes it again downloads
+    it again. With `names`, only those are looked at. Returns the benchmarks whose files were deleted."""
+    from ..core import config as config_mod
+    from ..ledger.fold import abandoned
+    from ..ledger.store import Ledger
+    gone = abandoned(Ledger(ws).events)
+    local, out = config_mod.local(ws), []
+    for name in sorted(gone if names is None else set(names) & set(gone)):
+        if not re.fullmatch(r"[\w.-]+", name) or name in (".", ".."):
+            continue
+        folders = [f for f in (local / "sources" / name, local / "adapted" / name) if f.exists()]
+        for folder in folders:
+            shutil.rmtree(folder, ignore_errors=True)
+        if folders:
+            out.append(name)
+    return out
+
+
 def committed(entry: dict, repo: Path) -> str:
     """The date of the pinned commit, as YYYY-MM-DD: from the clone, or from GitHub for an archive. "" when unknown."""
     if (repo / ".git").exists():
@@ -325,7 +392,7 @@ def committed(entry: dict, repo: Path) -> str:
     if not url:
         return ""
     try:
-        with urllib.request.urlopen(url, timeout=30) as r:
+        with (_hf_open(url, timeout=30) if dataset else urllib.request.urlopen(url, timeout=30)) as r:
             data = json.load(r)
         return (data["commit"]["committer"]["date"] if where else data["lastModified"])[:10]
     except (OSError, KeyError, ValueError):
@@ -345,10 +412,18 @@ def pin(url: str, ref: str = "") -> tuple[str, str]:
     if _hub(url):
         version = _hub_version(*_hub(url), ref)
         return str(version.get("revision") or ref or "latest"), version["content_hash"]
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}        # a login prompt nobody sees would wait out the timeout
+    dataset, token = _huggingface(url), _hf_token()
+    if dataset and token:       # passed in the environment, not the command line, where other users could read it
+        import base64       # Hugging Face's git takes the token as a password, not as a bearer token
+        env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.extraHeader",
+                   GIT_CONFIG_VALUE_0="Authorization: Basic " + base64.b64encode(f"hf:{token}".encode()).decode())
     try:
-        out = subprocess.run(["git", "ls-remote", "--symref", url], capture_output=True, text=True, timeout=120)
+        out = subprocess.run(["git", "ls-remote", "--symref", url], capture_output=True, text=True, timeout=120, env=env)
     except subprocess.TimeoutExpired:
         raise ValueError(f"{url} did not answer.") from None
+    if out.returncode and dataset and re.search(r"Username|401|403|restricted|gated", out.stderr):
+        raise ValueError(_gated(dataset))
     if out.returncode:
         raise ValueError(f"Could not read {url}: {(out.stderr.strip().splitlines() or ['git failed'])[-1]}")
     rows = [line.split("\t") for line in out.stdout.splitlines() if "\t" in line]

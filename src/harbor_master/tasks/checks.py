@@ -15,6 +15,7 @@ are graded as the agent read it, how far it is solved, and its license.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -95,6 +96,11 @@ def grading(entry: dict, source, cfg: Config) -> tuple[str, str]:
             return FAIL, f"none of the {len(tasks)} tasks read has tests: nothing grades a submission"
         if tasks and tested < len(tasks):
             return WARN, f"{tested} of the {len(tasks)} tasks read have tests"
+        judged = sum(_judged(d) for d in _sample_dirs(root))
+        if judged and not cfg.triage.allow_llm_judge_verifier:
+            if judged == tested:
+                return FAIL, f"every one of the {tested} tasks read is graded by a language model, which its tests call"
+            return WARN, f"{judged} of the {tested} tasks read are graded by a language model, which their tests call: those are dropped"
     if root is not None and value in ("programmatic", "", "unknown") or value == "programmatic":
         return PASS, "a script or test suite decides" + (": every one of the tasks read has tests" if root is not None else said)
     if value == "llm_judge" and cfg.triage.allow_llm_judge_verifier:
@@ -176,6 +182,22 @@ def images(entry: dict, source, cfg: Config) -> tuple[str, str]:
                       f"only when its adapter runs them. {len(found['public'])} of the {looked} looked up are public")
     return PASS, (f"{len(found['public'])} of the {looked} looked up are public"
                   + (f", and {len(found['unknown'])} could not be told" if found["unknown"] else "") + ": none is refused")
+
+
+JUDGE = re.compile(r"llm[_ -]?judge|\b(?:import|from) (?:anthropic|openai|litellm)\b|from google import genai|google\.genai"
+                   r"|\b(?:ANTHROPIC|OPENAI|GEMINI)_API_KEY\b", re.I)
+
+
+def _judged(task: Path) -> bool:
+    """Whether a task's tests call a language model to grade: a judge script, or a model provider's library or key."""
+    tests = task / "tests"
+    files = [f for f in tests.rglob("*") if f.is_file() and f.suffix != ".pyc" and f.stat().st_size <= 256 * 1024] if tests.is_dir() else []
+    return any(JUDGE.search(f.name) or JUDGE.search(f.read_text(errors="ignore")) for f in files)
+
+
+def _sample_dirs(root: Path) -> list[Path]:
+    from .intake import find_tasks
+    return find_tasks(root)[:SAMPLE]
 
 
 def _sample(root: Path) -> list:

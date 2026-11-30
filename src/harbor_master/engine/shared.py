@@ -50,6 +50,8 @@ async def run_shared(s: Session, bench: BenchState) -> None:
     if bench.phase == "skipped":        # which benchmark a run left out, and why, is part of the record
         s.note_skip(bench)
     s.flush_usage(bench.id)
+    from ..tasks import supported
+    await asyncio.to_thread(supported.discard_dropped, s.ws, [bench.id])      # dropped: its downloaded files are not needed
 
 
 ASK_FIRST = ("fetch_failed", "adapter_failed", "model_error", "not_harbor_format", "no_task_passed")   # rejections a person confirms

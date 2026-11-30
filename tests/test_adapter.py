@@ -131,6 +131,7 @@ def toy(tmp_path, monkeypatch):
     (source / "questions.jsonl").write_text("".join(json.dumps({"id": f"q{i}", "ask": f"What is {i} + {i}?", "answer": str(2 * i)}) + "\n"
                                                   for i in (3, 1, 2)))
     monkeypatch.setattr(tasks.supported, "fetch", lambda entry, sources: source)       # no network: the source is here
+    monkeypatch.setattr(tasks.supported, "preview", lambda entry, sources: source)
     assert call(index_new, "demo", ws, "", "", str(tmp_path / "store")).startswith("0 ")
     ledger.benchmarks.add(ws, identity.load(), config_mod.load(ws).protocol, ENTRY)
     return ws, source, tmp_path
