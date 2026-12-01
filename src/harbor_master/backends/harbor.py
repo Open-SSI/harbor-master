@@ -395,6 +395,48 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
         return _built[key], said
 
 
+GPU_PROBE = r"""
+nvidia-smi -L >/dev/null 2>&1 || { echo "nvidia-smi sees no GPU inside the container"; exit 1; }
+PY=$(command -v python3 || command -v python || true)
+[ -n "$PY" ] || exit 0
+"$PY" -c '
+import sys
+try:
+    import torch
+except Exception:
+    sys.exit(0)
+try:
+    torch.zeros(1, device="cuda")
+except Exception as err:
+    print(("PyTorch %s (built for CUDA %s) cannot use the GPU: %s" % (torch.__version__, torch.version.cuda, err)).splitlines()[0][:400])
+    sys.exit(1)
+'
+"""
+
+
+async def gpu_probe(task_dir: Path) -> str:
+    """For a task that asks for a GPU: start its image with the GPU and check that it can be used there, by nvidia-smi
+    and, when the image has PyTorch, by PyTorch itself. A library built for a newer CUDA than this machine's driver
+    runs fails here, before any trial. Returns what went wrong, or "" (also when the image could not be built: the
+    reference check reports that)."""
+    if own_limit(task_dir, "environment", "gpus") <= 0:
+        return ""
+    image, _ = await prebuild(task_dir)
+    if not image:
+        return ""
+    try:
+        proc = await asyncio.create_subprocess_exec("docker", "run", "--rm", "--gpus", "all", "--entrypoint", "sh", image, "-c",
+                                                    GPU_PROBE, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+                                                    stderr=asyncio.subprocess.STDOUT)
+        out, _ = await asyncio.wait_for(proc.communicate(), 300)
+    except (OSError, asyncio.TimeoutError) as err:
+        return f"the GPU check could not run: {type(err).__name__}"
+    if proc.returncode == 0:
+        return ""
+    said = [line for line in out.decode(errors="replace").splitlines() if line.strip()]
+    return (said[-1] if said else "the GPU check failed")[:400]
+
+
 def _from_image(task_dir: Path, image: str, scratch: Path) -> Path:
     """A copy of the task that starts from `image` instead of building: its files hard-linked where they can be, and
     its task.toml naming the image. The task itself, and its digest, are left as they are."""

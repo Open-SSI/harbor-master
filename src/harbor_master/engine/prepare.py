@@ -150,6 +150,28 @@ async def oracle_problems(out: Path, n: int, jobs: Path, limits: dict | None = N
     return found
 
 
+async def gpu_problems(out: Path, say: Callable[[str], None] = lambda text: None) -> list[str]:
+    """For each image whose tasks ask for a GPU, one task: can its image use this machine's GPU? A tool the agent is
+    given on a GPU that cannot reach it would run, if at all, far too slowly, and a CPU fallback hides that."""
+    from ..backends import harbor
+    seen, found = set(), []
+    for task_dir in tasks_mod.find_tasks(out):
+        dockerfile = task_dir / "environment" / "Dockerfile"
+        if harbor.own_limit(task_dir, "environment", "gpus") <= 0 or not dockerfile.is_file():
+            continue
+        key = dockerfile.read_bytes()
+        if key in seen:
+            continue
+        seen.add(key)
+        say(f"checking that {task_dir.name}'s image can use this machine's GPU: its image is built first, if it is not yet")
+        why = await harbor.gpu_probe(task_dir)
+        if why:
+            from ..tasks.environments import gpu_note
+            found.append(f"{task_dir.name} asks for a GPU, but its image cannot use this machine's: {why}. {gpu_note()} Never "
+                         "work around it by falling back to the CPU: install a build that runs here")
+    return found
+
+
 def _kind(task_dir: Path) -> str:
     """A task's category as its task.toml names it, to take the kinds of task in turn. "" when it names none."""
     try:
@@ -239,6 +261,8 @@ async def check(adapter_dir: Path, source: Path, work: Path, entry: dict, sandbo
     problems, notes, out = await asyncio.to_thread(adapter_mod.check, adapter_dir, source, work, entry.get("task_count"), sandbox, limits)
     say(f"the adapter's code checks failed: {problems[0][:200]}" if problems else
         f"the adapter wrote {len(adapter_mod.find_tasks(out))} tasks, the same on a second run" + "".join(f"; {n}" for n in notes))
+    if not problems and oracle:
+        problems = await gpu_problems(out, say)
     if not problems and oracle:
         problems = await oracle_problems(out, oracle, work / "harbor", limits, say, notes)
     only_fit = all(p.startswith(adapter_mod.UNFIT) for p in problems)     # the tasks are there: the review reads them too

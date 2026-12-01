@@ -253,7 +253,7 @@ def inspect(out_dir: Path, expected: int | None = None) -> tuple[list[str], list
     return problems, notes
 
 
-CHECKS = "4"     # what an adapter's approval was checked for: an approval made under other checks is checked again
+CHECKS = "5"     # what an adapter's approval was checked for: an approval made under other checks is checked again
 UNFIT = "unfit: "    # how a problem of fit begins: the tasks are there, and the review still reads them
 OFFLINE = re.compile(r"\byou (?:have|will have|get) no (?:internet|network)\b|\b(?:internet|network)(?: access)? is (?:not available|unavailable|"
                      r"disabled|blocked|off)\b|\bthere is no (?:internet|network)\b|\byou are offline\b|\bwithout (?:internet|network) access\b",
