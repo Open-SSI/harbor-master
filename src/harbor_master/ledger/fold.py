@@ -19,6 +19,7 @@ class TaskState:
     cost: float = 0.0
     verdicts: list[dict] = field(default_factory=list)
     accepted_digest: str = ""   # the version that was accepted: a later version of the task does not replace it unseen
+    cut_digest: str = ""        # the version the final cut took out: a different version may be curated again
 
 
 CUT = ("cut", "restore")     # the verdicts of the final cut, which only the owner or a lead signs
@@ -32,7 +33,12 @@ def fold(events: Iterable[dict]) -> dict[str, TaskState]:
             # Two records describe a whole benchmark at once: what was submitted, and what was selected.
             if e["type"] == "submission":
                 for task_id, info in e.get("tasks", {}).items():
-                    states.setdefault(task_id, TaskState(task_id, e["benchmark"])).digest = info.get("digest", "")
+                    st = states.setdefault(task_id, TaskState(task_id, e["benchmark"]))
+                    st.digest = info.get("digest", "")
+                    if st.status == "cut" and st.digest and st.digest != st.cut_digest:
+                        # A cut takes out one version. A different one, such as the adapter now writes, is curated
+                        # again from the start, and gets in only by its own accept verdict.
+                        st.status, st.reason, st.verdicts = "in_progress", "", []
             elif e["type"] == "decision" and e.get("gate") == "ranking":
                 for name, _, picked in e.get("ranking", []):
                     st = states.setdefault(f"{e['benchmark']}/{name}", TaskState(f"{e['benchmark']}/{name}", e["benchmark"]))
@@ -65,7 +71,7 @@ def fold(events: Iterable[dict]) -> dict[str, TaskState]:
         elif t == "verdict" and e.get("value") in CUT:
             # The final cut: the owner or a lead takes an accepted task out of the index, or puts it back.
             if e["value"] == "cut" and s.status == "accepted":
-                s.status, s.reason = "cut", e.get("reason", "")
+                s.status, s.reason, s.cut_digest = "cut", e.get("reason", ""), e.get("digest", s.accepted_digest)
             elif e["value"] == "restore" and s.status == "cut":
                 s.status, s.reason = "accepted", ""
         elif t == "verdict" and s.status == "cut":
