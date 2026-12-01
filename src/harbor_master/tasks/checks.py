@@ -8,7 +8,8 @@ why it is rejected, and the person confirms that it is listed as dropped. When a
 checks are asked before its adapter is built, so that an unfit benchmark never costs an adapter.
 
 A check passes, warns, fails, or cannot tell. Only a failure rejects. A benchmark is rejected when its tasks are not for
-agents (multiple choice, question answering, short answer) or not public (held out, or gated behind a request), or on
+agents (multiple choice, question answering, short answer) or not public (held out, or gated behind a request, unless
+the gate lets anyone in at once with no terms and the license allows republishing, which only warns), or on
 hard evidence: the files of the release (no tests), a registry that refuses every image, or a
 release date before the cutoff, which the person sees in the draft and can correct. The rest only warns: how its tasks
 are graded as the agent read it, how far it is solved, and its license.
@@ -147,10 +148,38 @@ def access(entry: dict, source, cfg: Config) -> tuple[str, str]:
             return WARN, (f"{gated} of its {len(tasks)} tasks need credentials from whoever runs them, such as a token for a "
                           "gated dataset: those are dropped one by one, and the public ones are curated")
     if value == "gated":            # the download itself is behind a request, whatever its tasks read
-        return FAIL, "its tasks are downloaded only after asking for access: they are not public"
+        return gate(entry)
     if value == "public" or source is not None:
         return PASS, "anyone can download its tasks" + (": its release was downloaded here" if source is not None else "")
     return UNKNOWN, "no source said whether its tasks can be downloaded"
+
+
+def gate(entry: dict) -> tuple[str, str]:
+    """A gated benchmark. An automatic gate with no conditions, on an open license, lets anyone in at once, and the
+    license lets the index republish the tasks: it warns. Every other gate keeps them private, so it fails."""
+    from .supported import hf_gate
+    found = hf_gate(str(entry.get("github", "")))
+    name = str(entry.get("license", "")).strip()
+    if found == {}:
+        return PASS, "the Hugging Face Hub shows no gate on it: anyone can download its tasks"
+    if not found:
+        return FAIL, "its tasks are downloaded only after asking for access: they are not public"
+    if found["mode"] != "auto":
+        return FAIL, "its owners approve each request for access by hand: its tasks are not public"
+    if found["conditions"]:
+        return FAIL, "its gate asks you to agree to terms of its own before downloading: the index cannot republish its tasks"
+    if not open_license(name):
+        return FAIL, f"its gate lets anyone in, but its license ({name or 'none found'}) does not let the index republish its tasks"
+    return WARN, ("its files sit behind an automatic gate with no terms, which lets anyone in at once, and its license "
+                  f"({name}) allows republishing: it is curated. The index's copy of its tasks is public, which undoes the "
+                  "gate" + (", and they keep its license" if "-SA" in name.upper() else ""))
+
+
+def open_license(name: str) -> bool:
+    key = name.strip().upper()
+    if not key or "-NC" in key or "-ND" in key:
+        return False
+    return key in OPEN or key.startswith(("GPL", "BSD", "CC-BY"))
 
 
 def solved(entry: dict, source, cfg: Config) -> tuple[str, str]:

@@ -59,6 +59,24 @@ def _hf_open(url: str, timeout: float):
                                   timeout=timeout)
 
 
+def hf_gate(address: str) -> dict | None:
+    """How a Hugging Face dataset is gated, from the Hub's own record: {} when it is not, else {"mode": "auto" or
+    "manual", "conditions": the card's extra terms or form fields}. None when the address is not a Hugging Face dataset
+    or the Hub cannot be read."""
+    name = _huggingface(address)
+    if name is None:
+        return None
+    try:
+        with _hf_open(f"https://huggingface.co/api/datasets/{name}", timeout=20) as r:
+            info = json.load(r)
+    except (OSError, ValueError):
+        return None
+    if not info.get("gated"):
+        return {}
+    card = info.get("cardData") or {}
+    return {"mode": str(info["gated"]), "conditions": [k for k in ("extra_gated_prompt", "extra_gated_fields") if card.get(k)]}
+
+
 def _gated(name: str) -> str:
     return (f"The dataset {name} is gated: open https://huggingface.co/datasets/{name} and accept its terms (or ask for "
             "access), then sign in with `hf auth login` or put a token in HF_TOKEN in secrets.env, and paste the link again.")
