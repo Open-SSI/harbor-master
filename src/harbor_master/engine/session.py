@@ -23,6 +23,17 @@ from . import claims, shared, stages
 from .state import BENCH, MAX_CELLS, STAGE, STAGES, BenchState, CellState, Request
 
 
+def free_gb() -> float:
+    """Free space, in GB, on the disk Docker keeps its images, build cache and containers on."""
+    import shutil
+    for where in ("/var/lib/docker", "/"):
+        try:
+            return shutil.disk_usage(where).free / 2**30
+        except OSError:
+            continue
+    return float("inf")
+
+
 class Session:
     def __init__(self, workspace: Path, cfg: Config, ident: Identity, benchmarks: dict[str, dict],
                  simulate: bool = False, speed: float = 1.0, no_input: bool = False, run_id: str | None = None,
@@ -66,6 +77,7 @@ class Session:
             harbor_mod.on_build = lambda name, text: self.note_recent("build", name, text)
         from ..backends import harbor as harbor_mod
         harbor_mod.max_builds = cfg.run.max_builds                 # images built at once
+        harbor_mod.min_free_gb = cfg.run.min_free_gb               # the disk a build must leave free
         harbor_mod.more_agent_hosts = list(cfg.run.agent_hosts)      # a model served where this version does not know
         self.assumed: set[str] = getattr(self.backend, "assumed", set())    # stages whose results are assumed, not run
         self.ledger.accept_assumed = bool(self.assumed)     # a real run never reuses a made-up result
@@ -251,6 +263,13 @@ class Session:
         `tell(text)`, when given, is told once if the trial has to wait, and again when it starts."""
         told = False
         try:
+            low = False
+            while (free := free_gb()) < self.cfg.run.min_free_gb:     # a full disk fails everything running at once
+                if tell and not low:
+                    low = True
+                    tell(f"waiting for disk space: {free:.0f} GB free, below run.min_free_gb ({self.cfg.run.min_free_gb:g} GB) "
+                         "in hm.toml. Trials that finish free theirs")
+                await asyncio.sleep(30)
             while self.containers_used >= self.max_containers or (     # the limit can change while the run goes on
                     gpu and self.gpu_containers_used >= self.cfg.run.max_gpu_containers):
                 if tell and not told:
@@ -527,8 +546,10 @@ class Session:
             title = str((task.meta.get("task") or {}).get("title") or "")
             self.note_recent("started", task.task_id, f"in work cell {cell.n}" + (f": {title}" if title else ""))
             bench = self.benches[task.benchmark]
+            finished = False
             try:
                 await stages.process(self, cell, task)
+                finished = True
             except asyncio.CancelledError:
                 if not cell.stopping:
                     raise
@@ -547,6 +568,8 @@ class Session:
             finally:
                 bench.done += 1
                 cell.task, cell.detail, cell.stage, cell.attention = None, "", 0, False
+            if finished and not self.simulate:      # its report is written or it is dropped: its image is not needed again
+                await self._release_image(task)
             # Its records stay on this machine until there is something for others: a report to review.
             reported = self.board(task).get("status") == "report_ready"
             self.flush_board(task)
@@ -555,6 +578,16 @@ class Session:
                 if reported:
                     await self.publish(f"a report on {task.name} to review")
                 await claims.renew(self)
+
+    async def _release_image(self, task: Task) -> None:
+        """Delete a finished task's image, keeping its Dockerfile's base while a task still to run builds from it."""
+        from ..backends import harbor as harbor_mod
+        pending = [t for t in [*self.queue, *(c.task for c in self.cells)] if t is not None and t is not task]
+        others = {harbor_mod.dockerfile_key(t.path) for t in pending if getattr(t, "path", None)}
+        with contextlib.suppress(Exception):
+            gone = await asyncio.to_thread(harbor_mod.release_image, task.path, others)
+            if gone:
+                self.note_recent("checked", task.task_id, f"finished: its image is deleted to free disk ({gone[0].split(':')[0]})")
 
     def _check_config(self) -> None:
         """The settings on disk must not change during a run. This run keeps the protocol it started

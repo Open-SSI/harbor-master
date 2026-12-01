@@ -50,6 +50,7 @@ class TrialResult:
     checksum: str = ""         # Harbor's own task checksum, when Harbor ran it
     artifact: str = ""         # where the trial's files are
     error: str = ""            # an infrastructure failure, as opposed to a wrong answer
+    ended: str = ""            # how the agent ended when Harbor still graded its work, such as its time limit: not an error
     job: str = ""              # Harbor's working folder for this run. Not recorded: it is packed or removed
     exit_code: int | None = None   # how the solution script or agent itself ended, as Harbor wrote it; None when unknown
 

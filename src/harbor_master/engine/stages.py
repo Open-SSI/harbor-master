@@ -201,7 +201,8 @@ async def trial(s: Session, task: Task, purpose: str, agent: str, model: str, in
                     passed=result.passed, reward=result.reward, tokens_in=result.tokens_in,
                     tokens_out=result.tokens_out, cost=result.cost, container_seconds=round(result.seconds, 1),
                     verifier_seconds=round(result.verifier_seconds, 1), task_checksum=result.checksum,
-                    artifact=result.artifact, error=result.error)
+                    artifact=result.artifact, error=result.error,
+                    **({"ended": result.ended} if result.ended else {}))
 
 
 async def stage_verify(s: Session, cell: CellState, task: Task, rounds: int):
@@ -469,7 +470,8 @@ async def stage_difficulty(s: Session, cell: CellState, task: Task, rounds: int)
         minutes = (e.get("container_seconds") or 0) / 60
         s.note_recent("checked", task.task_id, f"difficulty try {r + 1} of {d.trials} by {entry.agent} ({entry.model}): "
                       + (f"scored {score:.3f}" if scored else "passed" if e["passed"] else "failed")
-                      + (f" after {minutes:.0f} min" if minutes >= 1 else "") + (f", {e['error'][:80]}" if e.get("error") else ""))
+                      + (f" after {minutes:.0f} min" if minutes >= 1 else "") + (f", {e['error'][:80]}" if e.get("error") else "")
+                      + (f", graded as it stood: {e['ended'][:60]}" if e.get("ended") else ""))
         result = difficulty.outcome(passes, fails, n_total, d.max_pass_rate, need)
         if result and d.early_stop and not scored:     # a scored task's mark needs every trial: it never stops early
             settled.set()

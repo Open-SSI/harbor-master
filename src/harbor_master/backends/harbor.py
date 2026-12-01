@@ -6,6 +6,7 @@ result.json, including the agent version that actually ran and Harbor's task che
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import io
 import json
@@ -44,6 +45,19 @@ def explain(err: dict | None, limit: int = 1200) -> str:
     shown = causes if len(causes) <= 5 else [*causes[:3], "...", *causes[-2:]]     # the first error says why; the last says where
     text = f"{err.get('exception_type', 'Error')}: {head}" + (" | " + " | ".join(shown) if shown else "")
     return text[:limit]
+
+
+def graded(err: dict | None) -> bool:
+    """Whether Harbor still graded the agent's work after this ending, so that its reward stands: the agent ran out of
+    time or of context, exited non-zero, or refused, as Harbor's own error policy says. Not an infrastructure failure."""
+    if not err:
+        return False
+    try:
+        from harbor.models.trial.error_policy import ERROR_POLICIES
+    except ImportError:
+        return err.get("exception_type") == "AgentTimeoutError"
+    policy = ERROR_POLICIES.get(str(err.get("exception_type") or ""))
+    return bool(policy and policy.should_grade and policy.has_valid_reward)
 
 
 def binary() -> str:
@@ -448,6 +462,15 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
         limit = own_limit(task_dir, "environment", "build_timeout_sec", HARBOR_BUILD_DEFAULT)
         name = f"{_benchmark_of(task_dir)}/{task_dir.name}"
         tell = (lambda text: on_build(name, text)) if on_build else (lambda text: None)
+        from ..tasks.model import data_gb
+        need = min_free_gb + 2 * (data_gb(task_dir) or 0)      # a build holds its data twice: packed and unpacked
+        told = False
+        while (free := shutil.disk_usage("/").free / 2**30) < need:
+            if not told:
+                told = True
+                tell(f"waiting for disk space to build: {free:.0f} GB free, it needs about {need:.0f} GB "
+                     f"(twice its {data_gb(task_dir) or 0:.0f} GB of data, and run.min_free_gb kept free)")
+            await asyncio.sleep(30)
         slots = _build_slots()
         if slots.locked():          # another image is building. This task's trials have not started, so no clock runs
             tell("waiting for another image to finish building first: builds share this machine's bandwidth and disk")
@@ -456,6 +479,7 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
 
 
 max_builds = 1                       # images built at once: set from hm.toml's run.max_builds when a run starts
+min_free_gb = 40.0                   # the free disk a build leaves: set from hm.toml's run.min_free_gb
 _slots: tuple[asyncio.AbstractEventLoop, asyncio.Semaphore] | None = None
 
 
@@ -466,6 +490,24 @@ def _build_slots() -> asyncio.Semaphore:
     if _slots is None or _slots[0] is not loop:
         _slots = (loop, asyncio.Semaphore(max(1, max_builds)))
     return _slots[1]
+
+
+def release_image(task_dir: Path, others: set[str]) -> list[str]:
+    """Delete the image built for a task that is finished, its report written or the task dropped: no trial runs from
+    it again, and a task's image can hold tens of GB. Its Dockerfile's base image goes too unless `others`, the
+    Dockerfile keys of tasks still to run, still need its layers. Returns the tags deleted."""
+    import subprocess
+    dkey, ckey = dockerfile_key(task_dir), context_key(task_dir)
+    if not dkey:
+        return []
+    tags = [f"hm-env-{dkey}-{ckey}:latest"] + ([] if dkey in others else [f"hm-env-{dkey}:base"])
+    gone = []
+    for tag in tags:
+        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+            if subprocess.run(["docker", "rmi", tag], capture_output=True, timeout=300, check=False).returncode == 0:
+                gone.append(tag)
+    _built.pop(f"{dkey}-{ckey}", None)
+    return gone
 
 
 async def _build(dockerfile: Path, dkey: str, key: str, tag: str, base: str, cache: list[str], limit: float,
@@ -785,7 +827,8 @@ async def _run_once(task_dir, jobs_dir, agent, model, agent_kwargs, with_keys, t
         cost=cost, seconds=_seconds(r.get("agent_execution")),
         agent_version=str((r.get("agent_info") or {}).get("version") or ""),
         verifier_seconds=_seconds(r.get("verifier")), checksum=str(r.get("task_checksum") or ""),
-        artifact=str(results[0].parent), error=explain(err), job=str(job), exit_code=exit_code)
+        artifact=str(results[0].parent), error="" if graded(err) else explain(err),
+        ended=explain(err) if graded(err) else "", job=str(job), exit_code=exit_code)
 
 
 def with_solution(task_dir: Path, files: dict[str, str], scratch: Path) -> Path:
