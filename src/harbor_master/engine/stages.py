@@ -184,12 +184,14 @@ async def trial(s: Session, task: Task, purpose: str, agent: str, model: str, in
     if prior is not None:
         return prior
     gpu = own_limit(task.path, "environment", "gpus") > 0
-    result = await s.container(run(), gpu)
+    label = f"{purpose} try {index + 1} by {agent}" + (f" ({model})" if model else "")
+    tell = lambda text: s.note_recent("trial", task.task_id, f"{label}: {text}")  # noqa: E731
+    result = await s.container(run(), gpu, tell)
     s.trial_cost += result.cost
     from .prepare import NO_START, PULL, SLOW
     while result.error and not any(r.search(result.error) for r in (PULL, SLOW, NO_START)) and await s.failed(
             task.name, f"{purpose} trial {index + 1}" + (f" of {agent} with {model}" if model else ""), result.error):
-        result = await s.container(run(), gpu)       # the person chose to try it again
+        result = await s.container(run(), gpu, tell)       # the person chose to try it again
         s.trial_cost += result.cost
     from . import claims
     with contextlib.suppress(Exception):        # a finished trial is progress: the benchmark's claim is kept alive
@@ -556,8 +558,9 @@ async def adopt(s: Session, cell: CellState, task: Task) -> tuple[str, str]:
 async def stage_audit(s: Session, cell: CellState, task: Task, rounds: int):
     prior = s.ledger.decision(task.digest, "audit", "quality", s.protocol)
     if prior is not None and prior["outcome"] != "escalate":
-        return {"accept": ("ok", ""), "fix": ("fix", "design")}.get(
-            prior["value"], ("ok", "") if prior["value"] == "unsure" and not task.has_solution else ("drop", "broken"))
+        # What was decided stands as it was recorded. Recomputing it from the verdict would undo it on a version that
+        # gained a reference solution: an "unsure" audit let a task with none go on, and it must not drop it after.
+        return {"pass": ("ok", ""), "fix": ("fix", "design")}.get(prior["outcome"], ("drop", "broken"))
     t0 = enter(cell, STAGE_NO["audit"], "reading how the worker agent failed")
     d = await s.backend.audit(task, rounds)
     tiers = [d.tier]
