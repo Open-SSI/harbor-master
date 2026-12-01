@@ -108,9 +108,13 @@ async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: st
     from ..tasks.environments import gpu_note
     limits = (f"This index runs each verifier in at most {cfg.triage.max_verifier_seconds} s, on a CPU, and drops a task whose "
               "grading needs longer or a GPU. " + gpu_note() + " " + trial_limits(cfg) + " Write in each task.toml, under "
-              "[metadata], data_mb: the megabytes of input data its image downloads or copies in, from the benchmark's "
-              "own manifests or files (0 when it brings in none), so that a machine with less disk leaves out the tasks it "
-              "cannot hold.")
+              "[metadata], data_mb: the megabytes of input data its image downloads or copies in, added up by the adapter's "
+              "code from the benchmark's own manifests or files (0 when it brings in none), so that a machine with less disk "
+              "leaves out the tasks it cannot hold. Never a guess, and never the disk a task asks for (storage_mb). The "
+              "adapter runs with no network: when the sizes or another small file it needs are only online, list each in "
+              "fetch.txt at the adapter's root, one per line, its https URL, a space, and a path. Harbor-Master downloads "
+              "them before the adapter runs (at most 200 files, 50 MB each), and the adapter reads each from "
+              "<source-dir>/.hm-fetched/<path>.")
     again = ("Earlier versions of the adapter did not pass these checks, the newest last. Return every file again, corrected, "
              "and fix every one of them, not only the newest:\n" + feedback) if feedback else ""
     if feedback and existing:

@@ -160,6 +160,46 @@ def structure(adapter_dir: Path) -> list[str]:
     return found
 
 
+FETCH = "fetch.txt"         # at an adapter's root: small online files it reads, one per line, "URL PATH"
+FETCHED = ".hm-fetched"     # where they are put, inside the source folder the adapter reads
+FETCH_FILES, FETCH_BYTES = 200, 50 << 20
+
+
+def fetch_listed(adapter_dir: Path, source_dir: Path) -> str:
+    """Download the files an adapter lists in fetch.txt into its source folder's .hm-fetched/, each once. An adapter
+    runs with no network, so a manifest or a list of file sizes that is only online reaches it this way, and every run
+    reads the same copy. Returns what is wrong, or ""."""
+    import urllib.request
+    listed = adapter_dir / FETCH
+    if not listed.is_file():
+        return ""
+    lines = [ln.split() for ln in listed.read_text().splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    if len(lines) > FETCH_FILES:
+        return f"{FETCH} lists {len(lines)} files: at most {FETCH_FILES}"
+    root = (source_dir / FETCHED).resolve()
+    for parts in lines:
+        if len(parts) != 2 or not parts[0].startswith("https://"):
+            return f"each line of {FETCH} is an https URL, a space, and a path: not {' '.join(parts)!r}"
+        url, rel = parts
+        target = (root / rel).resolve()
+        if root not in target.parents:
+            return f"{rel} in {FETCH} is outside {FETCHED}/"
+        if target.is_file():
+            continue
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                data = response.read(FETCH_BYTES + 1)
+        except (OSError, ValueError) as err:
+            return f"could not fetch {url}, listed in {FETCH}: {err}"
+        if len(data) > FETCH_BYTES:
+            return f"{url}, listed in {FETCH}, is larger than {FETCH_BYTES >> 20} MB: list only small files"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        part = target.with_name(target.name + ".part")
+        part.write_bytes(data)
+        part.replace(target)
+    return ""
+
+
 def generate(adapter_dir: Path, source_dir: Path, out_dir: Path, sandbox: bool = True, timeout: float = 1800) -> tuple[bool, str]:
     """Run the adapter. Returns whether it finished, and the end of what it printed.
 
@@ -169,6 +209,9 @@ def generate(adapter_dir: Path, source_dir: Path, out_dir: Path, sandbox: bool =
     pkg = code_dir(adapter_dir)
     if pkg is None:
         return False, "no src/<package>/adapter.py"
+    missing = fetch_listed(adapter_dir, source_dir)     # here, with the network, before the adapter runs without it
+    if missing:
+        return False, missing
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
@@ -361,6 +404,16 @@ BUDGET = re.compile(r"(?:wall[- ]?clock|time budget|budget of|time limit|runtime
                     + r"|you have\s+" + _UNIT, re.IGNORECASE)
 
 
+DOWNLOADS = re.compile(r"\b(?:curl|wget|aria2c?|gsutil|gcloud storage|aws s3|huggingface-cli|hf download)\b")
+
+
+def downloads(environment: Path) -> bool:
+    """Whether a task's environment fetches files when its image is built: its Dockerfile or a script beside it calls a
+    downloader."""
+    files = [f for f in environment.glob("*") if f.is_file() and f.stat().st_size <= 512 * 1024] if environment.is_dir() else []
+    return any(DOWNLOADS.search(f.read_text(errors="ignore")) for f in files)
+
+
 def promised_seconds(text: str) -> float:
     """The longest time an instruction tells the solver it has, in seconds, read from phrases such as "a wall-clock
     budget of 86400 seconds" or "You have 4 hours". 0 when it states none."""
@@ -375,7 +428,7 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
     index's limits, are notes, read by the review that follows."""
     problems, notes, kinds, offline, over_build, over_verify = [], [], {}, [], 0, 0
     keyed, unknown, known, forbids, invalid, codes, total = [], {}, _harbor_environment_keys(), [], [], [], 0
-    unsized, overpromised = [], []
+    unsized, overpromised, disk_sized, zero_but_fetches = [], [], [], []
     limits = limits or {}
     for d in find_tasks(out_dir):
         try:
@@ -409,6 +462,10 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
         kinds[kind + "#n"] = kinds.get(kind + "#n", 0) + 1
         if meta.get("data_mb") is None:
             unsized.append(d.name)
+        elif env.get("storage_mb") and float(meta["data_mb"]) == float(env["storage_mb"]):
+            disk_sized.append(d.name)
+        elif float(meta["data_mb"]) == 0 and downloads(d / "environment"):
+            zero_but_fetches.append(d.name)
         promised = promised_seconds(said)
         if limits.get("max_agent_seconds") and promised > limits["max_agent_seconds"]:
             overpromised.append((d.name, promised))
@@ -444,8 +501,17 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
     if unsized:
         problems.append(f"{UNFIT}{len(unsized)} tasks (such as {', '.join(unsized[:3])}) do not say how much input data their image "
                         "brings in. Write in each task.toml, under [metadata], data_mb: the megabytes its image downloads or "
-                        "copies in, from the benchmark's own manifests or files (0 when it brings in none), so that a machine "
-                        "with less disk can leave out the tasks it cannot hold")
+                        "copies in, added up from the benchmark's own manifests or files (0 when it brings in none), so that a "
+                        f"machine with less disk can leave out the tasks it cannot hold. Where those are only online, list them "
+                        f"in {FETCH} so that they are fetched for the adapter")
+    if disk_sized and len(disk_sized) == total:
+        problems.append(f"{UNFIT}every task's data_mb is its storage_mb (such as {disk_sized[0]}): that is the disk a task gets, "
+                        "not the input data its image brings in. Add up each task's own input files, from the benchmark's "
+                        f"manifests; where those are only online, list them in {FETCH} so that they are fetched for the adapter")
+    if zero_but_fetches and len(zero_but_fetches) == total:
+        problems.append(f"{UNFIT}every task says its image brings in no data (data_mb = 0), but its environment downloads "
+                        f"(such as {zero_but_fetches[0]}): add up the sizes its downloads have, from the files listed in "
+                        f"{FETCH} once they are fetched to <source-dir>/{FETCHED}/, and read their size field by its own name")
     if overpromised:
         name, seconds = overpromised[0]
         problems.append(f"{UNFIT}{len(overpromised)} tasks (such as {name}) promise the solver {seconds:g} s, but a trial here stops "
