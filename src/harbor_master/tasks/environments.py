@@ -134,7 +134,7 @@ def partly(result: dict) -> str:
             "tasks out.")
 
 
-TORCH_CUDA = ((13, 0, "cu130"), (12, 8, "cu128"), (12, 6, "cu126"), (12, 4, "cu124"), (12, 1, "cu121"), (11, 8, "cu118"))
+TORCH_CUDA = {12: "cu126", 13: "cu130", 11: "cu118"}   # a PyTorch wheel index for each CUDA major version
 
 
 def gpu_host() -> dict:
@@ -155,17 +155,17 @@ def gpu_host() -> dict:
 
 
 def gpu_note() -> str:
-    """What the adapter writer must know about this machine's GPU, so that a task's GPU libraries run on its driver."""
+    """What the adapter writer must know about this machine's GPU, so that a task's GPU libraries run on its driver.
+    A driver runs anything built for its own CUDA major version (CUDA's minor-version compatibility: a CUDA 12.2 driver
+    runs a CUDA 12.8 build), and nothing built for a newer major one."""
     gpu = gpu_host()
     if not gpu:
         return "This machine has no NVIDIA GPU that nvidia-smi can see: a task that needs one cannot run here."
     major, minor = gpu["cuda"]
-    wheel = next((tag for a, b, tag in TORCH_CUDA if (a, b) <= (major, minor)), "")
-    return (f"This machine's GPU: {gpu['count']} x {gpu['name']}, {gpu['memory_mb'] // 1024} GB, NVIDIA driver {gpu['driver']}, "
-            f"which runs CUDA {major}.{minor} and older, never newer. Install every GPU library for that CUDA, and pin it so that "
-            "nothing installed later replaces it: a library built for a newer CUDA fails at its first GPU call with "
-            "\"driver too old\"."
-            + (f" For PyTorch, install it first from https://download.pytorch.org/whl/{wheel} (pip install torch==VERSION "
-               f"--index-url https://download.pytorch.org/whl/{wheel}), at a version the other packages accept, and install "
-               "the rest after it so that pip keeps it." if wheel else ""))
-
+    wheel = TORCH_CUDA.get(major, "")
+    return (f"This machine's GPU: {gpu['count']} x {gpu['name']}, {gpu['memory_mb'] // 1024} GB, NVIDIA driver {gpu['driver']} "
+            f"(CUDA {major}.{minor}). It runs anything built for CUDA {major}.x, and nothing built for CUDA {major + 1} or later: "
+            f"such a library fails at its first GPU call with \"driver too old\". Install every GPU library as a CUDA {major} build, "
+            "and pin it so that nothing installed later replaces it."
+            + (f" For PyTorch, install it first from https://download.pytorch.org/whl/{wheel} at a version the other packages "
+               "accept, then install the rest with it pinned, for example through PIP_CONSTRAINT." if wheel else ""))
