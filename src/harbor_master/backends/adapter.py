@@ -52,12 +52,13 @@ def about(entry: dict) -> str:
 
 
 def write_files(package: Path, files: list[dict]) -> list[str]:
-    """Write what the model returned into the adapter's package. Only adapter.py and files under
+    """Write what the model returned into the adapter's package. Only adapter.py, fetch.txt beside it, and files under
     task-template/ are taken: the entry point and everything outside the package are not the model's to write."""
     written = []
     for f in files:
         rel = Path(f["path"])
-        if rel.is_absolute() or ".." in rel.parts or not (rel == Path("adapter.py") or rel.parts[0] == "task-template"):
+        if rel.is_absolute() or ".." in rel.parts or not (rel in (Path("adapter.py"), Path("fetch.txt"))
+                                                          or rel.parts[0] == "task-template"):
             continue
         target = package / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -72,7 +73,8 @@ def current(package: Path, limit: int = 80_000) -> str:
     main = package / "adapter.py"
     if not main.is_file():
         return ""
-    files = [main, *sorted(f for f in (package / "task-template").rglob("*") if f.is_file())]
+    files = [main, *([package / "fetch.txt"] if (package / "fetch.txt").is_file() else []),
+             *sorted(f for f in (package / "task-template").rglob("*") if f.is_file())]
     parts, used = [], 0
     for f in files:
         try:
@@ -112,7 +114,7 @@ async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: st
               "code from the benchmark's own manifests or files (0 when it brings in none), so that a machine with less disk "
               "leaves out the tasks it cannot hold. Never a guess, and never the disk a task asks for (storage_mb). The "
               "adapter runs with no network: when the sizes or another small file it needs are only online, list each in "
-              "fetch.txt at the adapter's root, one per line, its https URL, a space, and a path. Harbor-Master downloads "
+              "fetch.txt beside adapter.py (path \"fetch.txt\"), one per line, its https URL, a space, and a path. Harbor-Master downloads "
               "them before the adapter runs (at most 200 files, 50 MB each), and the adapter reads each from "
               "<source-dir>/.hm-fetched/<path>.")
     again = ("Earlier versions of the adapter did not pass these checks, the newest last. Return every file again, corrected, "

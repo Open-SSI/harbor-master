@@ -160,7 +160,7 @@ def structure(adapter_dir: Path) -> list[str]:
     return found
 
 
-FETCH = "fetch.txt"         # at an adapter's root: small online files it reads, one per line, "URL PATH"
+FETCH = "fetch.txt"         # beside adapter.py: small online files the adapter reads, one per line, "URL PATH"
 FETCHED = ".hm-fetched"     # where they are put, inside the source folder the adapter reads
 FETCH_FILES, FETCH_BYTES = 200, 50 << 20
 
@@ -170,8 +170,9 @@ def fetch_listed(adapter_dir: Path, source_dir: Path) -> str:
     runs with no network, so a manifest or a list of file sizes that is only online reaches it this way, and every run
     reads the same copy. Returns what is wrong, or ""."""
     import urllib.request
-    listed = adapter_dir / FETCH
-    if not listed.is_file():
+    pkg = code_dir(adapter_dir)
+    listed = next((p for p in ((pkg / FETCH) if pkg else None, adapter_dir / FETCH) if p and p.is_file()), None)
+    if listed is None:
         return ""
     lines = [ln.split() for ln in listed.read_text().splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
     if len(lines) > FETCH_FILES:
