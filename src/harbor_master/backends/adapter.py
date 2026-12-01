@@ -114,9 +114,10 @@ async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: st
               "code from the benchmark's own manifests or files (0 when it brings in none), so that a machine with less disk "
               "leaves out the tasks it cannot hold. Never a guess, and never the disk a task asks for (storage_mb). The "
               "adapter runs with no network: when the sizes or another small file it needs are only online, list each in "
-              "fetch.txt beside adapter.py (path \"fetch.txt\"), one per line, its https URL, a space, and a path. Harbor-Master downloads "
-              "them before the adapter runs (at most 200 files, 50 MB each), and the adapter reads each from "
-              "<source-dir>/.hm-fetched/<path>.")
+              "fetch.txt beside adapter.py (path \"fetch.txt\"), one per line: its https URL, and if you like a space and "
+              "a path. Harbor-Master downloads them before the adapter runs (at most 200 files, 50 MB each), and the "
+              "adapter reads each from <source-dir>/.hm-fetched/<path>, where the path is by default the URL's host and "
+              "path, such as <source-dir>/.hm-fetched/example.org/data/manifest.json for https://example.org/data/manifest.json.")
     again = ("Earlier versions of the adapter did not pass these checks, the newest last. Return every file again, corrected, "
              "and fix every one of them, not only the newest:\n" + feedback) if feedback else ""
     if feedback and existing:

@@ -160,7 +160,7 @@ def structure(adapter_dir: Path) -> list[str]:
     return found
 
 
-FETCH = "fetch.txt"         # beside adapter.py: small online files the adapter reads, one per line, "URL PATH"
+FETCH = "fetch.txt"         # beside adapter.py: small online files the adapter reads, one per line, "URL [PATH]"
 FETCHED = ".hm-fetched"     # where they are put, inside the source folder the adapter reads
 FETCH_FILES, FETCH_BYTES = 200, 50 << 20
 
@@ -179,9 +179,10 @@ def fetch_listed(adapter_dir: Path, source_dir: Path) -> str:
         return f"{FETCH} lists {len(lines)} files: at most {FETCH_FILES}"
     root = (source_dir / FETCHED).resolve()
     for parts in lines:
-        if len(parts) != 2 or not parts[0].startswith("https://"):
-            return f"each line of {FETCH} is an https URL, a space, and a path: not {' '.join(parts)!r}"
-        url, rel = parts
+        if len(parts) not in (1, 2) or not parts[0].startswith("https://"):
+            return f"each line of {FETCH} is an https URL, then perhaps a space and a path: not {' '.join(parts)!r}"
+        url = parts[0]
+        rel = parts[1] if len(parts) == 2 else url.removeprefix("https://").split("?", 1)[0]   # its host and path
         target = (root / rel).resolve()
         if root not in target.parents:
             return f"{rel} in {FETCH} is outside {FETCHED}/"
