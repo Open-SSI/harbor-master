@@ -61,6 +61,9 @@ class Session:
         self.backend.on_spend = on_spend
         self.backend.on_progress = lambda task, what, doing, ran: self.note_recent(
             "running", task.task_id, f"{what}, {ran / 60:.0f} min in: {doing}")
+        if not simulate:            # building a task's image once can take many minutes: the log says how it goes
+            from ..backends import harbor as harbor_mod
+            harbor_mod.on_build = lambda name, text: self.note_recent("build", name, text)
         self.assumed: set[str] = getattr(self.backend, "assumed", set())    # stages whose results are assumed, not run
         self.ledger.accept_assumed = bool(self.assumed)     # a real run never reuses a made-up result
         self.sync = Sync(self.ledger_dir, ident.name, ident.github)
@@ -239,18 +242,27 @@ class Session:
         if said:
             self.note_recent(STAGES[stage], task.task_id, said)
 
-    async def container(self, coro, gpu: bool = False):
+    async def container(self, coro, gpu: bool = False, tell=None):
         """Run `coro`, a trial, once a container is free. A trial whose task asks for a GPU also waits for one of
-        the few GPU places: Docker hands every such container the same GPUs, so too many at once run out of its memory."""
+        the few GPU places: Docker hands every such container the same GPUs, so too many at once run out of its memory.
+        `tell(text)`, when given, is told once if the trial has to wait, and again when it starts."""
+        told = False
         try:
             while self.containers_used >= self.max_containers or (     # the limit can change while the run goes on
                     gpu and self.gpu_containers_used >= self.cfg.run.max_gpu_containers):
+                if tell and not told:
+                    told = True
+                    n = self.cfg.run.max_gpu_containers if gpu and self.gpu_containers_used >= self.cfg.run.max_gpu_containers else 0
+                    tell(("waiting for the GPU place: it is in use" if n == 1 else f"waiting for a GPU place: all {n} are in use") if n
+                         else f"waiting for a container: all {self.max_containers} are in use")
                 await asyncio.sleep(0.05)
         except asyncio.CancelledError:      # no longer wanted before it started: it never runs
             coro.close()
             raise
         self.containers_used += 1
         self.gpu_containers_used += gpu
+        if tell:
+            tell("started" + (f", on GPU place {self.gpu_containers_used} of {self.cfg.run.max_gpu_containers}" if gpu else ""))
         try:
             return await coro
         finally:

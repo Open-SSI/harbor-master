@@ -14,6 +14,7 @@ import re
 import shutil
 import sys
 import tarfile
+import time
 import tomllib
 import uuid
 from datetime import datetime
@@ -345,6 +346,7 @@ def remove_leftovers(hm_dir: Path) -> int:
         return 0
 
 
+on_build: Callable[[str, str], None] | None = None     # (benchmark/task, what is happening): set by a run, for its log
 _building: dict[str, asyncio.Lock] = {}      # one build at a time for each image, however many cells ask
 _built: dict[str, str] = {}                   # Dockerfile digest -> the image built from it ("" when the build failed)
 
@@ -442,6 +444,17 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
         cache = ["--cache-from", base] if await asyncio.to_thread(_image_exists, base) else []
         limit = own_limit(task_dir, "environment", "build_timeout_sec", HARBOR_BUILD_DEFAULT)
         said = ""
+        name = f"{_benchmark_of(task_dir)}/{task_dir.name}"
+        tell = (lambda text: on_build(name, text)) if on_build else (lambda text: None)
+        tell(f"building its image once, {tag.split(':')[0]}" + (f", from {base.split(':')[0]}'s layers: this takes seconds" if cache else
+             ": a large image can take many minutes, and every trial then starts from it"))
+        started = time.time()
+
+        async def ticking():
+            while True:
+                await asyncio.sleep(120)
+                tell(f"still building its image, {(time.time() - started) / 60:.0f} min in")
+        ticker = asyncio.create_task(ticking())
         try:
             proc = await asyncio.create_subprocess_exec("docker", "build", "-q", "-t", tag, "--build-arg", "BUILDKIT_INLINE_CACHE=1",
                                                         *cache, "--label", f"hm.benchmark={_benchmark_of(task_dir)}",
@@ -449,6 +462,7 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
                                                         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
                                                         stderr=asyncio.subprocess.PIPE)
         except OSError as err:
+            ticker.cancel()
             return "", f"docker could not be started: {err}"
         try:
             _, err = await asyncio.wait_for(proc.communicate(), limit)
@@ -457,6 +471,11 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
         except asyncio.TimeoutError:
             await _stop(proc)
             said = f"it did not build within the task's own limit of {limit:g} seconds"
+        finally:
+            ticker.cancel()
+        took = time.time() - started
+        tell(f"its image did not build: {said}" if said else
+             f"its image is built, in {took / 60:.0f} min" if took >= 60 else f"its image is built, in {took:.0f} s")
         if not said and not cache:      # later tasks with this Dockerfile build from its layers, even after Docker's
             import subprocess               # build cache is pruned: only their own files are added
             subprocess.run(["docker", "tag", tag, base], capture_output=True, timeout=60)
