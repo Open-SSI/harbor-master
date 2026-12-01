@@ -376,12 +376,15 @@ async def cheap_solve(s: Session, cell: CellState, task: Task) -> tuple[list[dic
         e = await trial(s, task, "cheap_solve", entry.agent, entry.model, i,
                         lambda: s.backend.run_trial(task, entry, i, d.cheap_agent_hours), version=entry.version)
         got.append(e)
-        if not e["passed"] or e.get("error"):     # one failure settles it: the task is not solved every time
+        score = float(e.get("reward") or 0)
+        # One failure settles it: the task is not solved every time. A score between 0 and 1 settles nothing yet: a
+        # scored task's mark is the best frontier score, and every try's score is compared with it once that is known
+        if e.get("error") or (not e["passed"] and not 0 < score < 1):
             failed.set()
     stopped = await until_settled([one(i) for i in range(d.cheap_trials)], failed)
     if stopped:
         s.note_recent("checked", task.task_id, f"the worker agent failed a try: its other {stopped} stopped, not needed")
-    return sorted(got, key=lambda e: e["trial_index"]), not failed.is_set()
+    return sorted(got, key=lambda e: e["trial_index"]), not failed.is_set() and all(e["passed"] for e in got)
 
 
 async def stage_worker(s: Session, cell: CellState, task: Task, rounds: int):

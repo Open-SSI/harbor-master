@@ -406,6 +406,41 @@ BUDGET = re.compile(r"(?:wall[- ]?clock|time budget|budget of|time limit|runtime
                     + r"|you have\s+" + _UNIT, re.IGNORECASE)
 
 
+GRADER_NET = re.compile(r"\burlopen\s*\(|\burllib\.request\b|\brequests\.(?:get|post|put|Session)\b|\bhttpx\.|\bhttp\.client\b"
+                        r"|\b(?:curl|wget|aria2c?|gsutil)\b")
+
+
+def grades_online(task_dir: Path) -> str:
+    """Where a task's tests reach the network while grading, as "tests/<file> line <n>", or "" when they do not. A grader
+    that downloads its ground truth needs the network open in the task, and whatever lets it in lets the agent in too."""
+    tests = task_dir / "tests"
+    if not tests.is_dir():
+        return ""
+    for f in sorted(tests.rglob("*")):
+        if not f.is_file() or f.suffix not in (".py", ".sh") or f.stat().st_size > 512 * 1024:
+            continue
+        for n, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):
+            code = line.split("#", 1)[0]            # what a comment mentions does not count
+            if GRADER_NET.search(code):
+                return f"{f.relative_to(task_dir)} line {n}"
+    return ""
+
+
+def widened(before: Path, after: Path) -> list[str]:
+    """What a changed task lets its container reach that it did not before: the hosts added to its allowlist, or the
+    whole internet. [] when its network is no wider."""
+    def network(d: Path) -> tuple[str, set[str]]:
+        try:
+            cfg = tomllib.loads((d / "task.toml").read_text())
+        except (OSError, tomllib.TOMLDecodeError):
+            return "public", set()
+        return network_of(cfg), set(allowed_of(cfg))
+    (was, had), (now, has) = network(before), network(after)
+    if now == "public" and was != "public":
+        return ["the whole internet"]
+    return sorted(has - had) if now == "allowlist" and was in ("allowlist", "no-network") else []
+
+
 DOWNLOADS = re.compile(r"\b(?:curl|wget|aria2c?|gsutil|gcloud storage|aws s3|huggingface-cli|hf download)\b")
 
 
@@ -424,13 +459,18 @@ def promised_seconds(text: str) -> float:
     return max((float(n.replace(",", "")) * scale[unit[0].lower()] for n, unit in found), default=0.0)
 
 
+def environments(out_dir: Path) -> dict[str, str]:
+    """Each written task's environment/, as a digest by task name: what its image is built from."""
+    return {d.name: digest_dir(d / "environment") for d in find_tasks(out_dir) if (d / "environment").is_dir()}
+
+
 def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]]:
     """Whether each task asks for what it needs and claims only what it enforces. A claim the task does not enforce is a
     problem, sent back to the model that wrote the adapter. The resources by category, and the timeouts over this
     index's limits, are notes, read by the review that follows."""
     problems, notes, kinds, offline, over_build, over_verify = [], [], {}, [], 0, 0
     keyed, unknown, known, forbids, invalid, codes, total = [], {}, _harbor_environment_keys(), [], [], [], 0
-    unsized, overpromised, disk_sized, zero_but_fetches = [], [], [], []
+    unsized, overpromised, disk_sized, zero_but_fetches, graded_online = [], [], [], [], []
     limits = limits or {}
     for d in find_tasks(out_dir):
         try:
@@ -462,6 +502,9 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
         kinds.setdefault(kind, set()).add((env.get("gpus", 0), env.get("memory_mb", ""), hashlib.sha256(image).hexdigest()[:8],
                                            network + (f" {','.join(allowed_of(cfg))}" if network == "allowlist" else "")))
         kinds[kind + "#n"] = kinds.get(kind + "#n", 0) + 1
+        online = grades_online(d)
+        if online:
+            graded_online.append((d.name, online))
         if meta.get("data_mb") is None:
             unsized.append(d.name)
         elif env.get("storage_mb") and float(meta["data_mb"]) == float(env["storage_mb"]):
@@ -500,6 +543,19 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
         problems.append(f"{UNFIT}task.toml sets [environment] keys Harbor does not know, so it ignores them: "
                         + "; ".join(f"{k} (in {len(v)} tasks, such as {v[0]})" for k, v in sorted(unknown.items()))
                         + f". Harbor's own keys are: {', '.join(sorted(known))}")
+    keep = limits.get("keep_environments") or {}
+    moved = [name for name, digest in environments(out_dir).items() if name in keep and keep[name] != digest]
+    if moved:
+        problems.append(f"{UNFIT}{len(moved)} tasks' environment/ changed (such as {', '.join(moved[:3])}), though no check named "
+                        "it: their images are already built, and a changed environment builds each again, for hours. Leave "
+                        "what the adapter writes into environment/ exactly as it was, and change only what the checks name")
+    if graded_online:
+        name, where = graded_online[0]
+        problems.append(f"{UNFIT}{len(graded_online)} tasks' tests reach the network while grading (such as {name}, {where}). A "
+                        "grader works offline: whatever lets it download its ground truth lets the agent download it too. Bundle "
+                        "what the tests need (ground truth, reference files) into each task's tests/ when the adapter runs, from "
+                        f"files listed in {FETCH} where they are only online, and remove every download from the tests. tests/ is "
+                        "never shown to the agent. A grader that calls a model to judge is not allowed either")
     if unsized:
         problems.append(f"{UNFIT}{len(unsized)} tasks (such as {', '.join(unsized[:3])}) do not say how much input data their image "
                         "brings in. Write in each task.toml, under [metadata], data_mb: the megabytes its image downloads or "

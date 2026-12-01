@@ -194,6 +194,7 @@ REPORTED_SCHEMA = {
                            "pass_rate": {"type": "number", "description": "From 0 to 1."},
                            "model": {"type": "string", "description": "The model or agent that reached it."}}}}},
 }
+NETWORK_RULE = ("Never widen the task's network: no host added to allowed_hosts, and no network made public. What lets the tests download lets the agent download too, and a task's ground truth is what its agent must not see. When the tests need a file, put it under tests/, which the agent never sees, and grade without the network. A repair that widens the network, or leaves the tests downloading, is refused.")
 LATER = ["verify", "probe", "difficulty", "audit"]
 AUDIT = ["accept", "fix", "drop", "unsure"]
 FINAL = ["accept", "broken", "unsure"]
@@ -523,6 +524,7 @@ class RealBackend(Backend):
         shutil.rmtree(copy.parent, ignore_errors=True)
         shutil.copytree(task.path, copy, ignore=shutil.ignore_patterns("__pycache__", ".git"))
         said = f"{DEFECTS.get(defect, defect)}\n\nWhat was found: {why or defect}"
+        said += f"\n\n{NETWORK_RULE}"
         trials = ([t for t in self.kept.get(task.digest, []) if not t["worker"] and passing(task, t)][:1] if defect == "from_trial"
                   else [t for t in self.kept.get(task.digest, []) if t["worker"]][:3])
         folder, evidence = self._evidence(task, trials, copy_task=False) if trials else (None, "")
@@ -543,6 +545,13 @@ class RealBackend(Backend):
         changed = digest_dir(copy) != before
         fixed = bool(r.data.get("fixed")) and changed
         what = r.data.get("what", "") if changed or not r.data.get("fixed") else "said it was fixed, but changed no file"
+        from ..tasks.adapter import grades_online, widened
+        opened, online = widened(task.path, copy), grades_online(copy)
+        if fixed and (opened or online):    # what lets the tests reach the network lets the agent reach it too
+            fixed = False
+            what = ("refused: the repair opened the task's network to " + ", ".join(opened) if opened else
+                    f"refused: the repaired tests still reach the network ({online})") + \
+                   ". What the tests need is bundled into tests/, never downloaded while grading. It had done: " + what
         return {"fixed": fixed, "what": what, "cost": r.cost, "tokens": r.tokens, "skill": skill.tag,
                 **({"path": copy} if fixed else {})}
 

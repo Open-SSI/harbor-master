@@ -117,7 +117,12 @@ async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: st
               "fetch.txt beside adapter.py (path \"fetch.txt\"), one per line: its https URL, and if you like a space and "
               "a path. Harbor-Master downloads them before the adapter runs (at most 200 files, 50 MB each), and the "
               "adapter reads each from <source-dir>/.hm-fetched/<path>, where the path is by default the URL's host and "
-              "path, such as <source-dir>/.hm-fetched/example.org/data/manifest.json for https://example.org/data/manifest.json.")
+              "path, such as <source-dir>/.hm-fetched/example.org/data/manifest.json for https://example.org/data/manifest.json."
+              " Each task's tests grade with no network: whatever lets them download their ground truth lets the agent "
+              "download it too. The adapter copies what the tests need into tests/ (fetched through fetch.txt where it is "
+              "only online), and the tests never download. When you correct an adapter, leave what it writes into each "
+              "task's environment/ exactly as it is unless a check names it: a changed environment builds every task's image "
+              "again, which can take hours.")
     again = ("Earlier versions of the adapter did not pass these checks, the newest last. Return every file again, corrected, "
              "and fix every one of them, not only the newest:\n" + feedback) if feedback else ""
     if feedback and existing:

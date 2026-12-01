@@ -244,6 +244,11 @@ def slow_build(error: str, limits: dict | None = None) -> str:
             "compiling from source, and only what the task uses")
 
 
+# While an approved adapter is corrected: its tasks' environment/ as they were, by task name, so that the images already
+# built for them stay usable. A correction that changes one fails its check.
+KEEP_ENVIRONMENTS: dict[Path, dict[str, str]] = {}
+
+
 def limits_of(cfg: Config) -> dict:
     """The protocol's caps on building an environment, on running a verifier, and on an agent's time."""
     return {"max_build_seconds": cfg.triage.max_build_seconds, "max_verifier_seconds": cfg.triage.max_verifier_seconds,
@@ -258,6 +263,8 @@ async def check(adapter_dir: Path, source: Path, work: Path, entry: dict, sandbo
     `cfg` in a real run, the worker tier reads the benchmark and a few tasks: tasks that run but are not the
     benchmark's own (its data left out, a zero-shot or multiple-choice variant in place of its agentic setting) fail."""
     say("running the adapter, checking the tasks it writes, and running it again to see it writes the same ones")
+    keep = KEEP_ENVIRONMENTS.get(adapter_dir.resolve())
+    limits = {**(limits or {}), **({"keep_environments": keep} if keep else {})}
     problems, notes, out = await asyncio.to_thread(adapter_mod.check, adapter_dir, source, work, entry.get("task_count"), sandbox, limits)
     if not sandbox or out.is_dir():             # this version's tasks: images built for earlier versions are deleted
         from ..backends import harbor as harbor_mod
@@ -437,6 +444,19 @@ async def ready(s: Session, bench: BenchState) -> bool:
     bench.phase, bench.detail = "adapt", "the index's adapter writes the tasks"
     out = work / "tasks"
     ok, said = await asyncio.to_thread(adapter_mod.generate, adapter_dir, source, out, sandbox)
+    online = next((f"{d.name}, {w}" for d in adapter_mod.find_tasks(out) if (w := adapter_mod.grades_online(d))), "") if ok else ""
+    if online and not trying:
+        # Approved under older checks, its tasks' tests download while grading: it is corrected, from its own files,
+        # before any trial runs on a task whose agent could download the answers the same way
+        s.note_recent("checked", bench.id, f"its approved adapter writes tests that reach the network while grading ({online}): "
+                      "it is corrected first")
+        KEEP_ENVIRONMENTS[adapter_dir.resolve()] = adapter_mod.environments(out)     # built images stay usable
+        try:
+            if not await _build_and_share(s, bench, entry, source, adapter_dir, work, sandbox, oracle, True):
+                return False
+        finally:
+            KEEP_ENVIRONMENTS.pop(adapter_dir.resolve(), None)
+        ok, said = await asyncio.to_thread(adapter_mod.generate, adapter_dir, source, out, sandbox)
     if ok:
         from ..backends import harbor as harbor_mod
         await asyncio.to_thread(harbor_mod.prune_for, out)

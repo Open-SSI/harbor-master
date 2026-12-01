@@ -440,6 +440,8 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
         tag = f"hm-env-{key}:latest"
         if await asyncio.to_thread(_image_exists, tag):
             _built[key] = tag
+            if on_build:            # the log says so: no download, and trials start from it at once
+                on_build(f"{_benchmark_of(task_dir)}/{task_dir.name}", f"its image is already built, {tag.split(':')[0]}: reused")
             return tag, ""
         base = f"hm-env-{dkey}:base"    # the first image built from this Dockerfile, with its layers marked as a cache
         cache = ["--cache-from", base] if await asyncio.to_thread(_image_exists, base) else []
