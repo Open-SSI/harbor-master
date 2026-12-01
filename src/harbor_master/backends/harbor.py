@@ -358,6 +358,15 @@ def _benchmark_of(task_dir: Path) -> str:
     return name.split("/", 1)[0] if "/" in name else ""
 
 
+def context_key(task_dir: Path) -> str:
+    """The short digest of everything in a task's build folder (environment/): its own files are part of its image."""
+    h = hashlib.sha256()
+    env = task_dir / "environment"
+    for f in sorted(p for p in env.rglob("*") if p.is_file()) if env.is_dir() else []:
+        h.update(str(f.relative_to(env)).encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()[:12]
+
+
 def dockerfile_key(task_dir: Path) -> str:
     """The short digest that names the image built from a task's Dockerfile. "" when it has none."""
     dockerfile = task_dir / "environment" / "Dockerfile"
@@ -379,8 +388,10 @@ def prune_images(benchmark: str, keep: set[str]) -> list[str]:
         return []
     gone = []
     for tag in listed.stdout.split():
-        key = tag.removeprefix("hm-env-").split(":")[0]        # the image is named after its Dockerfile's digest
-        if tag.startswith("hm-env-") and key not in keep:
+        name, _, label = tag.removeprefix("hm-env-").partition(":")
+        key = name.split("-")[0]                    # named after its Dockerfile's digest first
+        stale = "-" not in name and label != "base"   # named by its Dockerfile alone: an earlier hm, which gave every task the first one's files
+        if tag.startswith("hm-env-") and (key not in keep or stale):
             if subprocess.run(["docker", "rmi", tag], capture_output=True, timeout=300).returncode == 0:
                 gone.append(tag)
                 for k in [k for k, v in _built.items() if v == tag]:
@@ -408,7 +419,7 @@ def _image_exists(tag: str) -> bool:
 
 
 async def prebuild(task_dir: Path) -> tuple[str, str]:
-    """Build a task's image once, allowing the task's own build limit, and tag it by its Dockerfile. Tasks of a benchmark
+    """Build a task's image once, allowing the task's own build limit, and tag it by its Dockerfile and build folder. Tasks of a benchmark
     often share one heavy image (a model and its weights, say) that takes longer to build than the protocol's limit,
     which is meant for each trial: a trial then starts from this image (run uses it as the task's docker_image) and
     builds nothing. An image already built, by this run or an earlier one, is used as it is. Returns the image's tag
@@ -416,21 +427,25 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
     dockerfile = task_dir / "environment" / "Dockerfile"
     if not dockerfile.is_file():
         return "", ""
-    key = hashlib.sha256(dockerfile.read_bytes()).hexdigest()
+    dkey, ckey = dockerfile_key(task_dir), context_key(task_dir)
+    key = f"{dkey}-{ckey}"          # the image holds the whole build folder: a task's own files make its own image
     if key in _built:
         return _built[key], ""
     async with _building.setdefault(key, asyncio.Lock()):
         if key in _built:
             return _built[key], ""
-        tag = f"hm-env-{key[:12]}:latest"
+        tag = f"hm-env-{key}:latest"
         if await asyncio.to_thread(_image_exists, tag):
             _built[key] = tag
             return tag, ""
+        base = f"hm-env-{dkey}:base"    # the first image built from this Dockerfile, with its layers marked as a cache
+        cache = ["--cache-from", base] if await asyncio.to_thread(_image_exists, base) else []
         limit = own_limit(task_dir, "environment", "build_timeout_sec", HARBOR_BUILD_DEFAULT)
         said = ""
         try:
-            proc = await asyncio.create_subprocess_exec("docker", "build", "-q", "-t", tag, "--label", f"hm.benchmark={_benchmark_of(task_dir)}",
-                                                        "--label", f"hm.dockerfile={key[:12]}", str(dockerfile.parent),
+            proc = await asyncio.create_subprocess_exec("docker", "build", "-q", "-t", tag, "--build-arg", "BUILDKIT_INLINE_CACHE=1",
+                                                        *cache, "--label", f"hm.benchmark={_benchmark_of(task_dir)}",
+                                                        "--label", f"hm.dockerfile={dkey}", str(dockerfile.parent),
                                                         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
                                                         stderr=asyncio.subprocess.PIPE)
         except OSError as err:
@@ -442,6 +457,9 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
         except asyncio.TimeoutError:
             await _stop(proc)
             said = f"it did not build within the task's own limit of {limit:g} seconds"
+        if not said and not cache:      # later tasks with this Dockerfile build from its layers, even after Docker's
+            import subprocess               # build cache is pruned: only their own files are added
+            subprocess.run(["docker", "tag", tag, base], capture_output=True, timeout=60)
         _built[key] = "" if said else tag
         return _built[key], said
 
