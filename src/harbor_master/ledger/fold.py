@@ -18,6 +18,7 @@ class TaskState:
     trials: int = 0
     cost: float = 0.0
     verdicts: list[dict] = field(default_factory=list)
+    accepted_digest: str = ""   # the version that was accepted: a later version of the task does not replace it unseen
 
 
 CUT = ("cut", "restore")     # the verdicts of the final cut, which only the owner or a lead signs
@@ -79,7 +80,7 @@ def fold(events: Iterable[dict]) -> dict[str, TaskState]:
             if "accept" in values and "drop" in values:
                 s.status = "contested"                  # two reviewers disagree: the lead decides
             elif values == {"accept"}:
-                s.status = "accepted"
+                s.status, s.accepted_digest = "accepted", e.get("digest", s.digest)
             elif "drop" in values:
                 s.status, s.reason = "rejected", e.get("reason_code", "")
             else:
@@ -134,9 +135,12 @@ def index_entries(events: Iterable[dict]) -> list[dict]:
     for s in sorted(fold(events).values(), key=lambda s: s.task_id):
         if s.status != "accepted":
             continue
-        verdicts = [v for v in s.verdicts if v["value"] == "accept" and v.get("digest") == s.digest]
+        digest = s.accepted_digest or s.digest          # what was accepted, though a later version was submitted since
+        verdicts = [v for v in s.verdicts if v["value"] == "accept" and v.get("digest") == digest]
+        if not verdicts:
+            continue
         out.append({"task": s.task_id, "benchmark": s.benchmark,
-                    "digest": s.digest, "accepted_by": sorted({v["runner"] for v in verdicts}),
+                    "digest": digest, "accepted_by": sorted({v["runner"] for v in verdicts}),
                     "accepted_on": time.strftime("%Y-%m-%d", time.gmtime(max(v["time"] for v in verdicts)))})
     return out
 

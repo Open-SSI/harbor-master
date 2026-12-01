@@ -70,14 +70,15 @@ def _final(ws: Path, name: str, status: str, value: str, reason: str) -> None:
              f"{name} is not {where}. See: /tasks")
     s = states[0]
     benchmark, task = s.task_id.split("/", 1)
+    digest = s.accepted_digest or s.digest      # the version in the index, though a later one may have been submitted
     ledger_mod.Shard(ws, benchmark, ident, ledger_mod.MANUAL, cfg.protocol).append(
-        "verdict", s.task_id, s.digest, value=value, reason=reason, reason_code=value, reviewer=ident.github, tier="human")
+        "verdict", s.task_id, digest, value=value, reason=reason, reason_code=value, reviewer=ident.github, tier="human")
     ledger_mod.write_index(ws)
     try:
         if value == "cut":
-            how = store.drop(ws, cfg, benchmark, task, s.digest)
+            how = store.drop(ws, cfg, benchmark, task, digest)
         else:
-            ok, how = store.put(ws, cfg, benchmark, task, s.digest, _files(ws, {"task": s.task_id, "digest": s.digest}) or Path("/nonexistent"))
+            ok, how = store.put(ws, cfg, benchmark, task, digest, _files(ws, {"task": s.task_id, "digest": digest}) or Path("/nonexistent"))
     except store.StoreError as err:
         how = f"[{theme.AM}]the store was not changed: {str(err)[:200]}[/]. Run this again to finish"
     try:
