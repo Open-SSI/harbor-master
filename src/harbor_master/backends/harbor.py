@@ -653,6 +653,13 @@ async def _run_once(task_dir, jobs_dir, agent, model, agent_kwargs, with_keys, t
                            ("--verifier-timeout-multiplier", max_verifier_seconds, own_limit(task_dir, "verifier"))):
         if cap and own > cap:          # Harbor scales the task's own limit: a factor brings it down to the cap
             cmd += [flag, f"{cap / own:.6f}"]
+    from ..tasks.environments import machine
+    here = machine()
+    for flag, key in (("--override-cpus", "cpus"), ("--override-memory-mb", "memory_mb")):
+        # a task may ask for more than this machine has: Docker refuses more CPUs than there are, and more memory
+        # than there is limits nothing, so the trial gets what is here
+        if here[key] and own_limit(task_dir, "environment", key) > here[key]:
+            cmd += [flag, str(here[key])]
     if mounts:                  # the agent's own program, from this machine's cache: Harbor then installs nothing
         cmd += ["--mounts", json.dumps(mounts)]
     for host in agent_hosts(task_dir, agent):       # its model's API, where the task's own network is restricted

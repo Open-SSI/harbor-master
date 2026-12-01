@@ -29,6 +29,16 @@ HOST_VARIABLE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)")
 ENV_FILE = re.compile(r"^\s*env_file\s*:", re.M)
 
 
+def data_gb(path: Path) -> float | None:
+    """The input data a task's image brings in, in GB, as its task.toml says ([metadata] data_mb). None when it does not say."""
+    import tomllib
+    try:
+        value = tomllib.loads((path / "task.toml").read_text()).get("metadata", {}).get("data_mb")
+        return float(value) / 1024 if value is not None else None
+    except (OSError, ValueError, TypeError, tomllib.TOMLDecodeError):
+        return None
+
+
 def needs_from_host(path: Path) -> list[str]:
     """What a task reads from the machine it is run on, rather than ships: an env file its compose file loads, or a
     variable from the host in its task.toml or compose file (Compose's own aside). Such a task needs credentials or

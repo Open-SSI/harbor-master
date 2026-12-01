@@ -8,6 +8,7 @@ without being pulled.
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 from collections import Counter
@@ -152,6 +153,15 @@ def gpu_host() -> dict:
     name, memory, driver = [x.strip() for x in listed[0].split(",")[:3]]
     return {"name": name, "memory_mb": int(float(memory)), "driver": driver, "cuda": (int(cuda.group(1)), int(cuda.group(2))),
             "count": len(listed)}
+
+
+def machine() -> dict:
+    """This machine's CPUs and memory in MB: the most a trial's container can get here."""
+    try:
+        memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") // (1 << 20)
+    except (ValueError, OSError, AttributeError):
+        memory = 0
+    return {"cpus": os.cpu_count() or 0, "memory_mb": int(memory)}
 
 
 def gpu_note() -> str:

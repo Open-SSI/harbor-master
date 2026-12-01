@@ -27,6 +27,7 @@ class BenchState:
     released: str = ""           # the release date from the benchmark's entry, for the recency gate
     license: str = ""            # the benchmark's own license, shown to the license gate
     tasks: list[Task] = field(default_factory=list)
+    listed: int = 0              # how many tasks the benchmark has, before any are left out of this run
     phase: str = "queued"        # queued | fetch | adapt | review | triage | brief | ranking | signoff | ready | skipped
     entry: dict | None = None    # its entry on the index's benchmark list, when it is on it
     reported: dict[str, dict] = field(default_factory=dict)    # per task, what the benchmark's own results say

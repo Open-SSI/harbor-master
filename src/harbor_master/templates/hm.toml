@@ -8,6 +8,7 @@
 cells = 4                       # tasks in flight, one agent session each
 max_containers = 16
 max_gpu_containers = 1          # of them, those whose task asks for a GPU: Docker gives every one the same GPUs
+max_task_data_gb = 0           # a task whose image brings in more input data (GB) than this is left out on this machine: 0, no limit
 # agent_hosts = []              # where else a model is served: a task whose network is restricted allows the agent
                                 # every endpoint Harbor knows, and these as well (a new provider, or your own proxy)
 sandbox = "docker"              # "docker" | "daytona" | "modal". "none" runs an adapter's code on this machine as it is

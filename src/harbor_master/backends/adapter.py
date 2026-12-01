@@ -88,6 +88,18 @@ def current(package: Path, limit: int = 80_000) -> str:
     return "\n".join(parts)
 
 
+def trial_limits(cfg: Config) -> str:
+    """What a trial gets here, told to the adapter's writer and to its reviewer alike: a task's instruction states these
+    and not a benchmark's larger ones, and that is right, not a change of the benchmark's setting."""
+    from ..tasks.environments import machine
+    here = machine()
+    return (f"An agent works on a task for at most {cfg.difficulty.max_agent_hours:g} hours, and its container gets at most "
+            f"this machine's {here['cpus']} CPUs and {here['memory_mb'] // 1024} GB of memory, whatever the task asks for. "
+            "Where a task's instruction states the time or the machine the solver has, it states these, never the "
+            "benchmark's own larger ones, so that it never promises what a trial does not get. A task that says so keeps "
+            "the benchmark's setting.")
+
+
 async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: str = "", tier: str = "worker",
                         existing: str = "") -> tuple[dict, float, int, str]:
     """One session of the worker tier, or of the frontier tier when the worker's adapter keeps failing.
@@ -95,7 +107,10 @@ async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: st
     skill = skills.load(SKILL)
     from ..tasks.environments import gpu_note
     limits = (f"This index runs each verifier in at most {cfg.triage.max_verifier_seconds} s, on a CPU, and drops a task whose "
-              "grading needs longer or a GPU. " + gpu_note())
+              "grading needs longer or a GPU. " + gpu_note() + " " + trial_limits(cfg) + " Write in each task.toml, under "
+              "[metadata], data_mb: the megabytes of input data its image downloads or copies in, from the benchmark's "
+              "own manifests or files (0 when it brings in none), so that a machine with less disk leaves out the tasks it "
+              "cannot hold.")
     again = ("Earlier versions of the adapter did not pass these checks, the newest last. Return every file again, corrected, "
              "and fix every one of them, not only the newest:\n" + feedback) if feedback else ""
     if feedback and existing:
@@ -148,7 +163,7 @@ async def fidelity(cfg: Config, entry: dict, source_dir: Path, out_dir: Path, no
     Returns a problem ("" when they are), the cost and the tokens."""
     skill = skills.load(FIDELITY)
     reply = await sessions.ask(cfg.tier("worker"), skill.system,
-                               skill.fill(benchmark=about(entry), notes="\n".join(notes) or "nothing", tasks=sample(out_dir)),
+                               skill.fill(benchmark=about(entry), notes="\n".join([*notes, trial_limits(cfg)]), tasks=sample(out_dir)),
                                FIDELITY_SCHEMA, cwd=source_dir, max_turns=20)
     verdict, found = reply.data.get("verdict", ""), reply.data.get("found", "")
     said = {"inputs_missing": "the tasks do not give the solver the data, files or tools the benchmark gives it",

@@ -107,6 +107,24 @@ async def _run_shared(s: Session, bench: BenchState) -> None:
         return
     bench.detail = "reading the benchmark's published results"
     bench.reported = await reported_results(s, bench)
+    bench.listed = len(bench.tasks)
+    room = s.cfg.run.max_task_data_gb
+    if room:            # this machine's disk, not the protocol: left out of this run, never recorded as dropped
+        from ..tasks.model import data_gb
+        sizes = {t.task_id: data_gb(t.path) for t in bench.tasks}
+        large = [t for t in bench.tasks if (sizes[t.task_id] or 0) > room]
+        unsaid = sum(sizes[t.task_id] is None for t in bench.tasks)
+        if large:
+            s.note_recent("triage", bench.id, f"{len(large)} of {len(bench.tasks)} tasks bring in more than {room:g} GB of "
+                          "input data (run.max_task_data_gb in hm.toml): left out on this machine, not dropped")
+            bench.tasks = [t for t in bench.tasks if t not in large]
+        if unsaid:
+            s.note_recent("triage", bench.id, f"{unsaid} tasks do not say how much input data they bring in ([metadata] "
+                          "data_mb), so run.max_task_data_gb cannot leave them out")
+        if not bench.tasks:
+            bench.phase, bench.skip = "skipped", "too_large_here"
+            bench.detail = f"every task brings in more than this machine's {room:g} GB of input data"
+            return
     if s.only:
         wanted = [t for t in bench.tasks if t.name in s.only]
         missing = s.only - {t.name for t in wanted}
@@ -136,7 +154,8 @@ async def _run_shared(s: Session, bench: BenchState) -> None:
 
     await asyncio.gather(*(one(t) for t in bench.tasks))
     kept.sort(key=lambda t: t.name)
-    if not kept and bench.tasks and not s.only:      # every task failed a gate: the benchmark is rejected, if a person agrees
+    # every task failed a gate: the benchmark is rejected, if a person agrees. Not when some were only left out here
+    if not kept and bench.tasks and not s.only and len(bench.tasks) == bench.listed:
         bench.phase, bench.skip = "skipped", "no_task_passed"
         bench.detail = f"none of its {len(bench.tasks)} tasks passed the admission gates"
         await rejected(s, bench)
@@ -170,7 +189,9 @@ async def _run_shared(s: Session, bench: BenchState) -> None:
     # A simulation is for watching the stages: every task that passes the gates goes through them, up to top_k.
     # The setting itself is left as it is, so the run's protocol is the one in the file.
     # Tasks named for this run (--tasks) were chosen by a person: the share of the benchmark is not applied to them.
-    limit_n = ranking.cap(len(bench.tasks), s.cfg.select.top_k, 1.0 if s.sandbox or s.only else s.cfg.select.max_fraction)
+    # The share is of the whole benchmark: tasks this machine leaves out for their size do not shrink it.
+    limit_n = ranking.cap(bench.listed or len(bench.tasks), s.cfg.select.top_k,
+                          1.0 if s.sandbox or s.only else s.cfg.select.max_fraction)
     while True:
         reused = approved_before(s, bench, kept, brief)
         if reused is not None:      # approved before, perhaps under other settings: it stands, and nothing is ranked again
