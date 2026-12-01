@@ -157,16 +157,19 @@ def access(entry: dict, source, cfg: Config) -> tuple[str, str]:
 def gate(entry: dict) -> tuple[str, str]:
     """A gated benchmark. An automatic gate with no conditions, on an open license, lets anyone in at once, and the
     license lets the index republish the tasks: it warns. Every other gate keeps them private, so it fails."""
-    from .supported import hf_gate
-    found = hf_gate(str(entry.get("github", "")))
+    from .supported import _huggingface, hf_gate
+    # what it downloads: its own address, and the data sources beside it, where a gated dataset of its tasks often is
+    addresses = [str(entry.get("github", ""))] + [str(d.get("url", "")) for d in entry.get("data") or [] if isinstance(d, dict)]
+    found = [hf_gate(a) for a in addresses if _huggingface(a)]
     name = str(entry.get("license", "")).strip()
-    if found == {}:
-        return PASS, "the Hugging Face Hub shows no gate on it: anyone can download its tasks"
-    if not found:
+    if not found or None in found:
         return FAIL, "its tasks are downloaded only after asking for access: they are not public"
-    if found["mode"] != "auto":
+    gates = [g for g in found if g]
+    if not gates:
+        return PASS, "the Hugging Face Hub shows no gate on what it downloads: anyone can download its tasks"
+    if any(g["mode"] != "auto" for g in gates):
         return FAIL, "its owners approve each request for access by hand: its tasks are not public"
-    if found["conditions"]:
+    if any(g["conditions"] for g in gates):
         return FAIL, "its gate asks you to agree to terms of its own before downloading: the index cannot republish its tasks"
     if not open_license(name):
         return FAIL, f"its gate lets anyone in, but its license ({name or 'none found'}) does not let the index republish its tasks"
