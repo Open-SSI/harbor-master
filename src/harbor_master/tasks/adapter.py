@@ -253,7 +253,10 @@ def inspect(out_dir: Path, expected: int | None = None) -> tuple[list[str], list
     return problems, notes
 
 
-CHECKS = "5"     # what an adapter's approval was checked for: an approval made under other checks is checked again
+CHECKS = "6"     # what an adapter's approval was checked for: an approval made under other checks is checked again
+FORBIDS = re.compile(r"\b(?:do not|don't|never|must not|may not|should not|not allowed to)\s+(?:\w+\s+){0,3}?(?:look\s+(?:\w+\s+)?up|search\s+(?:for|the\s+web|online)|"
+                     r"browse|download|fetch|query|consult|access\s+(?:the\s+)?(?:internet|web)|use\s+(?:the\s+)?(?:internet|web|online))"
+                     r"|\bwithout\s+(?:using\s+)?(?:the\s+)?(?:internet|web)\b", re.I)
 UNFIT = "unfit: "    # how a problem of fit begins: the tasks are there, and the review still reads them
 OFFLINE = re.compile(r"\byou (?:have|will have|get) no (?:internet|network)\b|\b(?:internet|network)(?: access)? is (?:not available|unavailable|"
                      r"disabled|blocked|off)\b|\bthere is no (?:internet|network)\b|\byou are offline\b|\bwithout (?:internet|network) access\b",
@@ -264,29 +267,32 @@ CODE = {".py", ".sh", ".bash", ".js", ".ts", ".toml", ".md", ".cfg", ".ini", ".l
 TOKEN = re.compile(r"[^\s,;'\"()\[\]{}]{12,}")
 
 
-def _tokens(folder: Path, skip_code: bool = True, most: int = 2_000_000) -> set[str]:
-    """The long tokens (12 characters or more: a SMILES, an ID, a sequence) in a folder's data files."""
-    out: set[str] = set()
+def _texts(folder: Path, skip_code: bool = True, most: int = 2_000_000) -> list[str]:
+    """The text of a folder's data files (code skipped), each up to `most` bytes."""
     if not folder.is_dir():
-        return out
-    for f in folder.rglob("*"):
-        if f.is_file() and not (skip_code and f.suffix.lower() in CODE) and f.stat().st_size <= most:
-            out |= set(TOKEN.findall(f.read_text(errors="ignore")))
-    return out
+        return []
+    return [f.read_text(errors="ignore") for f in folder.rglob("*")
+            if f.is_file() and not (skip_code and f.suffix.lower() in CODE) and f.stat().st_size <= most]
 
 
 def answer_key(task: Path, least: int = 5) -> int:
-    """How many of the hidden test data's long tokens (in tests/, and nowhere the solver can see them) the reference
-    solution writes out. A known solution the benchmark ships, such as one molecule that meets the task, is a token or
-    two; a solution that copies the labels or answers the check compares against is many, and proves nothing."""
+    """How many of the hidden test data's long values (in tests/, and nowhere the solver can see them) the reference
+    solution writes out. A known solution the benchmark ships, such as one molecule that meets the task, is a value or
+    two; a solution that copies the labels or answers the check compares against is many, and proves nothing.
+    It starts from the solution's own long values, which are few, and looks for each in the task's files."""
     solution = task / "solution"
     if not solution.is_dir() or not any(solution.iterdir()):
         return 0
-    hidden = _tokens(task / "tests") - _tokens(task / "environment") - set(TOKEN.findall((task / "instruction.md").read_text(errors="ignore") if (task / "instruction.md").is_file() else ""))
-    if len(hidden) < least:
+    wrote = set()
+    for f in solution.rglob("*"):
+        if f.is_file():
+            wrote |= set(TOKEN.findall(f.read_text(errors="ignore")))
+    if len(wrote) < least:
         return 0
-    text = "\n".join(f.read_text(errors="ignore") for f in solution.rglob("*") if f.is_file())
-    found = sum(1 for t in hidden if t in text)
+    hidden = _texts(task / "tests")
+    seen = _texts(task / "environment") + [(task / "instruction.md").read_text(errors="ignore")
+                                           if (task / "instruction.md").is_file() else ""]
+    found = sum(1 for t in wrote if any(t in h for h in hidden) and not any(t in v for v in seen))
     return found if found >= least else 0
 
 
@@ -298,12 +304,49 @@ def _harbor_environment_keys() -> set[str] | None:
     return set(EnvironmentConfig.model_fields)
 
 
+def network_of(cfg: dict) -> str:
+    """The network the agent gets: its own phase's setting, else the environment's; public when neither says."""
+    agent, env = cfg.get("agent") or {}, cfg.get("environment") or {}
+    if agent.get("network_mode"):
+        return str(agent["network_mode"])
+    if env.get("network_mode"):
+        return str(env["network_mode"])
+    return "no-network" if env.get("allow_internet") is False else "public"
+
+
+def allowed_of(cfg: dict) -> list[str]:
+    agent, env = cfg.get("agent") or {}, cfg.get("environment") or {}
+    return list(agent.get("allowed_hosts") or env.get("allowed_hosts") or [])
+
+
+_rejected: dict[str, str] = {}
+
+
+def harbor_rejects(cfg: dict) -> str:
+    """Why Harbor would refuse this task.toml (a network mode it does not know, a malformed allowlist), or "". Tasks
+    of one adapter mostly share their settings: each distinct set is validated once."""
+    key = json.dumps({k: v for k, v in cfg.items() if k not in ("task", "metadata")}, sort_keys=True, default=str)
+    if key in _rejected:
+        return _rejected[key]
+    try:
+        from harbor.models.task.config import TaskConfig
+    except Exception:           # another version of Harbor, or none: not checked here
+        return ""
+    try:
+        TaskConfig.model_validate(cfg)
+        why = ""
+    except Exception as err:
+        why = " ".join(str(err).split())[:300]
+    _rejected[key] = why
+    return why
+
+
 def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]]:
     """Whether each task asks for what it needs and claims only what it enforces. A claim the task does not enforce is a
     problem, sent back to the model that wrote the adapter. The resources by category, and the timeouts over this
     index's limits, are notes, read by the review that follows."""
     problems, notes, kinds, offline, over_build, over_verify = [], [], {}, [], 0, 0
-    keyed, unknown, known = [], {}, _harbor_environment_keys()
+    keyed, unknown, known, forbids, invalid = [], {}, _harbor_environment_keys(), [], []
     limits = limits or {}
     for d in find_tasks(out_dir):
         try:
@@ -311,9 +354,15 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
         except (OSError, tomllib.TOMLDecodeError):
             continue
         env, meta = cfg.get("environment") or {}, cfg.get("metadata") or {}
-        if OFFLINE.search((d / "instruction.md").read_text(errors="replace")) and env.get("network_mode") != "no-network" \
-                and not env.get("allow_internet") is False:
+        network = network_of(cfg)
+        said = (d / "instruction.md").read_text(errors="replace") if (d / "instruction.md").is_file() else ""
+        if network == "public" and OFFLINE.search(said):
             offline.append(d.name)
+        elif network == "public" and FORBIDS.search(said):
+            forbids.append((d.name, FORBIDS.search(said).group(0)))
+        why = harbor_rejects(cfg)
+        if why:
+            invalid.append((d.name, why))
         if known is not None:
             for k in set(env) - known:
                 unknown.setdefault(k, []).append(d.name)
@@ -322,16 +371,24 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
             keyed.append((d.name, copied))
         image = (d / "environment" / "Dockerfile").read_bytes() if (d / "environment" / "Dockerfile").is_file() else b""
         kind = str(meta.get("category") or meta.get("field") or meta.get("type") or "all")
-        kinds.setdefault(kind, set()).add((env.get("gpus", 0), env.get("memory_mb", ""), hashlib.sha256(image).hexdigest()[:8]))
+        kinds.setdefault(kind, set()).add((env.get("gpus", 0), env.get("memory_mb", ""), hashlib.sha256(image).hexdigest()[:8],
+                                           network + (f" {','.join(allowed_of(cfg))}" if network == "allowlist" else "")))
         kinds[kind + "#n"] = kinds.get(kind + "#n", 0) + 1
         if limits.get("max_build_seconds") and float(env.get("build_timeout_sec", 0) or 0) > limits["max_build_seconds"]:
             over_build += 1
         if limits.get("max_verifier_seconds") and float((cfg.get("verifier") or {}).get("timeout_sec", 0) or 0) > limits["max_verifier_seconds"]:
             over_verify += 1
+    enforce = ("Set the network the benchmark's own setting gives the agent: network_mode = \"no-network\" where it runs offline, or "
+               "\"allowlist\" with allowed_hosts naming only the hosts its own tools need (Harbor adds the agent's model API "
+               "itself). Where the benchmark does let agents use the internet, keep it public and drop the claim or rule")
     if offline:
         problems.append(f"{UNFIT}{len(offline)} tasks (such as {', '.join(offline[:3])}) tell the solver it has no internet or network access, "
-                        "but their task.toml leaves the network open. Claim only what the task enforces: drop the claim and state the "
-                        "benchmark's own rule instead (for example, not to look up the answers)")
+                        f"but their task.toml leaves the network public. {enforce}")
+    if forbids:
+        problems.append(f"{UNFIT}{len(forbids)} tasks (such as {', '.join(n for n, _ in forbids[:3])}) forbid the solver to look things up "
+                        f"(\"{forbids[0][1]}\") but leave the network public, so nothing enforces it. {enforce}")
+    if invalid:
+        problems.append(f"{UNFIT}Harbor rejects the task.toml of {len(invalid)} tasks (such as {invalid[0][0]}): {invalid[0][1]}")
     if keyed:
         problems.append(f"{UNFIT}{len(keyed)} reference solutions write out the hidden test data the check compares against (such as "
                         + ", ".join(f"{n}, {c} hidden values" for n, c in keyed[:3]) + "). An answer key proves nothing about "
@@ -344,7 +401,8 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
     names = sorted(k for k in kinds if not k.endswith("#n"))
     if names:
         notes.append("resources by category: " + "; ".join(
-            f"{k} ({kinds[k + '#n']} tasks): " + ", ".join(f"gpus {g}, memory {m or '-'} MB, image {i}" for g, m, i in sorted(kinds[k], key=str))
+            f"{k} ({kinds[k + '#n']} tasks): " + ", ".join(f"gpus {g}, memory {m or '-'} MB, image {i}, network {n}"
+                                                          for g, m, i, n in sorted(kinds[k], key=str))
             for k in names[:8]))
     if len({x for k in names for x in kinds[k]}) > 1:
         notes.append("the categories differ in image or GPU (above): check in the benchmark's own harness that it gives these "
