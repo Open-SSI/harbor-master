@@ -259,6 +259,11 @@ async def check(adapter_dir: Path, source: Path, work: Path, entry: dict, sandbo
     benchmark's own (its data left out, a zero-shot or multiple-choice variant in place of its agentic setting) fail."""
     say("running the adapter, checking the tasks it writes, and running it again to see it writes the same ones")
     problems, notes, out = await asyncio.to_thread(adapter_mod.check, adapter_dir, source, work, entry.get("task_count"), sandbox, limits)
+    if not sandbox or out.is_dir():             # this version's tasks: images built for earlier versions are deleted
+        from ..backends import harbor as harbor_mod
+        gone = await asyncio.to_thread(harbor_mod.prune_for, out)
+        if gone:
+            notes.append(f"deleted {len(gone)} image{'s' if len(gone) != 1 else ''} built for an earlier version of the adapter")
     say(f"the adapter's code checks failed: {problems[0][:200]}" if problems else
         f"the adapter wrote {len(adapter_mod.find_tasks(out))} tasks, the same on a second run" + "".join(f"; {n}" for n in notes))
     if not problems and oracle:
@@ -432,6 +437,9 @@ async def ready(s: Session, bench: BenchState) -> bool:
     bench.phase, bench.detail = "adapt", "the index's adapter writes the tasks"
     out = work / "tasks"
     ok, said = await asyncio.to_thread(adapter_mod.generate, adapter_dir, source, out, sandbox)
+    if ok:
+        from ..backends import harbor as harbor_mod
+        await asyncio.to_thread(harbor_mod.prune_for, out)
     problems, _ = adapter_mod.inspect(out, entry.get("task_count")) if ok else ([f"it failed when run: {said or 'no output'}"], [])
     if problems:
         return _skip(bench, f"its adapter did not write usable tasks: {problems[0][:160]}", "adapter_failed")

@@ -349,6 +349,56 @@ _building: dict[str, asyncio.Lock] = {}      # one build at a time for each imag
 _built: dict[str, str] = {}                   # Dockerfile digest -> the image built from it ("" when the build failed)
 
 
+def _benchmark_of(task_dir: Path) -> str:
+    """The benchmark a task belongs to, from its task.toml name ("benchmark/task"). "" when it names none."""
+    try:
+        name = str((tomllib.loads((task_dir / "task.toml").read_text()).get("task") or {}).get("name", ""))
+    except (OSError, tomllib.TOMLDecodeError):
+        return ""
+    return name.split("/", 1)[0] if "/" in name else ""
+
+
+def dockerfile_key(task_dir: Path) -> str:
+    """The short digest that names the image built from a task's Dockerfile. "" when it has none."""
+    dockerfile = task_dir / "environment" / "Dockerfile"
+    return hashlib.sha256(dockerfile.read_bytes()).hexdigest()[:12] if dockerfile.is_file() else ""
+
+
+def prune_images(benchmark: str, keep: set[str]) -> list[str]:
+    """Delete the images built once for `benchmark` (labelled by prebuild) whose Dockerfile none of its current tasks
+    use, then Docker's dangling build cache: each new version of an adapter can build a new image of tens of GB, and
+    the old ones are never used again. An image a container still uses, or another benchmark's, is left. Returns the
+    images deleted."""
+    import subprocess
+    if not benchmark:
+        return []
+    try:
+        listed = subprocess.run(["docker", "images", "--filter", f"label=hm.benchmark={benchmark}", "--format",
+                                 "{{.Repository}}:{{.Tag}}"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    gone = []
+    for tag in listed.stdout.split():
+        key = tag.removeprefix("hm-env-").split(":")[0]        # the image is named after its Dockerfile's digest
+        if tag.startswith("hm-env-") and key not in keep:
+            if subprocess.run(["docker", "rmi", tag], capture_output=True, timeout=300).returncode == 0:
+                gone.append(tag)
+                for k in [k for k, v in _built.items() if v == tag]:
+                    del _built[k]
+    if gone:
+        subprocess.run(["docker", "builder", "prune", "-f"], capture_output=True, timeout=600)
+    return gone
+
+
+def prune_for(tasks_dir: Path) -> list[str]:
+    """prune_images for the benchmark whose tasks are in `tasks_dir`, keeping the images its tasks use."""
+    from ..tasks.intake import find_tasks
+    found = find_tasks(tasks_dir) if tasks_dir.is_dir() else []
+    if not found:
+        return []
+    return prune_images(_benchmark_of(found[0]), {k for k in (dockerfile_key(d) for d in found) if k})
+
+
 def _image_exists(tag: str) -> bool:
     import subprocess
     try:
@@ -379,7 +429,8 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
         limit = own_limit(task_dir, "environment", "build_timeout_sec", HARBOR_BUILD_DEFAULT)
         said = ""
         try:
-            proc = await asyncio.create_subprocess_exec("docker", "build", "-q", "-t", tag, str(dockerfile.parent),
+            proc = await asyncio.create_subprocess_exec("docker", "build", "-q", "-t", tag, "--label", f"hm.benchmark={_benchmark_of(task_dir)}",
+                                                        "--label", f"hm.dockerfile={key[:12]}", str(dockerfile.parent),
                                                         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
                                                         stderr=asyncio.subprocess.PIPE)
         except OSError as err:
