@@ -93,8 +93,9 @@ async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: st
     """One session of the worker tier, or of the frontier tier when the worker's adapter keeps failing.
     Returns its typed reply, what it cost, its tokens, and the skill's tag."""
     skill = skills.load(SKILL)
+    from ..tasks.environments import gpu_note
     limits = (f"This index runs each verifier in at most {cfg.triage.max_verifier_seconds} s, on a CPU, and drops a task whose "
-              "grading needs longer or a GPU.")
+              "grading needs longer or a GPU. " + gpu_note())
     again = ("Earlier versions of the adapter did not pass these checks, the newest last. Return every file again, corrected, "
              "and fix every one of them, not only the newest:\n" + feedback) if feedback else ""
     if feedback and existing:

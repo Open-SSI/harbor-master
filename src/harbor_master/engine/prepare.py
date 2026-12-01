@@ -159,6 +159,10 @@ def _kind(task_dir: Path) -> str:
     return str(meta.get("category") or meta.get("field") or meta.get("type") or "")
 
 
+CAUSE = re.compile(r"\b\w*(?:Error|Exception)\b:|driver (?:on your system )?is too old|out of memory|CUDA error|no module named|"
+                   r"not found|permission denied|killed|segmentation fault", re.I)
+
+
 def verifier_said(trial: str, lines: int = 12, limit: int = 1800) -> str:
     """The end of what the test wrote, so that whoever fixes the adapter can see why the reference solution failed:
     the test's own output, and the log files it left, newest first."""
@@ -169,7 +173,11 @@ def verifier_said(trial: str, lines: int = 12, limit: int = 1800) -> str:
                    key=lambda f: (f.name != "test-stdout.txt", -f.stat().st_mtime))
     parts = []
     for f in files[:4]:
-        tail = f.read_text(errors="replace").strip().splitlines()[-lines:]
+        all_lines = f.read_text(errors="replace").strip().splitlines()
+        tail = all_lines[-lines:]
+        causes = list(dict.fromkeys(line.strip()[:240] for line in all_lines[:-lines] if CAUSE.search(line)))[:6]
+        if causes:      # the line that names why often comes long before the end: a traceback, then a summary
+            parts.append(f"--- {f.name}, lines that name a cause:\n" + "\n".join(causes))
         parts.append(f"--- {f.name}, last lines:\n" + "\n".join(line[:200] for line in tail))
     empty = [f.name for f in folder.iterdir() if f.is_file() and not f.stat().st_size]
     if empty:

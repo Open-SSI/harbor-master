@@ -132,3 +132,40 @@ def partly(result: dict) -> str:
             f"their registry, standing for about {result['private_uses']} task records; {', '.join(result['public'][:3])} "
             f"can be pulled, for about {result['public_uses']}. A task whose image cannot be pulled cannot run here: leave such "
             "tasks out.")
+
+
+TORCH_CUDA = ((13, 0, "cu130"), (12, 8, "cu128"), (12, 6, "cu126"), (12, 4, "cu124"), (12, 1, "cu121"), (11, 8, "cu118"))
+
+
+def gpu_host() -> dict:
+    """This machine's GPU, as nvidia-smi says: its name, memory in MB, driver, and the newest CUDA its driver supports.
+    {} when there is none, or nvidia-smi cannot be run."""
+    try:
+        out = subprocess.run(["nvidia-smi"], capture_output=True, text=True, timeout=30).stdout
+        listed = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader,nounits"],
+                                capture_output=True, text=True, timeout=30).stdout.strip().splitlines()
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    cuda = re.search(r"CUDA Version:\s*([0-9]+)\.([0-9]+)", out)
+    if not cuda or not listed:
+        return {}
+    name, memory, driver = [x.strip() for x in listed[0].split(",")[:3]]
+    return {"name": name, "memory_mb": int(float(memory)), "driver": driver, "cuda": (int(cuda.group(1)), int(cuda.group(2))),
+            "count": len(listed)}
+
+
+def gpu_note() -> str:
+    """What the adapter writer must know about this machine's GPU, so that a task's GPU libraries run on its driver."""
+    gpu = gpu_host()
+    if not gpu:
+        return "This machine has no NVIDIA GPU that nvidia-smi can see: a task that needs one cannot run here."
+    major, minor = gpu["cuda"]
+    wheel = next((tag for a, b, tag in TORCH_CUDA if (a, b) <= (major, minor)), "")
+    return (f"This machine's GPU: {gpu['count']} x {gpu['name']}, {gpu['memory_mb'] // 1024} GB, NVIDIA driver {gpu['driver']}, "
+            f"which runs CUDA {major}.{minor} and older, never newer. Install every GPU library for that CUDA, and pin it so that "
+            "nothing installed later replaces it: a library built for a newer CUDA fails at its first GPU call with "
+            "\"driver too old\"."
+            + (f" For PyTorch, install it first from https://download.pytorch.org/whl/{wheel} (pip install torch==VERSION "
+               f"--index-url https://download.pytorch.org/whl/{wheel}), at a version the other packages accept, and install "
+               "the rest after it so that pip keeps it." if wheel else ""))
+
