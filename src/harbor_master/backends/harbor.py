@@ -6,6 +6,7 @@ result.json, including the agent version that actually ran and Harbor's task che
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import io
 import json
 import os
@@ -344,6 +345,76 @@ def remove_leftovers(hm_dir: Path) -> int:
         return 0
 
 
+_building: dict[str, asyncio.Lock] = {}      # one build at a time for each image, however many cells ask
+_built: dict[str, str] = {}                   # Dockerfile digest -> the image built from it ("" when the build failed)
+
+
+def _image_exists(tag: str) -> bool:
+    import subprocess
+    try:
+        return subprocess.run(["docker", "image", "inspect", tag], capture_output=True, timeout=60).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+async def prebuild(task_dir: Path) -> tuple[str, str]:
+    """Build a task's image once, allowing the task's own build limit, and tag it by its Dockerfile. Tasks of a benchmark
+    often share one heavy image (a model and its weights, say) that takes longer to build than the protocol's limit,
+    which is meant for each trial: a trial then starts from this image (run uses it as the task's docker_image) and
+    builds nothing. An image already built, by this run or an earlier one, is used as it is. Returns the image's tag
+    ("" when there is none to use) and what went wrong (""): a failed build is left to Harbor's own, which reports it."""
+    dockerfile = task_dir / "environment" / "Dockerfile"
+    if not dockerfile.is_file():
+        return "", ""
+    key = hashlib.sha256(dockerfile.read_bytes()).hexdigest()
+    if key in _built:
+        return _built[key], ""
+    async with _building.setdefault(key, asyncio.Lock()):
+        if key in _built:
+            return _built[key], ""
+        tag = f"hm-env-{key[:12]}:latest"
+        if await asyncio.to_thread(_image_exists, tag):
+            _built[key] = tag
+            return tag, ""
+        limit = own_limit(task_dir, "environment", "build_timeout_sec", HARBOR_BUILD_DEFAULT)
+        said = ""
+        try:
+            proc = await asyncio.create_subprocess_exec("docker", "build", "-q", "-t", tag, str(dockerfile.parent),
+                                                        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
+                                                        stderr=asyncio.subprocess.PIPE)
+        except OSError as err:
+            return "", f"docker could not be started: {err}"
+        try:
+            _, err = await asyncio.wait_for(proc.communicate(), limit)
+            if proc.returncode:
+                said = (err.decode(errors="replace").strip().splitlines() or ["the build failed"])[-1][:300]
+        except asyncio.TimeoutError:
+            await _stop(proc)
+            said = f"it did not build within the task's own limit of {limit:g} seconds"
+        _built[key] = "" if said else tag
+        return _built[key], said
+
+
+def _from_image(task_dir: Path, image: str, scratch: Path) -> Path:
+    """A copy of the task that starts from `image` instead of building: its files hard-linked where they can be, and
+    its task.toml naming the image. The task itself, and its digest, are left as they are."""
+    import tomli_w
+    copy = scratch / f"{task_dir.name}"
+
+    def link(src, dst):
+        try:
+            os.link(src, dst)
+        except OSError:
+            shutil.copy2(src, dst)
+    shutil.copytree(task_dir, copy, copy_function=link, symlinks=True)
+    toml = copy / "task.toml"
+    cfg = tomllib.loads(toml.read_text())
+    cfg.setdefault("environment", {})["docker_image"] = image
+    toml.unlink()                   # a hard link: write a new file, never through to the task's own
+    toml.write_text(tomli_w.dumps(cfg))
+    return copy
+
+
 async def run(task_dir: Path, jobs_dir: Path, agent: str, model: str = "", agent_kwargs: dict | None = None,
               with_keys: bool = False, timeout: float = 3 * 3600, max_agent_seconds: float = 0,
               agent_env: dict[str, str] | None = None, max_build_seconds: float = 0,
@@ -352,12 +423,20 @@ async def run(task_dir: Path, jobs_dir: Path, agent: str, model: str = "", agent
     """One Harbor job with one trial. Infrastructure failures come back as a failed result with `error` set.
     `max_build_seconds` and `max_verifier_seconds` cap the task's own limits: a build or a verifier that takes longer
     fails, with Harbor's timeout as the error. With `watch`, a trial whose logs stop moving is judged, and a hung one is
-    stopped, its containers removed, and run again or its task dropped, as `watch.judge` says."""
-    while True:
-        result = await _run_once(task_dir, jobs_dir, agent, model, agent_kwargs, with_keys, timeout, max_agent_seconds,
-                                 agent_env, max_build_seconds, max_verifier_seconds, watch, agent_setup_seconds, mounts)
-        if result is not None:
-            return result
+    stopped, its containers removed, and run again or its task dropped, as `watch.judge` says. The task's image is built
+    once beforehand (prebuild), so `max_build_seconds` holds each trial's build, not the first build of a shared image."""
+    image, _ = await prebuild(task_dir)
+    scratch = jobs_dir / ".from-image" / uuid.uuid4().hex[:8] if image else None
+    target = await asyncio.to_thread(_from_image, task_dir, image, scratch) if scratch else task_dir
+    try:
+        while True:
+            result = await _run_once(target, jobs_dir, agent, model, agent_kwargs, with_keys, timeout, max_agent_seconds,
+                                     agent_env, max_build_seconds, max_verifier_seconds, watch, agent_setup_seconds, mounts)
+            if result is not None:
+                return result
+    finally:
+        if scratch:
+            shutil.rmtree(scratch, ignore_errors=True)
 
 
 HARBOR_AGENT_SETUP = 360.0          # what Harbor allows for installing an agent in the container, unless told otherwise

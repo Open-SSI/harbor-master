@@ -14,6 +14,7 @@ import contextlib
 import os
 import re
 import subprocess
+import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable
@@ -101,30 +102,61 @@ def work_dir(ws: Path, benchmark: str) -> Path:
 
 
 async def oracle_problems(out: Path, n: int, jobs: Path, limits: dict | None = None,
-                          say: Callable[[str], None] = lambda text: None) -> list[str]:
-    """Run the reference solution of `n` generated tasks, spread over the set, through Harbor. Each must pass its own test.
-    The first few by name would often all come from one source, and say nothing of the others."""
+                          say: Callable[[str], None] = lambda text: None, notes: list[str] | None = None) -> list[str]:
+    """Run the reference solutions of `n` generated tasks through Harbor, taking the categories in turn. Each must pass its
+    own test. A task whose verifier does not finish within the protocol's limit is not a broken adapter: it is too costly
+    to grade, and the screen drops it. That is noted, the rest of its category is skipped, and another task is tried."""
     from ..backends import harbor
-    found = []
+    found, notes = [], notes if notes is not None else []
     # Only tasks that ship a reference solution: an empty solution folder has nothing to run, and a task with none gets
     # one written in its work cell if it is selected.
     made = [d for d in tasks_mod.find_tasks(out) if (d / "solution").is_dir() and any((d / "solution").iterdir())]
-    if not made:
-        say("no task ships a reference solution, so none is run here: for each task selected, a frontier trial must pass it instead")
+    if not made or not n:
+        if not made:
+            say("no task ships a reference solution, so none is run here: for each task selected, a frontier trial must pass it instead")
         return []
-    picked = sorted({made[i * len(made) // n] for i in range(n)}) if n else []     # spread over the set, not its first few:
-    for i, task_dir in enumerate(picked, 1):                                        # tasks sorted by name group by source
-        say(f"running {task_dir.name}'s reference solution in Harbor ({i} of {len(picked)}): its environment is built "
+    by_kind: dict[str, list[Path]] = {}
+    for d in made:
+        by_kind.setdefault(_kind(d), []).append(d)
+    queues = {k: [v[i * len(v) // n] for i in range(min(n, len(v)))] for k, v in sorted(by_kind.items())}  # spread in each
+    order = [q[i] for i in range(n) for q in queues.values() if i < len(q)]    # the categories in turn
+    passed, slow = 0, set()
+    for task_dir in order:
+        if passed + len(found) >= n:
+            break
+        kind = _kind(task_dir)
+        if kind in slow:
+            continue
+        say(f"running {task_dir.name}'s reference solution in Harbor ({passed + len(found) + 1} of {n}): its environment is built "
             "first, which can take minutes for a large image")
         caps = dict(limits or {})
         minutes = caps.pop("max_verify_minutes", 0)     # Harbor caps a reference solution's run as the agent's time
         result = await harbor.run(task_dir, jobs, "oracle", max_agent_seconds=minutes * 60, **caps)
+        why = "" if result.passed else (unpullable(result.error, task_dir) or slow_build(result.error, limits))
+        if why.startswith("its verifier did not finish"):
+            slow.add(kind)
+            notes.append(f"{task_dir.name} ({kind or 'its category'}): {why}, so the screen drops such tasks; its category was not run further")
+            say(f"{task_dir.name}'s verifier is too slow for this index: the screen drops such tasks, and another is tried")
+            continue
         say(f"{task_dir.name}'s reference solution " + ("passed its test" if result.passed else "did not pass its test"))
-        if not result.passed:
-            found.append(f"{task_dir.name}: " + (unpullable(result.error, task_dir) or slow_build(result.error, limits) or
-                         "its reference solution does not pass its own test" + (f" ({result.error[:500]})" if result.error else
-                                                                                 verifier_said(result.artifact))))
+        if result.passed:
+            passed += 1
+        else:
+            found.append(f"{task_dir.name}: " + (why or "its reference solution does not pass its own test" +
+                                                   (f" ({result.error[:500]})" if result.error else verifier_said(result.artifact))))
+    if not passed and not found and slow:
+        notes.append("no reference solution tried finished grading within this index's verifier limit: the screen will drop "
+                     "the tasks whose grading is too slow")
     return found
+
+
+def _kind(task_dir: Path) -> str:
+    """A task's category as its task.toml names it, to take the kinds of task in turn. "" when it names none."""
+    try:
+        meta = tomllib.loads((task_dir / "task.toml").read_text()).get("metadata") or {}
+    except (OSError, tomllib.TOMLDecodeError):
+        return ""
+    return str(meta.get("category") or meta.get("field") or meta.get("type") or "")
 
 
 def verifier_said(trial: str, lines: int = 12, limit: int = 1800) -> str:
@@ -200,7 +232,7 @@ async def check(adapter_dir: Path, source: Path, work: Path, entry: dict, sandbo
     say(f"the adapter's code checks failed: {problems[0][:200]}" if problems else
         f"the adapter wrote {len(adapter_mod.find_tasks(out))} tasks, the same on a second run" + "".join(f"; {n}" for n in notes))
     if not problems and oracle:
-        problems = await oracle_problems(out, oracle, work / "harbor", limits, say)
+        problems = await oracle_problems(out, oracle, work / "harbor", limits, say, notes)
     only_fit = all(p.startswith(adapter_mod.UNFIT) for p in problems)     # the tasks are there: the review reads them too
     if only_fit and oracle and cfg is not None:
         say("the worker model reads the benchmark and a few tasks, to check they are the benchmark's own and fit what they need")

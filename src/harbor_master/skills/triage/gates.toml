@@ -21,7 +21,7 @@ rubric = "A person, or a rubric applied by hand, grades the submission."
 none = "There is no verifier."
 
 [verifier_cost]
-question = "Is grading one submission cheap? 'cheap' means it finishes in a few minutes on a CPU with no paid API and no GPU. Otherwise 'costly'."
+question = "Is grading one submission cheap? 'cheap' means it finishes in a few minutes on a CPU with no paid API and no GPU. Otherwise 'costly'. Judge the grading alone, what the tests run: a GPU the task gives the agent's own tools (task.toml gpus) does not make grading costly."
 
 [verifier_cost.criteria]
 cheap = "Grading one submission finishes in a few minutes on a CPU, with no paid API and no GPU."

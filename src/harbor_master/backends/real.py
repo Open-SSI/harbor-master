@@ -123,7 +123,9 @@ class RankCache:
 COST_RULE = """For this question, read the files that grade a submission: tests/test.sh, and the test files it runs. Answer
 "costly" only from what you read there: grading needs a GPU or a paid API, or the tests themselves do slow work, such as
 running a solver over many cases or a long simulation. A timeout setting is a limit, not how long grading takes: it is no
-evidence on its own, and neither is the instruction's time allowed for the agent's own work. For "costly", give the file
+evidence on its own, and neither is the instruction's time allowed for the agent's own work, nor a GPU that task.toml gives
+the agent's own tools. Code in the tests folder that this task's grading does not call (a shared library of every kind's
+metrics, say) is no evidence either: follow what test.sh runs for this task. For "costly", give the file
 you read and copy one line from it that shows the slow work. If you did not read the tests, or found nothing slow in them,
 answer "cheap": the curation measures the real time of grading later, and drops a task whose grading is too slow."""
 
