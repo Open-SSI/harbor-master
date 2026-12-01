@@ -106,7 +106,7 @@ def toy(tmp_path, monkeypatch):
     identity.create("Ada", "Some University", "ada@example.org", "ada")
     source, ws = tmp_path / "toy-source", tmp_path / "index"
     source.mkdir()
-    (source / "questions.jsonl").write_text("".join(json.dumps({"id": f"q{i}", "ask": f"What is {i} + {i}?", "answer": str(2 * i)}) + "\n"
+    (source / "questions.jsonl").write_text("".join(json.dumps({"id": f"add-two-numbers-{i}", "ask": f"What is {i} + {i}?", "answer": str(2 * i)}) + "\n"
                                                   for i in (3, 1, 2)))
     monkeypatch.setattr(tasks.supported, "fetch", lambda entry, sources: source)       # no network: the source is here
     monkeypatch.setattr(tasks.supported, "preview", lambda entry, sources: source)

@@ -253,7 +253,7 @@ def inspect(out_dir: Path, expected: int | None = None) -> tuple[list[str], list
     return problems, notes
 
 
-CHECKS = "6"     # what an adapter's approval was checked for: an approval made under other checks is checked again
+CHECKS = "7"     # what an adapter's approval was checked for: an approval made under other checks is checked again
 FORBIDS = re.compile(r"\b(?:do not|don't|never|must not|may not|should not|not allowed to)\s+(?:\w+\s+){0,3}?(?:look\s+(?:\w+\s+)?up|search\s+(?:for|the\s+web|online)|"
                      r"browse|download|fetch|query|consult|access\s+(?:the\s+)?(?:internet|web)|use\s+(?:the\s+)?(?:internet|web|online))"
                      r"|\bwithout\s+(?:using\s+)?(?:the\s+)?(?:internet|web)\b", re.I)
@@ -304,6 +304,21 @@ def _harbor_environment_keys() -> set[str] | None:
     return set(EnvironmentConfig.model_fields)
 
 
+GENERIC = {"task", "tasks", "test", "tests", "case", "item", "sample", "instance", "problem", "example", "data", "set", "split",
+           "run", "part", "level", "type", "the", "and", "for", "with"}
+
+
+def opaque(name: str, benchmark: str) -> bool:
+    """Whether a task's name is a code rather than words: fewer than two real words in it, leaving out the benchmark's own
+    name and words like "task". smdd_001_Q9NTG7_0 is a code; sirt3-2d-pharmacophore, clinical_trial_matching_task_27
+    and xrd-multiphase-qpa are names."""
+    own = set(re.split(r"[^a-z]+", benchmark.lower()))
+    # A word has three letters or more, and may end in a short number (sirt3, covid19); an accession such as q9ntg7,
+    # with digits inside it, is a code.
+    words = [re.sub(r"\d+$", "", w) for w in re.split(r"[^a-z0-9]+", name.lower()) if re.fullmatch(r"[a-z]{3,}\d{0,2}", w)]
+    return len([w for w in words if w not in own and w not in GENERIC]) < 2
+
+
 def network_of(cfg: dict) -> str:
     """The network the agent gets: its own phase's setting, else the environment's; public when neither says."""
     agent, env = cfg.get("agent") or {}, cfg.get("environment") or {}
@@ -346,7 +361,7 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
     problem, sent back to the model that wrote the adapter. The resources by category, and the timeouts over this
     index's limits, are notes, read by the review that follows."""
     problems, notes, kinds, offline, over_build, over_verify = [], [], {}, [], 0, 0
-    keyed, unknown, known, forbids, invalid = [], {}, _harbor_environment_keys(), [], []
+    keyed, unknown, known, forbids, invalid, codes, total = [], {}, _harbor_environment_keys(), [], [], [], 0
     limits = limits or {}
     for d in find_tasks(out_dir):
         try:
@@ -354,6 +369,10 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
         except (OSError, tomllib.TOMLDecodeError):
             continue
         env, meta = cfg.get("environment") or {}, cfg.get("metadata") or {}
+        total += 1
+        benchmark = str((cfg.get("task") or {}).get("name", "")).split("/", 1)[0]
+        if opaque(d.name, benchmark):
+            codes.append(d.name)
         network = network_of(cfg)
         said = (d / "instruction.md").read_text(errors="replace") if (d / "instruction.md").is_file() else ""
         if network == "public" and OFFLINE.search(said):
@@ -389,6 +408,11 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
                         f"(\"{forbids[0][1]}\") but leave the network public, so nothing enforces it. {enforce}")
     if invalid:
         problems.append(f"{UNFIT}Harbor rejects the task.toml of {len(invalid)} tasks (such as {invalid[0][0]}): {invalid[0][1]}")
+    if codes and len(codes) * 2 > total:
+        problems.append(f"{UNFIT}{len(codes)} of {total} tasks are named by a code, not words (such as {', '.join(codes[:3])}). Name each "
+                        "task by what it asks, in a few lowercase words joined by hyphens (the kind of task and its subject), unique "
+                        "and the same on every run, and keep the benchmark's own ID in task.toml's [metadata] as source_id. A name "
+                        "must not reveal what the task hides from the solver")
     if keyed:
         problems.append(f"{UNFIT}{len(keyed)} reference solutions write out the hidden test data the check compares against (such as "
                         + ", ".join(f"{n}, {c} hidden values" for n, c in keyed[:3]) + "). An answer key proves nothing about "
