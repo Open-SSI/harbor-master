@@ -257,7 +257,9 @@ async def write_and_check(cfg: Config, adapter_dir: Path, entry: dict, source: P
         built.tier = tier or ("frontier" if round_no > cfg.adapt.frontier_after_round else "worker")
         built.rounds = round_no
         say(f"round {round_no}: the {built.tier} model writes the adapter")
-        data, cost, tokens, built.skill = await writer.write_adapter(cfg, entry, source, feedback, built.tier)
+        main = pkg / "adapter.py"           # what it rewrites: fixes made in earlier rounds are kept, not lost
+        current = "" if not main.is_file() or STUB in main.read_text() else writer.current(pkg)
+        data, cost, tokens, built.skill = await writer.write_adapter(cfg, entry, source, feedback, built.tier, current)
         usage(built.tier, cost, tokens)
         built.cost, built.tokens, built.said = built.cost + cost, built.tokens + tokens, data.get("notes", "")
         writer.write_files(pkg, data["files"])
@@ -266,8 +268,14 @@ async def write_and_check(cfg: Config, adapter_dir: Path, entry: dict, source: P
                                                              cfg, usage, say)
         if not built.problems:
             break
-        feedback = "\n".join(built.problems)
+        feedback = more_feedback(feedback, built.problems)
     return built
+
+
+def more_feedback(feedback: str, problems: list[str]) -> str:
+    """The problems of every version so far, the newest last: a fix made for an earlier one must not be undone."""
+    new = [p for p in problems if p not in feedback]
+    return "\n".join([feedback, *new]).strip() if feedback else "\n".join(problems)
 
 
 def record(append: Callable[..., dict], cfg: Config, adapter_dir: Path, built: Built, oracle: int, outcome: str = "pass", reason: str = "") -> dict:
@@ -432,7 +440,7 @@ async def _build_and_share(s: Session, bench: BenchState, entry: dict, source: P
             built = await write_and_check(s.cfg, adapter_dir, entry, source, work, sandbox=sandbox, oracle=oracle, say=say, usage=usage,
                                           feedback=feedback, rounds=worker_rounds, tier="worker")
         if built.problems:
-            feedback = "\n".join(built.problems)
+            feedback = more_feedback(feedback, built.problems)
             say("the decision model judges whether it can be adapted at all")
             try:
                 choice, prob, cost, tokens, tag = await writer.judge(s.cfg, entry, source, built.problems, built.said)

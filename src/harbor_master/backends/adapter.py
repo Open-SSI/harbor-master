@@ -66,13 +66,40 @@ def write_files(package: Path, files: list[dict]) -> list[str]:
     return written
 
 
-async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: str = "", tier: str = "worker") -> tuple[dict, float, int, str]:
+def current(package: Path, limit: int = 80_000) -> str:
+    """The adapter's files as they stand (adapter.py and its task template), as text for the model that corrects it,
+    so that what an earlier round fixed is kept. "" when there is none yet."""
+    main = package / "adapter.py"
+    if not main.is_file():
+        return ""
+    files = [main, *sorted(f for f in (package / "task-template").rglob("*") if f.is_file())]
+    parts, used = [], 0
+    for f in files:
+        try:
+            text = f.read_text()
+        except UnicodeDecodeError:
+            continue
+        piece = f"--- {f.relative_to(package)}\n{text}"
+        if used + len(piece) > limit:
+            parts.append(f"--- {f.relative_to(package)} (left out: too long to show)")
+            continue
+        parts.append(piece)
+        used += len(piece)
+    return "\n".join(parts)
+
+
+async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: str = "", tier: str = "worker",
+                        existing: str = "") -> tuple[dict, float, int, str]:
     """One session of the worker tier, or of the frontier tier when the worker's adapter keeps failing.
     Returns its typed reply, what it cost, its tokens, and the skill's tag."""
     skill = skills.load(SKILL)
     limits = (f"This index runs each verifier in at most {cfg.triage.max_verifier_seconds} s, on a CPU, and drops a task whose "
               "grading needs longer or a GPU.")
-    again = ("A first version of the adapter did not pass these checks. Return every file again, corrected:\n" + feedback) if feedback else ""
+    again = ("Earlier versions of the adapter did not pass these checks, the newest last. Return every file again, corrected, "
+             "and fix every one of them, not only the newest:\n" + feedback) if feedback else ""
+    if feedback and existing:
+        again += ("\n\nThe adapter as it stands, which you are correcting: start from it, keep what already works, and change "
+                  "what the checks name.\n" + existing)
     reply = await sessions.ask(cfg.tier(tier), skill.system,
                              skill.fill(benchmark=about(entry), layout=layout(source_dir), guide=harbor_guide(), feedback=again, limits=limits),
                              SCHEMA, cwd=source_dir, max_turns=40)

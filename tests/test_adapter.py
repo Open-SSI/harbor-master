@@ -68,7 +68,7 @@ def models(monkeypatch, fixes: bool = True, worker_thinks: bool = True) -> tuple
     The frontier tier gets it right, unless `fixes` is off."""
     asked, told = [], []
 
-    async def write_adapter(cfg, entry, source_dir, feedback="", tier="worker"):
+    async def write_adapter(cfg, entry, source_dir, feedback="", tier="worker", existing=""):
         asked.append(tier)
         told.append(feedback)
         files = [{"path": "adapter.py", "content": GOOD if fixes and tier == "frontier" else BROKEN},
