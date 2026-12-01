@@ -488,6 +488,22 @@ async def gpu_probe(task_dir: Path) -> str:
     return (said[-1] if said else "the GPU check failed")[:400]
 
 
+SHM_MAX_MB = 16384      # the most shared memory a task container is given
+
+
+def _shm_overlay(task_dir: Path, jobs_dir: Path) -> Path:
+    """A Docker Compose overlay that gives the task's container more shared memory (/dev/shm) than Docker's 64 MB:
+    half the task's memory, at most SHM_MAX_MB, at least 1 GB. PyTorch's data loaders, among others, pass batches
+    through it and die of a bus error when it is too small; benchmarks' own harnesses often start containers with
+    --shm-size for this. It changes how the task is run here, not the task."""
+    memory = own_limit(task_dir, "environment", "memory_mb", 0.0) or 4096.0
+    size = int(max(1024, min(SHM_MAX_MB, memory // 2)))
+    path = jobs_dir / f".shm-{size}m.json"
+    if not path.is_file():
+        path.write_text(json.dumps({"services": {"main": {"shm_size": f"{size}m"}}}))
+    return path
+
+
 def _from_image(task_dir: Path, image: str, scratch: Path) -> Path:
     """A copy of the task that starts from `image` instead of building: its files hard-linked where they can be, and
     its task.toml naming the image. The task itself, and its digest, are left as they are."""
@@ -556,6 +572,7 @@ async def _run_once(task_dir, jobs_dir, agent, model, agent_kwargs, with_keys, t
             cmd += [flag, f"{cap / own:.6f}"]
     if mounts:                  # the agent's own program, from this machine's cache: Harbor then installs nothing
         cmd += ["--mounts", json.dumps(mounts)]
+    cmd += ["--extra-docker-compose", str(_shm_overlay(task_dir, jobs_dir))]
     if agent_setup_seconds > HARBOR_AGENT_SETUP:       # installing Node.js and the agent in a bare image takes minutes
         cmd += ["--agent-setup-timeout-multiplier", f"{agent_setup_seconds / HARBOR_AGENT_SETUP:.4f}"]
         timeout += agent_setup_seconds
