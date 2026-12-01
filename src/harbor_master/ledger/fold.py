@@ -20,6 +20,7 @@ class TaskState:
     verdicts: list[dict] = field(default_factory=list)
     accepted_digest: str = ""   # the version that was accepted: a later version of the task does not replace it unseen
     cut_digest: str = ""        # the version the final cut took out: a different version may be curated again
+    pass_score: float | None = None   # a scored task's pass mark: the best frontier score of its difficulty run
 
 
 CUT = ("cut", "restore")     # the verdicts of the final cut, which only the owner or a lead signs
@@ -54,6 +55,8 @@ def fold(events: Iterable[dict]) -> dict[str, TaskState]:
         t = e["type"]
         if t == "decision":
             s.stage = e.get("stage", s.stage)
+            if e.get("stage") == "difficulty" and e.get("pass_score") is not None:
+                s.pass_score = float(e["pass_score"])
             outcome = e.get("outcome")
             if outcome in ("drop", "not_selected"):
                 s.status = "dropped" if outcome == "drop" else "not_selected"
@@ -147,7 +150,9 @@ def index_entries(events: Iterable[dict]) -> list[dict]:
             continue
         out.append({"task": s.task_id, "benchmark": s.benchmark,
                     "digest": digest, "accepted_by": sorted({v["runner"] for v in verdicts}),
-                    "accepted_on": time.strftime("%Y-%m-%d", time.gmtime(max(v["time"] for v in verdicts)))})
+                    "accepted_on": time.strftime("%Y-%m-%d", time.gmtime(max(v["time"] for v in verdicts))),
+                    # a scored task is passed at this reward: the best frontier score of its difficulty run
+                    **({"pass_score": round(s.pass_score, 6)} if s.pass_score is not None else {})})
     return out
 
 

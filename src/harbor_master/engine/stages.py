@@ -433,6 +433,8 @@ async def stage_difficulty(s: Session, cell: CellState, task: Task, rounds: int)
         return "drop", "no_environment"
     if prior is not None:
         s.board(task)["difficulty"] = prior["value"]
+        if prior.get("pass_score") is not None:        # a scored task: its pass mark, for the reference solution
+            task.meta["_pass_score"] = float(prior["pass_score"])
         if prior["outcome"] == "pass" and not task.has_solution:
             return await adopt(s, cell, task)
         return ("ok", "") if prior["outcome"] == "pass" else ("drop", prior.get("reason") or "too_easy")
@@ -441,26 +443,32 @@ async def stage_difficulty(s: Session, cell: CellState, task: Task, rounds: int)
     passes = fails = 0
     result = None
     broken = ""
+    scores: list[float] = []            # each frontier trial's reward: for a scored task, its pass mark is the best
+    scored = False
     settled = asyncio.Event()
     cell.detail = f"0 of {n_total} trials run · 0 passed"
 
     async def one(entry, r):
         """One trial, counted on the screen and told in the log the moment it ends."""
-        nonlocal passes, fails, result, broken
+        nonlocal passes, fails, result, broken, scored
         e = await trial(s, task, "difficulty", entry.agent, entry.model, r,
                         lambda: s.backend.run_trial(task, entry, r), version=entry.version, effort=entry.reasoning_effort)
         broken = broken or no_environment(s, task, [e])
         if broken:                      # no agent ran: not a failure, and the task is dropped
             settled.set()
             return
+        score = 0.0 if e.get("error") else float(e.get("reward") or 0.0)
+        scores.append(score)
+        scored = scored or 0 < score < 1
         passes, fails = passes + bool(e["passed"]), fails + (not e["passed"])
-        cell.detail = f"{passes + fails} of {n_total} trials run · {passes} passed"
+        cell.detail = (f"{passes + fails} of {n_total} trials run · best score {max(scores):.3f}" if scored else
+                       f"{passes + fails} of {n_total} trials run · {passes} passed")
         minutes = (e.get("container_seconds") or 0) / 60
         s.note_recent("checked", task.task_id, f"difficulty try {r + 1} of {d.trials} by {entry.agent} ({entry.model}): "
-                      + ("passed" if e["passed"] else "failed") + (f" after {minutes:.0f} min" if minutes >= 1 else "")
-                      + (f", {e['error'][:80]}" if e.get("error") else ""))
+                      + (f"scored {score:.3f}" if scored else "passed" if e["passed"] else "failed")
+                      + (f" after {minutes:.0f} min" if minutes >= 1 else "") + (f", {e['error'][:80]}" if e.get("error") else ""))
         result = difficulty.outcome(passes, fails, n_total, d.max_pass_rate, need)
-        if result and d.early_stop:     # checked after every trial: once it cannot change, nothing more is run
+        if result and d.early_stop and not scored:     # a scored task's mark needs every trial: it never stops early
             settled.set()
 
     taken = [0] * len(d.suite)          # how many of each agent's tries have been started
@@ -492,21 +500,43 @@ async def stage_difficulty(s: Session, cell: CellState, task: Task, rounds: int)
         s.stage_done(task, STAGE_NO["difficulty"], t0, passes=passes, trials=passes + fails, stopped_early=True)
         s.board(task)["why"] = broken
         return "drop", "no_environment"
+    cheap = [e for e in s.ledger.events if e["type"] == "trial" and e.get("purpose") == "cheap_solve"
+             and e.get("digest") == task.digest]
+    scored = scored or any(0 < float(e.get("reward") or 0) < 1 for e in cheap)
+    bar = None
+    if scored:
+        # A score from 0 to 1, not a pass: the mark is the best frontier score, and the trials that reach it pass
+        bar = max(scores, default=0.0)
+        passes = sum(sc >= bar - SCORE_SLACK for sc in scores) if bar > 0 else 0
+        fails = len(scores) - passes
+        task.meta["_pass_score"] = bar
+        reached = [float(e.get("reward") or 0) for e in cheap if not e.get("error")]
+        result = ("drop" if passes > difficulty.max_passes(n_total, d.max_pass_rate) else
+                  "unsolved" if bar <= 0 else
+                  "worker" if cheap and len(reached) == d.cheap_trials and all(sc >= bar - SCORE_SLACK for sc in reached)
+                  else "keep")
     result = result or ("drop" if passes > difficulty.max_passes(n_total, d.max_pass_rate) else
                         "unsolved" if need and passes == 0 else "keep")
-    reason = {"keep": "", "unsolved": "unsolved"}.get(result, "too_easy")
-    value = f"{passes} of {passes + fails} passed"
+    reason = {"keep": "", "unsolved": "unsolved", "worker": "solved_by_worker"}.get(result, "too_easy")
+    value = (f"best frontier score {bar:.3f}, reached by {passes} of {passes + fails}" if scored else
+             f"{passes} of {passes + fails} passed")
     early = passes + fails < n_total
     s.record(task.benchmark, "decision", task, stage="difficulty", gate="pass_rate", tier="code",
                 value=value, outcome="pass" if result == "keep" else "drop", passes=passes,
-                trials=passes + fails, stopped_early=early, reason=reason)
+                trials=passes + fails, stopped_early=early, reason=reason,
+                **({"pass_score": round(bar, 6), "scores": [round(sc, 6) for sc in scores]} if scored else {}))
     s.stage_done(task, STAGE_NO["difficulty"], t0, passes=passes, trials=passes + fails, stopped_early=early)
     s.board(task)["difficulty"] = value
     if result == "keep":
         return await adopt(s, cell, task) if need else ("ok", "")
     s.board(task)["why"] = (f"it has no reference solution, and none of its {passes + fails} frontier trials passed, so "
-                            "nothing shows it can be solved" if reason == "unsolved" else f"{value}{', stopped early' if early else ''}")
+                            "nothing shows it can be solved" if reason == "unsolved" else
+                            f"every try of the worker agent reached the best frontier score, {bar:.3f}" if reason == "solved_by_worker"
+                            else f"{value}{', stopped early' if early else ''}")
     return "drop", reason
+
+
+SCORE_SLACK = 1e-9      # a score equal to the mark in exact arithmetic still reaches it after rounding
 
 
 CARRIED = (("probe", "coverage"), ("worker", "worker_solve"), ("audit", "quality"), ("difficulty", "pass_rate"))

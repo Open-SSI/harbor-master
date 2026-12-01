@@ -85,6 +85,15 @@ def card(task: Task, limit: int = 1200) -> str:
 RANK_ASK = {"timeout": 25, "attempts": 3}      # a ranking answer is one of hundreds: a slow one is not waited on long
 
 
+def passing(task: Task, trial: dict) -> bool:
+    """Whether a kept trial passed. A scored task (a reward from 0 to 1) passes at its mark, the best frontier score,
+    once its difficulty run has set one: the trial that reached it is what a reference solution is written from."""
+    mark = task.meta.get("_pass_score")
+    if mark is not None and not trial.get("error") and trial.get("reward") is not None:
+        return float(trial["reward"]) >= float(mark) - 1e-9
+    return bool(trial.get("passed"))
+
+
 class RankCache:
     """The decision model's ranking answers on this machine, kept in a file: a run that is stopped and started again,
     or that ranks again after screening changed, asks only what it has not asked before. Keyed by the model, the
@@ -391,7 +400,7 @@ class RealBackend(Backend):
         """The passing frontier trial a reference solution was written from (`adopt`), when this check is of that solution."""
         if check != "solution" or "from_trial" not in task.meta.get("_fixed", []):
             return []
-        return [t for t in self.kept.get(task.digest, []) if not t["worker"] and t["passed"]][:1]
+        return [t for t in self.kept.get(task.digest, []) if not t["worker"] and passing(task, t)][:1]
 
     async def check_decide(self, task: Task, check: str, audits: list[Decision]) -> Decision:
         c = CHECKS[check]
@@ -434,7 +443,7 @@ class RealBackend(Backend):
             except (OSError, tarfile.TarError) as err:
                 lines.append(f"- trials/{t['label']}: its files could not be unpacked ({err})")
                 continue
-            outcome = "error: " + t["error"][:200] if t["error"] else ("passed" if t["passed"] else "failed")
+            outcome = "error: " + t["error"][:200] if t["error"] else ("passed" if passing(task, t) else "failed")
             lines.append(f"- trials/{t['label']}/: {t['who']}, reward {t['reward']}, {outcome}")
             # Where its steps and its grading are, so that the trajectory is read, not only what the tests said
             for what, pattern in (("its steps", "agent/trajectory.json"), ("the agent's own output", "agent/*.txt"),
@@ -501,7 +510,7 @@ class RealBackend(Backend):
             d = await self.sim.final_audit(task)
             d.cost = 0.0
             return d
-        failed = [t for t in self.kept.get(task.digest, []) if not t["worker"] and not t["passed"]][:4]
+        failed = [t for t in self.kept.get(task.digest, []) if not t["worker"] and not passing(task, t)][:4]
         return await self._judge("audit/final", "worker", task, failed, FINAL)
 
     async def repair(self, task: Task, defect: str, round_no: int, tier: str, why: str = "") -> dict:
@@ -514,7 +523,7 @@ class RealBackend(Backend):
         shutil.rmtree(copy.parent, ignore_errors=True)
         shutil.copytree(task.path, copy, ignore=shutil.ignore_patterns("__pycache__", ".git"))
         said = f"{DEFECTS.get(defect, defect)}\n\nWhat was found: {why or defect}"
-        trials = ([t for t in self.kept.get(task.digest, []) if not t["worker"] and t["passed"]][:1] if defect == "from_trial"
+        trials = ([t for t in self.kept.get(task.digest, []) if not t["worker"] and passing(task, t)][:1] if defect == "from_trial"
                   else [t for t in self.kept.get(task.digest, []) if t["worker"]][:3])
         folder, evidence = self._evidence(task, trials, copy_task=False) if trials else (None, "")
         if folder is not None:

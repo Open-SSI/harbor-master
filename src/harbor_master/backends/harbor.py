@@ -778,7 +778,7 @@ async def _run_once(task_dir, jobs_dir, agent, model, agent_kwargs, with_keys, t
         cost = prices.estimate(model, tokens_in - min(cached, tokens_in), min(cached, tokens_in), 0,
                                int(usage.get("n_output_tokens") or 0)) or 0.0
     return TrialResult(
-        passed=reward > 0, reward=reward,
+        passed=reward >= 1 - 1e-9, reward=reward,     # a score short of 1 is not a pass on its own: see stage_difficulty
         tokens_in=tokens_in, tokens_out=int(usage.get("n_output_tokens") or 0),
         cost=cost, seconds=_seconds(r.get("agent_execution")),
         agent_version=str((r.get("agent_info") or {}).get("version") or ""),
