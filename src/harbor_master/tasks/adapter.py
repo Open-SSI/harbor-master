@@ -356,12 +356,26 @@ def harbor_rejects(cfg: dict) -> str:
     return why
 
 
+_UNIT = r"`?(\d[\d,]*(?:\.\d+)?)`?\s*(seconds?|secs?|s\b|minutes?|mins?|hours?|hrs?|h\b)"
+BUDGET = re.compile(r"(?:wall[- ]?clock|time budget|budget of|time limit|runtime limit)[^.\n]{0,60}?" + _UNIT
+                    + r"|you have\s+" + _UNIT, re.IGNORECASE)
+
+
+def promised_seconds(text: str) -> float:
+    """The longest time an instruction tells the solver it has, in seconds, read from phrases such as "a wall-clock
+    budget of 86400 seconds" or "You have 4 hours". 0 when it states none."""
+    scale = {"s": 1, "m": 60, "h": 3600}
+    found = [(m[0] or m[2], m[1] or m[3]) for m in BUDGET.findall(text)]
+    return max((float(n.replace(",", "")) * scale[unit[0].lower()] for n, unit in found), default=0.0)
+
+
 def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]]:
     """Whether each task asks for what it needs and claims only what it enforces. A claim the task does not enforce is a
     problem, sent back to the model that wrote the adapter. The resources by category, and the timeouts over this
     index's limits, are notes, read by the review that follows."""
     problems, notes, kinds, offline, over_build, over_verify = [], [], {}, [], 0, 0
     keyed, unknown, known, forbids, invalid, codes, total = [], {}, _harbor_environment_keys(), [], [], [], 0
+    unsized, overpromised = [], []
     limits = limits or {}
     for d in find_tasks(out_dir):
         try:
@@ -393,6 +407,11 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
         kinds.setdefault(kind, set()).add((env.get("gpus", 0), env.get("memory_mb", ""), hashlib.sha256(image).hexdigest()[:8],
                                            network + (f" {','.join(allowed_of(cfg))}" if network == "allowlist" else "")))
         kinds[kind + "#n"] = kinds.get(kind + "#n", 0) + 1
+        if meta.get("data_mb") is None:
+            unsized.append(d.name)
+        promised = promised_seconds(said)
+        if limits.get("max_agent_seconds") and promised > limits["max_agent_seconds"]:
+            overpromised.append((d.name, promised))
         if limits.get("max_build_seconds") and float(env.get("build_timeout_sec", 0) or 0) > limits["max_build_seconds"]:
             over_build += 1
         if limits.get("max_verifier_seconds") and float((cfg.get("verifier") or {}).get("timeout_sec", 0) or 0) > limits["max_verifier_seconds"]:
@@ -422,6 +441,15 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
         problems.append(f"{UNFIT}task.toml sets [environment] keys Harbor does not know, so it ignores them: "
                         + "; ".join(f"{k} (in {len(v)} tasks, such as {v[0]})" for k, v in sorted(unknown.items()))
                         + f". Harbor's own keys are: {', '.join(sorted(known))}")
+    if unsized:
+        problems.append(f"{UNFIT}{len(unsized)} tasks (such as {', '.join(unsized[:3])}) do not say how much input data their image "
+                        "brings in. Write in each task.toml, under [metadata], data_mb: the megabytes its image downloads or "
+                        "copies in, from the benchmark's own manifests or files (0 when it brings in none), so that a machine "
+                        "with less disk can leave out the tasks it cannot hold")
+    if overpromised:
+        name, seconds = overpromised[0]
+        problems.append(f"{UNFIT}{len(overpromised)} tasks (such as {name}) promise the solver {seconds:g} s, but a trial here stops "
+                        f"after {limits['max_agent_seconds']:g} s. State the time a trial really has, never the benchmark's own longer one")
     names = sorted(k for k in kinds if not k.endswith("#n"))
     if names:
         notes.append("resources by category: " + "; ".join(

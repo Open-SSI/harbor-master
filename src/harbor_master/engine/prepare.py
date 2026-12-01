@@ -245,9 +245,9 @@ def slow_build(error: str, limits: dict | None = None) -> str:
 
 
 def limits_of(cfg: Config) -> dict:
-    """The protocol's caps on building an environment and on running a verifier."""
+    """The protocol's caps on building an environment, on running a verifier, and on an agent's time."""
     return {"max_build_seconds": cfg.triage.max_build_seconds, "max_verifier_seconds": cfg.triage.max_verifier_seconds,
-            "max_verify_minutes": cfg.triage.max_verify_minutes}
+            "max_verify_minutes": cfg.triage.max_verify_minutes, "max_agent_seconds": cfg.difficulty.max_agent_hours * 3600}
 
 
 async def check(adapter_dir: Path, source: Path, work: Path, entry: dict, sandbox: bool, oracle: int,

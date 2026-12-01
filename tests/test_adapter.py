@@ -40,7 +40,7 @@ class Adapter:
                 (d / name).write_text(fill(name))
 '''
 TEMPLATE = {
-    "task.toml": '[task]\nname = "toy/__ID__"\n\n[metadata]\nfield = "arithmetic"\n\n[verifier]\ntimeout_sec = 60.0\n\n[agent]\ntimeout_sec = 600.0\n',
+    "task.toml": '[task]\nname = "toy/__ID__"\n\n[metadata]\nfield = "arithmetic"\ndata_mb = 1\n\n[verifier]\ntimeout_sec = 60.0\n\n[agent]\ntimeout_sec = 600.0\n',
     "instruction.md": "__ASK__\n\nWrite the answer, and nothing else, to /app/answer.txt.\n",
     "environment/Dockerfile": "FROM python:3.12-slim\nWORKDIR /app\n",
     "solution/solve.sh": "#!/bin/bash\necho '__ANSWER__' > /app/answer.txt\n",
