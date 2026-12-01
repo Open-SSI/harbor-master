@@ -131,6 +131,8 @@ async def _run_shared(s: Session, bench: BenchState) -> None:
                 bench.triaged_out += 1
         done += 1
         bench.detail = f"triage {done} of {len(bench.tasks)}"
+        if done % max(25, len(bench.tasks) // 10) == 0 or done == len(bench.tasks):      # the log hears of it now and then
+            s.note_recent("triage", bench.id, f"{done} of {len(bench.tasks)} tasks screened, {len(kept)} kept so far")
 
     await asyncio.gather(*(one(t) for t in bench.tasks))
     kept.sort(key=lambda t: t.name)

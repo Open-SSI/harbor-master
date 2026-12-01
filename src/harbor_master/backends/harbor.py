@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import os
+from functools import lru_cache
 import re
 import shutil
 import sys
@@ -585,6 +586,51 @@ async def run(task_dir: Path, jobs_dir: Path, agent: str, model: str = "", agent
             shutil.rmtree(scratch, ignore_errors=True)
 
 
+# Where models are served, beyond the endpoints Harbor's own provider table names: the sign-ins a subscription uses
+# (no API key to read an endpoint from), and what an agent reports to while it works. Any other is added in hm.toml.
+MORE_HOSTS = ("chatgpt.com", "auth.openai.com", "statsig.anthropic.com", "sentry.io", "api.moonshot.ai",
+              "api.githubcopilot.com", "aistudio.google.com")
+more_agent_hosts: list[str] = []        # hm.toml's run.agent_hosts: a model served somewhere this version does not know
+
+
+@lru_cache(maxsize=1)
+def model_hosts() -> tuple[str, ...]:
+    """Every host a model may be served at, as Harbor's own provider table names them (Anthropic, OpenAI, Google,
+    DeepSeek, Groq, Kimi, MiniMax, Mistral, xAI, OpenRouter and the rest), with the sign-in hosts a subscription uses.
+    A restricted task allows these for the agent alone: Harbor adds an endpoint itself only where it can read one from
+    an API key, and a subscription leaves it nothing to read, so the trial never reaches its model."""
+    from urllib.parse import urlsplit
+    found = set(MORE_HOSTS)
+    try:
+        from harbor.agents.agent_auth_resolution import PROVIDERS
+    except Exception:           # another version of Harbor: the sign-in hosts stand alone
+        PROVIDERS = {}
+    for access in PROVIDERS.values():
+        for url in (getattr(access, "base_urls", None) or {}).values():
+            host = urlsplit(str(url)).hostname
+            if host and "*" not in host:
+                found.add(host)
+    for name in ("ANTHROPIC_BASE_URL", "OPENAI_BASE_URL", "OPENAI_API_BASE", "GOOGLE_GEMINI_BASE_URL"):
+        host = urlsplit(os.environ.get(name, "")).hostname      # a proxy this machine puts in front of a model
+        if host:
+            found.add(host)
+    return tuple(sorted(found))
+
+
+def agent_hosts(task_dir: Path, agent: str) -> list[str]:
+    """The hosts to allow the agent during a trial: none when the task's own network is public, since Harbor ignores
+    an allowlist there. The same for every agent, so an agent this version has never heard of still reaches its
+    model."""
+    from ..tasks.adapter import network_of
+    try:
+        cfg = tomllib.loads((task_dir / "task.toml").read_text())
+    except (OSError, tomllib.TOMLDecodeError):
+        return []
+    if network_of(cfg) == "public":
+        return []
+    return sorted(set(model_hosts()) | set(more_agent_hosts))
+
+
 HARBOR_AGENT_SETUP = 360.0          # what Harbor allows for installing an agent in the container, unless told otherwise
 
 
@@ -609,6 +655,8 @@ async def _run_once(task_dir, jobs_dir, agent, model, agent_kwargs, with_keys, t
             cmd += [flag, f"{cap / own:.6f}"]
     if mounts:                  # the agent's own program, from this machine's cache: Harbor then installs nothing
         cmd += ["--mounts", json.dumps(mounts)]
+    for host in agent_hosts(task_dir, agent):       # its model's API, where the task's own network is restricted
+        cmd += ["--allow-agent-host", host]
     cmd += ["--extra-docker-compose", str(_shm_overlay(task_dir, jobs_dir))]
     if agent_setup_seconds > HARBOR_AGENT_SETUP:       # installing Node.js and the agent in a bare image takes minutes
         cmd += ["--agent-setup-timeout-multiplier", f"{agent_setup_seconds / HARBOR_AGENT_SETUP:.4f}"]

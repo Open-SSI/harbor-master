@@ -132,6 +132,8 @@ class Run(BaseModel):
     watch_minutes: float = 3.0     # how often a running trial's logs are looked at
     quiet_minutes: float = 9.0     # a trial whose logs have not moved for this long is read by the worker agent: hung, or working
     agent_setup_minutes: float = 30.0   # the most that installing an agent in a task's container may take, before it runs
+    agent_hosts: list[str] = []    # more hosts an agent may reach in a task whose network is restricted: where a model
+                                   # this version does not know is served, or a proxy of your own in front of one
 
 
 class Requires(BaseModel):

@@ -64,6 +64,8 @@ class Session:
         if not simulate:            # building a task's image once can take many minutes: the log says how it goes
             from ..backends import harbor as harbor_mod
             harbor_mod.on_build = lambda name, text: self.note_recent("build", name, text)
+        from ..backends import harbor as harbor_mod
+        harbor_mod.more_agent_hosts = list(cfg.run.agent_hosts)      # a model served where this version does not know
         self.assumed: set[str] = getattr(self.backend, "assumed", set())    # stages whose results are assumed, not run
         self.ledger.accept_assumed = bool(self.assumed)     # a real run never reuses a made-up result
         self.sync = Sync(self.ledger_dir, ident.name, ident.github)
