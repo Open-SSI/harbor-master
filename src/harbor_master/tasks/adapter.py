@@ -253,11 +253,49 @@ def inspect(out_dir: Path, expected: int | None = None) -> tuple[list[str], list
     return problems, notes
 
 
-CHECKS = "3"     # what an adapter's approval was checked for: an approval made under other checks is checked again
+CHECKS = "4"     # what an adapter's approval was checked for: an approval made under other checks is checked again
 UNFIT = "unfit: "    # how a problem of fit begins: the tasks are there, and the review still reads them
 OFFLINE = re.compile(r"\byou (?:have|will have|get) no (?:internet|network)\b|\b(?:internet|network)(?: access)? is (?:not available|unavailable|"
                      r"disabled|blocked|off)\b|\bthere is no (?:internet|network)\b|\byou are offline\b|\bwithout (?:internet|network) access\b",
                      re.I)
+
+
+CODE = {".py", ".sh", ".bash", ".js", ".ts", ".toml", ".md", ".cfg", ".ini", ".lock", ".pyc"}
+TOKEN = re.compile(r"[^\s,;'\"()\[\]{}]{12,}")
+
+
+def _tokens(folder: Path, skip_code: bool = True, most: int = 2_000_000) -> set[str]:
+    """The long tokens (12 characters or more: a SMILES, an ID, a sequence) in a folder's data files."""
+    out: set[str] = set()
+    if not folder.is_dir():
+        return out
+    for f in folder.rglob("*"):
+        if f.is_file() and not (skip_code and f.suffix.lower() in CODE) and f.stat().st_size <= most:
+            out |= set(TOKEN.findall(f.read_text(errors="ignore")))
+    return out
+
+
+def answer_key(task: Path, least: int = 5) -> int:
+    """How many of the hidden test data's long tokens (in tests/, and nowhere the solver can see them) the reference
+    solution writes out. A known solution the benchmark ships, such as one molecule that meets the task, is a token or
+    two; a solution that copies the labels or answers the check compares against is many, and proves nothing."""
+    solution = task / "solution"
+    if not solution.is_dir() or not any(solution.iterdir()):
+        return 0
+    hidden = _tokens(task / "tests") - _tokens(task / "environment") - set(TOKEN.findall((task / "instruction.md").read_text(errors="ignore") if (task / "instruction.md").is_file() else ""))
+    if len(hidden) < least:
+        return 0
+    text = "\n".join(f.read_text(errors="ignore") for f in solution.rglob("*") if f.is_file())
+    found = sum(1 for t in hidden if t in text)
+    return found if found >= least else 0
+
+
+def _harbor_environment_keys() -> set[str] | None:
+    try:
+        from harbor.models.task.config import EnvironmentConfig
+    except Exception:           # another version of Harbor, or none: the keys are not checked
+        return None
+    return set(EnvironmentConfig.model_fields)
 
 
 def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]]:
@@ -265,6 +303,7 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
     problem, sent back to the model that wrote the adapter. The resources by category, and the timeouts over this
     index's limits, are notes, read by the review that follows."""
     problems, notes, kinds, offline, over_build, over_verify = [], [], {}, [], 0, 0
+    keyed, unknown, known = [], {}, _harbor_environment_keys()
     limits = limits or {}
     for d in find_tasks(out_dir):
         try:
@@ -275,6 +314,12 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
         if OFFLINE.search((d / "instruction.md").read_text(errors="replace")) and env.get("network_mode") != "no-network" \
                 and not env.get("allow_internet") is False:
             offline.append(d.name)
+        if known is not None:
+            for k in set(env) - known:
+                unknown.setdefault(k, []).append(d.name)
+        copied = answer_key(d)
+        if copied:
+            keyed.append((d.name, copied))
         image = (d / "environment" / "Dockerfile").read_bytes() if (d / "environment" / "Dockerfile").is_file() else b""
         kind = str(meta.get("category") or meta.get("field") or meta.get("type") or "all")
         kinds.setdefault(kind, set()).add((env.get("gpus", 0), env.get("memory_mb", ""), hashlib.sha256(image).hexdigest()[:8]))
@@ -287,14 +332,26 @@ def fit(out_dir: Path, limits: dict | None = None) -> tuple[list[str], list[str]
         problems.append(f"{UNFIT}{len(offline)} tasks (such as {', '.join(offline[:3])}) tell the solver it has no internet or network access, "
                         "but their task.toml leaves the network open. Claim only what the task enforces: drop the claim and state the "
                         "benchmark's own rule instead (for example, not to look up the answers)")
+    if keyed:
+        problems.append(f"{UNFIT}{len(keyed)} reference solutions write out the hidden test data the check compares against (such as "
+                        + ", ".join(f"{n}, {c} hidden values" for n, c in keyed[:3]) + "). An answer key proves nothing about "
+                        "whether a task can be solved: build each solution the way a solver could, from what the solver is given or "
+                        "a known solution the benchmark ships, or leave the solution folder empty")
+    if unknown:
+        problems.append(f"{UNFIT}task.toml sets [environment] keys Harbor does not know, so it ignores them: "
+                        + "; ".join(f"{k} (in {len(v)} tasks, such as {v[0]})" for k, v in sorted(unknown.items()))
+                        + f". Harbor's own keys are: {', '.join(sorted(known))}")
     names = sorted(k for k in kinds if not k.endswith("#n"))
     if names:
         notes.append("resources by category: " + "; ".join(
             f"{k} ({kinds[k + '#n']} tasks): " + ", ".join(f"gpus {g}, memory {m or '-'} MB, image {i}" for g, m, i in sorted(kinds[k], key=str))
             for k in names[:8]))
+    if len({x for k in names for x in kinds[k]}) > 1:
+        notes.append("the categories differ in image or GPU (above): check in the benchmark's own harness that it gives these "
+                     "kinds different tools. If it gives every kind the same tools, a kind with fewer is unfit")
     if over_build:
-        notes.append(f"{over_build} tasks allow an image build longer than this index's {limits['max_build_seconds']} s: such a build fails "
-                     "its trials, so keep each image to what its tasks need")
+        notes.append(f"{over_build} tasks allow an image build longer than this index's {limits['max_build_seconds']} s: each image is "
+                     "built once before trials, which start from it, so this alone is no reason to make an image smaller")
     if over_verify:
         notes.append(f"{over_verify} tasks allow a verifier longer than this index's {limits['max_verifier_seconds']} s: the screen drops them")
     return problems, notes

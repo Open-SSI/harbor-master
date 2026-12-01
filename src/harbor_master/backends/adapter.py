@@ -70,8 +70,8 @@ async def write_adapter(cfg: Config, entry: dict, source_dir: Path, feedback: st
     """One session of the worker tier, or of the frontier tier when the worker's adapter keeps failing.
     Returns its typed reply, what it cost, its tokens, and the skill's tag."""
     skill = skills.load(SKILL)
-    limits = (f"This index builds each image in at most {cfg.triage.max_build_seconds} s and runs each verifier in at most "
-              f"{cfg.triage.max_verifier_seconds} s; it drops a task whose verifier needs longer.")
+    limits = (f"This index runs each verifier in at most {cfg.triage.max_verifier_seconds} s, on a CPU, and drops a task whose "
+              "grading needs longer or a GPU.")
     again = ("A first version of the adapter did not pass these checks. Return every file again, corrected:\n" + feedback) if feedback else ""
     reply = await sessions.ask(cfg.tier(tier), skill.system,
                              skill.fill(benchmark=about(entry), layout=layout(source_dir), guide=harbor_guide(), feedback=again, limits=limits),
