@@ -65,6 +65,7 @@ class Session:
             from ..backends import harbor as harbor_mod
             harbor_mod.on_build = lambda name, text: self.note_recent("build", name, text)
         from ..backends import harbor as harbor_mod
+        harbor_mod.max_builds = cfg.run.max_builds                 # images built at once
         harbor_mod.more_agent_hosts = list(cfg.run.agent_hosts)      # a model served where this version does not know
         self.assumed: set[str] = getattr(self.backend, "assumed", set())    # stages whose results are assumed, not run
         self.ledger.accept_assumed = bool(self.assumed)     # a real run never reuses a made-up result

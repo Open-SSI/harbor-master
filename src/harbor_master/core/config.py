@@ -132,6 +132,8 @@ class Run(BaseModel):
     watch_minutes: float = 3.0     # how often a running trial's logs are looked at
     quiet_minutes: float = 9.0     # a trial whose logs have not moved for this long is read by the worker agent: hung, or working
     agent_setup_minutes: float = 30.0   # the most that installing an agent in a task's container may take, before it runs
+    max_builds: int = 1            # images built at once. Builds share this machine's bandwidth and disk, so one at a time
+                                   # gets the first task's trials going soonest and finishes the rest no later
     max_task_data_gb: float = 0.0  # a task whose image brings in more input data than this (its [metadata] data_mb) is left
                                    # out of runs on this machine, not dropped: one with more disk curates it. 0: no limit
     agent_hosts: list[str] = []    # more hosts an agent may reach in a task whose network is restricted: where a model

@@ -444,44 +444,68 @@ async def prebuild(task_dir: Path) -> tuple[str, str]:
         base = f"hm-env-{dkey}:base"    # the first image built from this Dockerfile, with its layers marked as a cache
         cache = ["--cache-from", base] if await asyncio.to_thread(_image_exists, base) else []
         limit = own_limit(task_dir, "environment", "build_timeout_sec", HARBOR_BUILD_DEFAULT)
-        said = ""
         name = f"{_benchmark_of(task_dir)}/{task_dir.name}"
         tell = (lambda text: on_build(name, text)) if on_build else (lambda text: None)
-        tell(f"building its image once, {tag.split(':')[0]}" + (f", from {base.split(':')[0]}'s layers: this takes seconds" if cache else
-             ": a large image can take many minutes, and every trial then starts from it"))
-        started = time.time()
+        slots = _build_slots()
+        if slots.locked():          # another image is building. This task's trials have not started, so no clock runs
+            tell("waiting for another image to finish building first: builds share this machine's bandwidth and disk")
+        async with slots:
+            return await _build(dockerfile, dkey, key, tag, base, cache, limit, tell)
 
-        async def ticking():
-            while True:
-                await asyncio.sleep(120)
-                tell(f"still building its image, {(time.time() - started) / 60:.0f} min in")
-        ticker = asyncio.create_task(ticking())
-        try:
-            proc = await asyncio.create_subprocess_exec("docker", "build", "-q", "-t", tag, "--build-arg", "BUILDKIT_INLINE_CACHE=1",
-                                                        *cache, "--label", f"hm.benchmark={_benchmark_of(task_dir)}",
-                                                        "--label", f"hm.dockerfile={dkey}", str(dockerfile.parent),
-                                                        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
-                                                        stderr=asyncio.subprocess.PIPE)
-        except OSError as err:
-            ticker.cancel()
-            return "", f"docker could not be started: {err}"
-        try:
-            _, err = await asyncio.wait_for(proc.communicate(), limit)
-            if proc.returncode:
-                said = (err.decode(errors="replace").strip().splitlines() or ["the build failed"])[-1][:300]
-        except asyncio.TimeoutError:
-            await _stop(proc)
-            said = f"it did not build within the task's own limit of {limit:g} seconds"
-        finally:
-            ticker.cancel()
-        took = time.time() - started
-        tell(f"its image did not build: {said}" if said else
-             f"its image is built, in {took / 60:.0f} min" if took >= 60 else f"its image is built, in {took:.0f} s")
-        if not said and not cache:      # later tasks with this Dockerfile build from its layers, even after Docker's
-            import subprocess               # build cache is pruned: only their own files are added
-            subprocess.run(["docker", "tag", tag, base], capture_output=True, timeout=60)
-        _built[key] = "" if said else tag
-        return _built[key], said
+
+max_builds = 1                       # images built at once: set from hm.toml's run.max_builds when a run starts
+_slots: tuple[asyncio.AbstractEventLoop, asyncio.Semaphore] | None = None
+
+
+def _build_slots() -> asyncio.Semaphore:
+    """The builds that may run at once (run.max_builds): one semaphore for the run's event loop."""
+    global _slots
+    loop = asyncio.get_running_loop()
+    if _slots is None or _slots[0] is not loop:
+        _slots = (loop, asyncio.Semaphore(max(1, max_builds)))
+    return _slots[1]
+
+
+async def _build(dockerfile: Path, dkey: str, key: str, tag: str, base: str, cache: list[str], limit: float,
+                 tell) -> tuple[str, str]:
+    """Build one image, once its turn has come."""
+    task_dir = dockerfile.parent.parent
+    said = ""
+    tell(f"building its image once, {tag.split(':')[0]}" + (f", from {base.split(':')[0]}'s layers: this takes seconds" if cache else
+         ": a large image can take many minutes, and every trial then starts from it"))
+    started = time.time()
+
+    async def ticking():
+        while True:
+            await asyncio.sleep(120)
+            tell(f"still building its image, {(time.time() - started) / 60:.0f} min in")
+    ticker = asyncio.create_task(ticking())
+    try:
+        proc = await asyncio.create_subprocess_exec("docker", "build", "-q", "-t", tag, "--build-arg", "BUILDKIT_INLINE_CACHE=1",
+                                                    *cache, "--label", f"hm.benchmark={_benchmark_of(task_dir)}",
+                                                    "--label", f"hm.dockerfile={dkey}", str(dockerfile.parent),
+                                                    stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL,
+                                                    stderr=asyncio.subprocess.PIPE)
+    except OSError as err:
+        ticker.cancel()
+        return "", f"docker could not be started: {err}"
+    try:
+        _, err = await asyncio.wait_for(proc.communicate(), limit)
+        if proc.returncode:
+            said = (err.decode(errors="replace").strip().splitlines() or ["the build failed"])[-1][:300]
+    except asyncio.TimeoutError:
+        await _stop(proc)
+        said = f"it did not build within the task's own limit of {limit:g} seconds"
+    finally:
+        ticker.cancel()
+    took = time.time() - started
+    tell(f"its image did not build: {said}" if said else
+         f"its image is built, in {took / 60:.0f} min" if took >= 60 else f"its image is built, in {took:.0f} s")
+    if not said and not cache:      # later tasks with this Dockerfile build from its layers, even after Docker's
+        import subprocess               # build cache is pruned: only their own files are added
+        subprocess.run(["docker", "tag", tag, base], capture_output=True, timeout=60)
+    _built[key] = "" if said else tag
+    return _built[key], said
 
 
 GPU_PROBE = r"""
