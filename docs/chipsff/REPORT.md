@@ -33,7 +33,7 @@ The exact derived task unit and estimand are listed in [workflow_task_map.csv](d
 | Source evaluator Oracle | Pass; reward 1.0, 12 atoms, 36 force components, force MAE 0.0852831549 eV/Å, 9 stress entries, stress MAE 0.5577934199 GPa | [Oracle receipt](derived_workflow/evidence/harbor_oracle/receipt.json), [evaluation](derived_workflow/evidence/harbor_oracle/verifier-evaluation.json) |
 | No-op control | Expected fail; reward 0.0 on missing force archive | [no-op receipt](derived_workflow/evidence/harbor_noop/receipt.json), [evaluation](derived_workflow/evidence/harbor_noop/verifier-evaluation.json) |
 | Malformed archive and tolerance | Unit tests pass: malformed ZIP is rejected; tolerance is inclusive at 0.25 and rejects 0.250001 | [focused tests](../../tests/test_chipsff_workflow.py) |
-| Harbor malformed-archive trial | Interrupted before a valid receipt was produced; not counted as a pass | Recorded in [friction log](FRICTION_LOG.md) |
+| Harbor malformed-archive control | Completed as expected; reward 0, verifier rejected the non-ZIP archive, no runner exception | [Malformed-control receipt](derived_workflow/evidence/harbor_malformed/receipt.json); first interrupted attempt is retained in the [friction log](FRICTION_LOG.md) |
 
 Oracle and no-op ran on Harbor 0.26.0 with Docker Compose 5.8.1 and Docker 29.5.2 (`linux/arm64`) via Colima. The verifier is isolated and received `/app/artifacts`; the first Oracle attempt exposed that this transfer had to be declared at task level. The actual rewards and run artifacts are retained under `derived_workflow/evidence/`.
 
@@ -71,4 +71,4 @@ The original Harbor run commands and runtime profile are transcribed in [rerun.m
 
 ## Review boundary
 
-This delivery demonstrates a functioning, source-grounded derived Harbor workflow. It does **not** establish native CHIPS-FF agent tasks, parity with the paper or leaderboard, model generalization, broad scientific acceptance, or Harbor index eligibility. Asset/code rights limits, one-structure scope, and the interrupted malformed Harbor control remain explicit. All checks are agent-assisted; they are not NIST author review, legal sign-off, or domain-expert human acceptance.
+This delivery demonstrates a functioning, source-grounded derived Harbor workflow. It does **not** establish native CHIPS-FF agent tasks, parity with the paper or leaderboard, model generalization, broad scientific acceptance, or Harbor index eligibility. Asset/code rights limits and one-structure scope remain explicit. All checks are agent-assisted; they are not NIST author review, legal sign-off, or domain-expert human acceptance.

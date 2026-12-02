@@ -78,12 +78,24 @@ def main() -> int:
 
     oracle_dir = HERE / "evidence/harbor_oracle"
     noop_dir = HERE / "evidence/harbor_noop"
+    malformed_dir = HERE / "evidence/harbor_malformed"
     oracle = check_receipt(oracle_dir, "receipt.json", problems)
     noop = check_receipt(noop_dir, "receipt.json", problems)
+    malformed = check_receipt(malformed_dir, "receipt.json", problems)
     if oracle.get("reward") != 1.0 or oracle.get("verifier_evaluation", {}).get("status") != "pass":
         problems.append("Harbor Oracle receipt does not show reward 1 / pass")
     if noop.get("reward") != 0.0 or noop.get("verifier_evaluation", {}).get("status") != "fail":
         problems.append("Harbor no-op receipt does not show expected reward 0 / fail")
+    malformed_contract = contract["harbor"].get("malformed_zip_harbor_trial", {})
+    malformed_evaluation = malformed.get("verifier_evaluation", {})
+    if malformed.get("reward_valid") is not True or malformed.get("reward") != 0.0:
+        problems.append("Harbor malformed-ZIP receipt does not show a valid reward 0")
+    if malformed.get("exception_info") is not None or malformed_evaluation.get("status") != "fail":
+        problems.append("Harbor malformed-ZIP control did not fail cleanly in the verifier")
+    if malformed_evaluation.get("failure_class") != "invalid_or_incomplete_submission":
+        problems.append("Harbor malformed-ZIP control has an unexpected failure class")
+    if malformed_contract.get("job_id") != malformed.get("job_id") or malformed_contract.get("trial_id") != malformed.get("trial_id"):
+        problems.append("malformed-ZIP contract IDs do not match the evidence receipt")
     transferred = json.loads((oracle_dir / "artifact-manifest.json").read_text(encoding="utf-8"))
     if not any(item.get("source") == "/app/artifacts" and item.get("status") == "ok" for item in transferred):
         problems.append("Oracle artifact manifest does not confirm /app/artifacts transfer")
@@ -152,7 +164,7 @@ def main() -> int:
         "focused_tests": {"status": "pass" if test_runs and all(run.get("exit_code") == 0 and run.get("passed") == 6 and run.get("failed") == 0 for run in test_runs) else "fail", "runs": test_runs},
         "oracle": {"reward": oracle.get("reward"), "evaluation": oracle.get("verifier_evaluation")},
         "noop": {"reward": noop.get("reward"), "evaluation": noop.get("verifier_evaluation")},
-        "malformed_zip": {"unit_test_present": "test_verifier_rejects_a_malformed_zip" in required_tests, "harbor_trial": "interrupted; no terminal receipt; not counted"},
+        "malformed_zip": {"unit_test_present": "test_verifier_rejects_a_malformed_zip" in required_tests, "harbor_trial": {"reward": malformed.get("reward"), "reward_valid": malformed.get("reward_valid"), "evaluation": malformed_evaluation, "job_id": malformed.get("job_id"), "trial_id": malformed.get("trial_id")}},
         "figure": {"exports": len(outputs), "status": ledger.get("status"), "qa_ledger": "figures/workflow/qa_ledger.json"},
         "problems": problems,
     }

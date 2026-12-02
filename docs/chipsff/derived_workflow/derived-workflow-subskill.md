@@ -21,7 +21,7 @@ The pinned analyzer accepts Voigt-6 stress only, while current MLearn v2 provide
 - Keep the verifier in `environment_mode = "separate"`; reference predictions/checkpoints stay out of solver reach and solver-submitted pickle files are never loaded.
 - Explicitly transfer `/app/artifacts`; verify the manifest in the Oracle receipt.
 - Require Oracle reward 1 on the pinned output, no-op reward 0 on missing outputs, and unit tests for wrong values, malformed ZIPs, and tolerance boundaries.
-- A malformed Harbor trial without a terminal receipt is not a pass; report it as interrupted.
+- Run the malformed-output control in Harbor and retain a terminal receipt showing reward 0, verifier rejection, and no runner exception. If a trial is interrupted, retain that attempt as friction evidence and rerun the control before claiming end-to-end coverage.
 
 ## Reporting and figure boundary
 

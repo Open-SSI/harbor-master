@@ -41,7 +41,17 @@
     "separate_verifier": "separate"
   },
   "malformed_zip": {
-    "harbor_trial": "interrupted; no terminal receipt; not counted",
+    "harbor_trial": {
+      "evaluation": {
+        "failure_class": "invalid_or_incomplete_submission",
+        "reason": "Cannot read AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip: File is not a zip file",
+        "status": "fail"
+      },
+      "job_id": "58cef525-2f00-4f24-9463-6f1dc793b795",
+      "reward": 0.0,
+      "reward_valid": true,
+      "trial_id": "b38f14ee-7af0-40d0-9ccf-f1e946726078"
+    },
     "unit_test_present": true
   },
   "noop": {

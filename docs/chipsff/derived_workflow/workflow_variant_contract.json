@@ -45,7 +45,14 @@
     "oracle_reward": 1.0,
     "noop_reward": 0.0,
     "malformed_zip_unit_test": "pass",
-    "malformed_zip_harbor_trial": "interrupted; not scored"
+    "malformed_zip_harbor_trial": {
+      "status": "completed_as_expected",
+      "reward": 0.0,
+      "verifier_status": "fail",
+      "failure_class": "invalid_or_incomplete_submission",
+      "job_id": "58cef525-2f00-4f24-9463-6f1dc793b795",
+      "trial_id": "b38f14ee-7af0-40d0-9ccf-f1e946726078"
+    }
   },
   "scope_note": "This derived task does not establish native CHIPS-FF agent tasks, paper/leaderboard parity, full benchmark coverage, or index admission."
 }
