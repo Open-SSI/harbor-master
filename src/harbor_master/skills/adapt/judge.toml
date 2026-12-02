@@ -3,8 +3,8 @@
 # or a person is asked whether to drop the benchmark. Which answer does what is a rule, in engine/prepare.py.
 
 [adaptable]
-question = "The worker model wrote an adapter that should turn this benchmark into Harbor tasks, and it failed the checks listed under 'failures'. Can this benchmark be made into Harbor tasks at all, by a stronger model or a corrected adapter? Judge the benchmark, not this attempt: a version that merely does not pass yet is still adaptable."
+question = "The worker model wrote an adapter that should turn this benchmark into Harbor tasks, and it failed the checks listed under 'failures'. Can this benchmark be made into Harbor tasks at all, by a stronger model or a corrected adapter? First identify what the source benchmark scores. Harbor-Master scores agents' task-solving outcomes; do not treat scientific model-evaluation workflows as agent tasks just because they are executable. Judge the benchmark, not this attempt: a version that merely does not pass yet is still adaptable."
 
 [adaptable.criteria]
-can_be_adapted = "Every task has an instruction, an environment it can run in, and a check a program can run on the answer, using files in the repository. The failures are mistakes in this adapter: a stronger model or a corrected version could fix them."
-cannot_be_adapted = "No adapter could work: grading needs a person, a GUI, a live service or data that is not in the repository, or the tasks have no instruction or no check a program can run."
+can_be_adapted = "The source scores agents solving tasks under a defined interface; every task has an instruction, an environment it can run in, and a check a program can run on the answer, using files in the repository. The failures are mistakes in this adapter: a stronger model or a corrected version could fix them."
+cannot_be_adapted = "The source scores scientific models such as ML interatomic potentials rather than agents, or no adapter can faithfully preserve its task interface: grading needs a person, a GUI, a live service or data that is not in the repository, or the tasks have no instruction or no check a program can run."

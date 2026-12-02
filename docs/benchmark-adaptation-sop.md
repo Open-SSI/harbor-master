@@ -6,11 +6,12 @@ Harbor already has versioned runtime prompts for [writing an adapter](../src/har
 
 ## 1. Pin and inventory the source
 
+- **Fit gate:** identify what the benchmark actually scores and who or what submits the scored result. Harbor-Master curates tasks for agents. A benchmark that scores ML interatomic potentials, simulators, or other scientific models is not thereby an agent benchmark because its workflows can be launched from code. If the source does not define an agent-facing task and score, stop before task generation and report the mismatch; do not invent agent tasks or claim a faithful adaptation.
 - Record the benchmark paper/version, repository commit or release, dataset revision, relevant file hashes, and the authors' primary agent-evaluation setting.
 - Inventory the task families and the four task parts: solver instruction, solver-visible inputs/tools, evaluator, and reference solution. Mark missing or inaccessible parts explicitly.
 - Check code, data, model/checkpoint, and paper rights/access separately. A code license does not automatically cover those other assets.
 
-**Output:** a short source card and a task map with one row per adapted task/family, its source paths, and unresolved gaps.
+**Output:** a short source card that names the scored system and submission interface, plus a task map with one row per adaptable task/family, its source paths, and unresolved gaps. When the fit gate fails, record the source's native work units and missing agent-task parts as evidence, but do not call them adapted tasks.
 
 ## 2. Freeze the scientific contract before porting claims
 
@@ -23,6 +24,8 @@ For materials and computational chemistry, capture the fields that define the ca
 ## 3. Map the benchmark faithfully into Harbor
 
 For every task, map the original instruction, files/tools available to the solver, evaluator, reference solution, and output location to the Harbor package. Preserve the benchmark's primary evaluated setting and the information available to its agents. Do not substitute a simpler side task, reveal grader/reference material, invent tasks, or change difficulty to make packaging easier.
+
+The word “task” in a scientific workflow or MLIP benchmark may mean a simulation, property, model, or evaluation run. Do not convert those work units into agent tasks unless the source itself scores an agent solving them under a defined interface. If this semantic fit is absent, the faithful outcome is an explicit hold/rejection with its evidence, not a plausible new Harbor benchmark.
 
 Make unavoidable glue repairs explicit, minimal, and versioned. Record what could not be carried over and whether the change affects information, method, metric, or execution. Keep adapter code deterministic and offline; pin its source inputs. Task images may fetch external assets only through declared, pinned sources and authorized access, with runtime network behavior matching the benchmark setting.
 
