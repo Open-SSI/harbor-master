@@ -66,6 +66,10 @@ def _digest_tree(root):
 
 
 def test_adapter_is_deterministic_and_keeps_parity_boundary(tmp_path, generated_task, pinned_source):
+    assert not any(
+        "__pycache__" in path.parts or path.suffix == ".pyc"
+        for path in generated_task.rglob("*")
+    )
     original_source = pinned_source / "chipsff" / "mlearn_db_analyzer.py"
     original_hash = adapter_module.sha256(original_source.read_bytes())
     second = tmp_path / "second"

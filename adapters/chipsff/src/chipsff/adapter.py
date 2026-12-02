@@ -100,6 +100,10 @@ def _copy_tree(source: Path, target: Path) -> None:
         raise ValueError(f"Refusing symlink in adapter template: {source}")
     for path in sorted(source.rglob("*")):
         rel = path.relative_to(source)
+        # Test imports can leave interpreter caches beside template modules.
+        # They are not task inputs and would make generation order-dependent.
+        if "__pycache__" in rel.parts or path.suffix == ".pyc":
+            continue
         if path.is_symlink() or not (path.is_file() or path.is_dir()):
             raise ValueError(f"Refusing symlink or special file: {rel}")
         dest = target / rel

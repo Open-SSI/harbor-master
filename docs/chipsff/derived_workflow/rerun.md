@@ -28,8 +28,8 @@ The Oracle and no-op job definitions and exact trial/task checksums are preserve
 ## Evidence validation and figure reproduction
 
 ```bash
-python docs/chipsff/validate_evidence.py --source-dir .work/chipsff-upstream
-python docs/chipsff/derived_workflow/validate_workflow.py
+uv run python docs/chipsff/validate_evidence.py --source-dir .work/chipsff-upstream
+uv run python docs/chipsff/derived_workflow/validate_workflow.py
 PLOT_ATLAS_ROOT=/path/to/plot_library \
   python docs/chipsff/figures/workflow/render_workflow_figure.py --panel both
 python docs/chipsff/figures/workflow/build_qa_ledger.py

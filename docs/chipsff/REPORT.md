@@ -55,8 +55,8 @@ git -C .work/chipsff-upstream checkout 60a378c4c486138004f5e7a338b8310170c349c6
 PYTHONPATH=adapters/chipsff/src python -m chipsff.main \
   --source-dir .work/chipsff-upstream --output-dir .work/chipsff-generated --overwrite
 python -m pytest -q tests/test_chipsff_workflow.py
-python docs/chipsff/validate_evidence.py --source-dir .work/chipsff-upstream
-python docs/chipsff/derived_workflow/validate_workflow.py
+uv run python docs/chipsff/validate_evidence.py --source-dir .work/chipsff-upstream
+uv run python docs/chipsff/derived_workflow/validate_workflow.py
 ```
 
 Render the derived figure with a Plot Atlas checkout (no Atlas path is embedded in the script):
