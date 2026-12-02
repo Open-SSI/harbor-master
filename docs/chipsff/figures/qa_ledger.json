@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "status": "pass",
+  "figure": "CHIPS-FF published Table 3 values; source description only, not Harbor-Master adaptation results",
+  "caption_file": "caption.md",
+  "data": {
+    "file": "table3_published_metrics.csv",
+    "sha256": "63f3da47df5d57dd17d4bb4f25b306a1184f0ce94b5dff807b933f0d7bcfebb8",
+    "source": "Wines and Choudhary, ACS Materials Letters, Table 3, https://doi.org/10.1021/acsmaterialslett.5c00093",
+    "models": 16,
+    "reported_material_set_size": 104,
+    "statistic": "source-reported MAE and total CPU time per CPU; no uncertainty interval reported",
+    "rank_rule": "within-column ascending rank; 1 is smallest/best MAE; exact ties receive average ranks"
+  },
+  "plot_atlas": {
+    "root": "selected through PLOT_ATLAS_ROOT or --atlas-root; no absolute path is embedded in the renderer",
+    "style_api": "plot_atlas.apply_publication_style(10.5)",
+    "palette": "descriptor_reduction",
+    "registered_recipe_used": false,
+    "recipe_fit_decision": "clustered_heatmap encodes similarity/expression and clusters rows/columns; those semantics are not supported for the different-unit model-by-property MAEs. A one-off rank-annotated matrix and separate time panel were used while reusing Atlas typography/palette."
+  },
+  "entrypoints": {
+    "panel_A_standalone": "panel_a.py",
+    "panel_B_standalone": "panel_b.py",
+    "composite_layout_only": "render_table3.py"
+  },
+  "manual_visual_audit": {
+    "review_method": "Opened the final 600-dpi PNG exports at high detail after standalone A/B rendering and after the composite alignment pass.",
+    "panel_checks": {
+      "A": {
+        "panel_letter_vs_axes_and_labels": "pass; A sits in reserved upper-left whitespace and does not touch the heatmap or colorbar",
+        "y_label_vs_heatmap": "pass; all 16 model labels, including the longest eqV2 labels, fit in the reserved left gutter and remain clear of cell boundaries",
+        "x_axis_title_vs_ticks": "pass; rotated property/unit labels sit above the axis title with no clipping or collision",
+        "legend_vs_data": "not_applicable; no legend",
+        "colorbar_spacing_and_labels": "pass; separate colorbar axis has a visible gutter; 1–16 rank labels and title are readable",
+        "annotations_vs_marks": "pass; numeric MAEs are centered in their cells and remain legible against fill colors",
+        "neighbor_gutter": "pass; standalone panel has no neighboring axes"
+      },
+      "B": {
+        "panel_letter_vs_axes_and_labels": "pass; B sits above the plotting frame with whitespace",
+        "y_label_vs_bars": "pass; all model names fit in the reserved left margin and remain aligned with their bar rows",
+        "x_axis_title_vs_ticks": "pass; 3, 10, 30 and 100 log ticks are distinct from the CPU-time title",
+        "legend_vs_data": "not_applicable; no legend",
+        "annotations_vs_marks": "not_applicable; source values are represented by bar length, with no overlaid annotations",
+        "neighbor_gutter": "pass; standalone panel has no neighboring axes"
+      },
+      "composite": {
+        "panel_letters_vs_axes_and_labels": "pass; A and B are in reserved top whitespace",
+        "shared_model_row_alignment": "pass; heatmap rows and CPU-time bars share the same 16-model order and y coordinates",
+        "x_axis_titles_vs_ticks": "pass for both panels",
+        "long_model_labels_vs_panel_gutter": "pass; the longest label clears the heatmap frame and does not collide with the adjacent runtime panel",
+        "colorbar_spacing": "pass; dedicated outer cax is separated from the heatmap",
+        "annotations_or_legend_collisions": "pass; no overlaps; no legends are used"
+      }
+    },
+    "vector_checks": {
+      "svg": "all three SVG documents parsed as XML and have explicit nonzero viewBoxes",
+      "pdf": "all three PDFs are one-page, have valid PDF headers and page geometry, and retain extractable axis/model text; CreationDate/ModDate metadata are omitted for deterministic outputs"
+    }
+  },
+  "outputs": [
+    {
+      "file": "figures/chipsff_table3_panelA.png",
+      "panel": "A",
+      "format": "png",
+      "dimensions_px": [
+        4089,
+        4755
+      ],
+      "dpi": 600,
+      "bytes": 791386,
+      "sha256": "38474eb5b5f07a8e4f3dcbf324e0b45173301885a93823905360a1f5b8c21f14",
+      "visual_status": "pass"
+    },
+    {
+      "file": "figures/chipsff_table3_panelA.pdf",
+      "panel": "A",
+      "format": "pdf",
+      "page_size_points": [
+        490.728,
+        571.701
+      ],
+      "pages": 1,
+      "bytes": 56197,
+      "sha256": "19f9b33bbeda271ffa9c29f958046c7978bf27c03f6db41049a3a3d022d4fe21",
+      "visual_status": "pass"
+    },
+    {
+      "file": "figures/chipsff_table3_panelA.svg",
+      "panel": "A",
+      "format": "svg",
+      "width": "490.77182pt",
+      "height": "570.722391pt",
+      "viewBox": "0 0 490.77182 570.722391",
+      "bytes": 84089,
+      "sha256": "607b1f6b15b8ece3a5e3e1c0319bcb838cc931fae10883e955e130656be5fee5",
+      "visual_status": "pass"
+    },
+    {
+      "file": "figures/chipsff_table3_panelB.png",
+      "panel": "B",
+      "format": "png",
+      "dimensions_px": [
+        2807,
+        4893
+      ],
+      "dpi": 600,
+      "bytes": 281384,
+      "sha256": "2f432a62576a4abb961b94b748ac1babe761dead2f304e2f6d5242576ef9f655",
+      "visual_status": "pass"
+    },
+    {
+      "file": "figures/chipsff_table3_panelB.pdf",
+      "panel": "B",
+      "format": "pdf",
+      "page_size_points": [
+        336.857,
+        587.214
+      ],
+      "pages": 1,
+      "bytes": 34004,
+      "sha256": "ee15dfe7fc242919b7e3eeac2d10390353bbc504741adce3393f1a8bd9570fef",
+      "visual_status": "pass"
+    },
+    {
+      "file": "figures/chipsff_table3_panelB.svg",
+      "panel": "B",
+      "format": "svg",
+      "width": "336.897672pt",
+      "height": "587.214336pt",
+      "viewBox": "0 0 336.897672 587.214336",
+      "bytes": 16337,
+      "sha256": "ce53323a5a73edffb47f1b39dce0b15f7202e03ea80767b82ffab253591742ff",
+      "visual_status": "pass"
+    },
+    {
+      "file": "figures/chipsff_table3_figure1.png",
+      "panel": "composite",
+      "format": "png",
+      "dimensions_px": [
+        4409,
+        4865
+      ],
+      "dpi": 600,
+      "bytes": 831964,
+      "sha256": "fefbae5a122819c9c57f1b55a95178c48d08a6d28aa3d01e5e14eaa5f0af39fb",
+      "visual_status": "pass"
+    },
+    {
+      "file": "figures/chipsff_table3_figure1.pdf",
+      "panel": "composite",
+      "format": "pdf",
+      "page_size_points": [
+        529.032,
+        584.89
+      ],
+      "pages": 1,
+      "bytes": 57108,
+      "sha256": "13da68febcad0c3a2ba5b08cd660299ab7d6d23ed7079e5ab6a84269338fc1c9",
+      "visual_status": "pass"
+    },
+    {
+      "file": "figures/chipsff_table3_figure1.svg",
+      "panel": "composite",
+      "format": "svg",
+      "width": "529.07582pt",
+      "height": "583.911351pt",
+      "viewBox": "0 0 529.07582 583.911351",
+      "bytes": 92057,
+      "sha256": "d9973eca1aa6ad490ca1306e5aa8081463246518000397d29736d637e764cdc5",
+      "visual_status": "pass"
+    }
+  ]
+}
