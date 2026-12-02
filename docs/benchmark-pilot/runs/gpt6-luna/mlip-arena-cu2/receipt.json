@@ -1,0 +1,45 @@
+{
+  "cell_id": "gpt6-luna__mlip-arena-cu2",
+  "role": "athlete_trial_cell",
+  "actor_id": "gpt6-luna",
+  "actor_label": "GPT-6 Luna + Harbor Codex 0.163.0, reasoning low",
+  "task_id": "mlip-arena-cu2",
+  "task_name": "MLIP Arena Cu₂",
+  "state": "blocked_infrastructure_no_valid_trial",
+  "reward": null,
+  "failure_class": "authentication_or_endpoint_infrastructure_failure",
+  "included_in_athlete_denominator": false,
+  "attempts": [
+    {
+      "role": "infrastructure_attempt",
+      "actor_id": "gpt6-luna",
+      "task_id": "mlip-arena-cu2",
+      "job_id": "98f8b380-3f9e-4c80-bb5e-6047e4e7a765",
+      "trial_id": "mlip-arena-cu2__ygPupTe",
+      "trial_uuid": "e6d433d5-2328-456a-ae21-79187f67b3ba",
+      "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-mlip-cu2",
+      "classification": "infrastructure_authentication_failure",
+      "cause": "API endpoint was reachable, but Harbor selected API-key mode with an empty key; Codex returned HTTP 401 before a task response.",
+      "reward": null,
+      "verifier_reward_observed": null,
+      "verifier_ran": false,
+      "token_counts": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+      },
+      "evidence_sha256": {
+        "job_result": "0bdcd5498b4e4ef1f947573ae6f14a9454fe714cb2e7095e9f837d08f13908a2",
+        "trial_result": "b0e9c564e9ba4e8c0acfda78521ca2d2799fb5b40ad38afe32fd1dfd99e015f2",
+        "exception": "cecc3e64a17046f264c0fa5694006c31a8a9389687c561cd2b2eae973d63ac7e",
+        "agent_log": "36c7d7d52062f21fcf71a2c01bdc51b273005c83ca1df6594af12f1e58b2b1e6",
+        "job_log": "6d2f7ee48808408b5271458b84ddcd40734e2b35721759f84120041acf5bcf3a"
+      },
+      "included_in_athlete_denominator": false
+    }
+  ]
+}

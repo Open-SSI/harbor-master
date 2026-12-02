@@ -1,0 +1,546 @@
+{
+  "entries": [
+    {
+      "benchmark": "CHIPS-FF",
+      "claim_boundary": "One Ge-169 fixed-checkpoint workflow reproduction; not a CHIPS-FF benchmark score or new MLIP accuracy claim.",
+      "exceptions": 0,
+      "files": [
+        {
+          "bytes": 346,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/artifact-manifest.json",
+          "sha256": "e442a92acac4b81379081bb29b8e169749ec2a84f52693470757f97cb2b6995c"
+        },
+        {
+          "bytes": 3685,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/job-config.json",
+          "sha256": "1e0048a27c616350b77a00cc7d8d08b0460c676f87d322f8bb6097a329c946d8"
+        },
+        {
+          "bytes": 1133,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/job-result.json",
+          "sha256": "60dfd0a1c3ceb3f2bb9a29605842f215f9bd74eef21948cdfe14e59241d96587"
+        },
+        {
+          "bytes": 2696,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/oracle-output.txt",
+          "sha256": "1ffa8c73a70730ecac6c0c28fe1573ea86df0d0bf4e8aab18a05a4233bd846c0"
+        },
+        {
+          "bytes": 547,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/outputs/AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+          "sha256": "d328351326a08b4ddce476b01324f70623a90cc072ffe8f8a0de4b374a2dd1fd"
+        },
+        {
+          "bytes": 323,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/outputs/AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip",
+          "sha256": "f4bf2a73f431f1379c3c8a04b9f1acd22d6ed9afeb5bd919905c5ece16ac0f99"
+        },
+        {
+          "bytes": 183211,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/outputs/forces_parity_plot_Ge.png",
+          "sha256": "f86f9ad6c631a572095f42bc38f2bb2cadc9333f9540e986cec2098452bc1014"
+        },
+        {
+          "bytes": 997,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/outputs/mlearn_analysis_log.txt",
+          "sha256": "b1e16ed616249df436b68e4b3119c9a94a2abeb0052adea5f05b011952d5eae7"
+        },
+        {
+          "bytes": 163,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/outputs/mlearn_mace_job_info.json",
+          "sha256": "452be7c2572cf4bbcd4bd4c4d7d690fc2478abd29a88b7d6dd860a9446fafe3d"
+        },
+        {
+          "bytes": 156135,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/outputs/stresses_parity_plot_Ge.png",
+          "sha256": "5b023db5f0cb2cd6b8d53cab7562d7cebe2a896d29741e8160733d7e027c961e"
+        },
+        {
+          "bytes": 2741,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/receipt.json",
+          "sha256": "98549ee2a0fbb3749639502895a999cc9aaeb4cd79db487424fbb3178de459d2"
+        },
+        {
+          "bytes": 2113,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/trial-config.json",
+          "sha256": "7c406caefbf394ab4dacce80964c9ea3d2172845b4e67507caf77ea3535d0a83"
+        },
+        {
+          "bytes": 1046,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/trial-lock.json",
+          "sha256": "7d710c3a9cc7f655e018a212e2213771a092759b7a22508e08b60f909e904faa"
+        },
+        {
+          "bytes": 4164,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/trial-result.json",
+          "sha256": "cfbc1882301457a84b2f66a30bcf57c4b56ce5e56c2fca71a89192ee58a1901b"
+        },
+        {
+          "bytes": 360,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/trial.log",
+          "sha256": "e82d3c62240b30b1e1b861a17a994a60a279dbc5041b41189e995815dc3ec369"
+        },
+        {
+          "bytes": 252,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/verifier-evaluation.json",
+          "sha256": "24195183661dc728c4d464061c7d4e33ddec4e5b993d43f96ef2d70cc2735134"
+        },
+        {
+          "bytes": 2,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/verifier-reward.txt",
+          "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+        },
+        {
+          "bytes": 232,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_oracle/verifier-test-stdout.txt",
+          "sha256": "1c0df58d6d5077709ee7186b089b57b19fc1df859a29f3814e2dcd91b71e94ee"
+        }
+      ],
+      "job_id": null,
+      "reward": 1.0,
+      "role": "positive-source-workflow-oracle",
+      "run_id": "chipsff-harbor_oracle",
+      "task": "chipsff/mlearn-ge169-mace",
+      "trial_id": null,
+      "verifier": {
+        "atoms": 12,
+        "force_components": 36,
+        "force_mae_eV_per_A": 0.0852831549,
+        "record_id": "Ge-169",
+        "single_structure_only": true,
+        "source_parity": false,
+        "status": "pass",
+        "stress_components": 9,
+        "stress_mae_GPa": 0.5577934199111112
+      }
+    },
+    {
+      "benchmark": "CHIPS-FF",
+      "claim_boundary": "Expected verifier rejection of missing required outputs; not an athlete or scientific result.",
+      "exceptions": 0,
+      "files": [
+        {
+          "bytes": 346,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/artifact-manifest.json",
+          "sha256": "e442a92acac4b81379081bb29b8e169749ec2a84f52693470757f97cb2b6995c"
+        },
+        {
+          "bytes": 3662,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/job-config.json",
+          "sha256": "b6b6c520ae885b705bb16ea50d2cb36de519a8f4cfb47c9aece653f28e2b4a5f"
+        },
+        {
+          "bytes": 1130,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/job-result.json",
+          "sha256": "642a72c9828b679027762e9d90a987c3450f2e5cf14edfe59b500143353044cf"
+        },
+        {
+          "bytes": 1846,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/receipt.json",
+          "sha256": "6aa7b9c294d2b6b5e03b2e732b4069e0f4954a9088fc3b28dc192f56937fb8bc"
+        },
+        {
+          "bytes": 2090,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/trial-config.json",
+          "sha256": "7c1518ce7e9a10d1cf2ded7c63dc7baef3159437291b28257a5df9ef11eaec70"
+        },
+        {
+          "bytes": 1043,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/trial-lock.json",
+          "sha256": "52d0c4b5280e60a0de1b36d817b9afa239ed8b3dd5c4995a3c0a5ffe16d5978e"
+        },
+        {
+          "bytes": 4118,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/trial-result.json",
+          "sha256": "16ab2abb05f3c1e234afb4d598d1ab40f8698892f986b6cc1a035d990c00b2ab"
+        },
+        {
+          "bytes": 357,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/trial.log",
+          "sha256": "39d545889467b067697c352e4506ad44a2bc6280d4ef5fdbf2596a637643061b"
+        },
+        {
+          "bytes": 165,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/verifier-evaluation.json",
+          "sha256": "93945d9f6e1288c98da5eb9b9954518a998aa7857999cc0609a92b37c28f4cec"
+        },
+        {
+          "bytes": 2,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/verifier-reward.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
+          "bytes": 157,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_noop/verifier-test-stdout.txt",
+          "sha256": "bd84d7b1379d9fb336f35a2f9bb5ee1dae1c514a22576db955e7a254a8ce450e"
+        }
+      ],
+      "job_id": null,
+      "reward": 0.0,
+      "role": "negative-no-op-control",
+      "run_id": "chipsff-harbor_noop",
+      "task": "chipsff/mlearn-ge169-mace",
+      "trial_id": null,
+      "verifier": {
+        "failure_class": "invalid_or_incomplete_submission",
+        "reason": "Missing required output: AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+        "status": "fail"
+      }
+    },
+    {
+      "benchmark": "CHIPS-FF",
+      "claim_boundary": "Expected verifier rejection of malformed archive output; not an athlete or scientific result.",
+      "exceptions": 0,
+      "files": [
+        {
+          "bytes": 346,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/artifact-manifest.json",
+          "sha256": "e442a92acac4b81379081bb29b8e169749ec2a84f52693470757f97cb2b6995c"
+        },
+        {
+          "bytes": 3744,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/job-config.json",
+          "sha256": "33c6433c5f41a01da6e493af0ac159d6a30509b6279de269c8f2dcdc57caa746"
+        },
+        {
+          "bytes": 1141,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/job-result.json",
+          "sha256": "023e2e9858ca616fcd618d4e8f2b5c945e3882031e1ad777e67ff2d06e86b0d7"
+        },
+        {
+          "bytes": 2057,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/receipt.json",
+          "sha256": "7670329b7d84380838e69094beecadfa999d4d0dc9be311e18c89d7cf1caccd5"
+        },
+        {
+          "bytes": 2180,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/trial-config.json",
+          "sha256": "7eff3af05737e08d56e90a9d43ec6e182b75abe220b88e7ab683cf3199c7cee2"
+        },
+        {
+          "bytes": 1079,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/trial-lock.json",
+          "sha256": "98012ff47a1ba931515c428a112e4da01b0bc1d8604ab8df36f920275888980b"
+        },
+        {
+          "bytes": 4289,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/trial-result.json",
+          "sha256": "587aa91e09a396da4ef53f390440ab236aea212cb3edb6fad99708ec8cb82b99"
+        },
+        {
+          "bytes": 360,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/trial.log",
+          "sha256": "e82d3c62240b30b1e1b861a17a994a60a279dbc5041b41189e995815dc3ec369"
+        },
+        {
+          "bytes": 176,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/verifier-evaluation.json",
+          "sha256": "1a4549a49bbce1a7716b8f79635a2584f37643c725ecb15e287369556a14af93"
+        },
+        {
+          "bytes": 2,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/verifier-reward.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
+          "bytes": 168,
+          "path": "docs/chipsff/derived_workflow/evidence/harbor_malformed/verifier-test-stdout.txt",
+          "sha256": "09f7d8db8a9848c480cc4f8a814e4fd6a7f487bf23ebeebe942826bf97a13dc9"
+        }
+      ],
+      "job_id": "58cef525-2f00-4f24-9463-6f1dc793b795",
+      "reward": 0.0,
+      "role": "negative-malformed-output-control",
+      "run_id": "chipsff-harbor_malformed",
+      "task": "chipsff/mlearn-ge169-mace-malformed-control",
+      "trial_id": "b38f14ee-7af0-40d0-9ccf-f1e946726078",
+      "verifier": {
+        "failure_class": "invalid_or_incomplete_submission",
+        "reason": "Cannot read AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip: File is not a zip file",
+        "status": "fail"
+      }
+    },
+    {
+      "benchmark": "MLIP Arena",
+      "claim_boundary": "One complete 618-frame fixed MACE-MP(M) Cu2 curve; not MLIP Arena model ranking or model-to-DFT accuracy.",
+      "exceptions": 0,
+      "files": [
+        {
+          "bytes": 270578,
+          "path": "docs/mlip-arena/derived-cu2/reference-run/CuCu.extxyz",
+          "sha256": "50ee295d7c83ff598405c647a27992d1647934c349a842ea94bd1ff3fd76f195"
+        },
+        {
+          "bytes": 1147,
+          "path": "docs/mlip-arena/derived-cu2/reference-run/job-result.json",
+          "sha256": "382c0849154dcc0d99cd24539a2661c3cb44ac36961cbbedbe91573f7bac40d7"
+        },
+        {
+          "bytes": 359,
+          "path": "docs/mlip-arena/derived-cu2/reference-run/malformed-verification.json",
+          "sha256": "66f0748472dcceb850981ff76a6b844b3b387bdfff4ac7e0e23b15cf36cf003a"
+        },
+        {
+          "bytes": 599,
+          "path": "docs/mlip-arena/derived-cu2/reference-run/metrics.json",
+          "sha256": "7ce0d943057a3f19aeaf9af41fcfb4f76c5f7380021c9770c3d8b847d383389e"
+        },
+        {
+          "bytes": 344,
+          "path": "docs/mlip-arena/derived-cu2/reference-run/no-op-verification.json",
+          "sha256": "a547069893c205c4e262cf93efd235093dadcb0656dc672a5a37acd560065881"
+        },
+        {
+          "bytes": 2995,
+          "path": "docs/mlip-arena/derived-cu2/reference-run/verification.json",
+          "sha256": "4df34b65c32af06d25d7181d2b7135151ae7645091ec8bbb5520096e1ec58abc"
+        }
+      ],
+      "job_id": "c16b54a9-9cf7-4a74-9023-0ace4850b784",
+      "metrics": {
+        "conservation-deviation": 0.0035774482868982365,
+        "energy-diff-flip-times": 1,
+        "energy-grad-norm-max": 32.91806752791261,
+        "energy-jump": 0.002847909927368164,
+        "energy-total-variation": 10.351790428161621,
+        "force-flip-times": 1,
+        "force-jump": 0.07101005999999893,
+        "force-total-variation": 36.40956971999999,
+        "method": "MACE-MP(M)",
+        "name": "CuCu",
+        "npoints": 618,
+        "spearman-ascending-force": 0.9867026203515533,
+        "spearman-attraction-energy": 0.9895023495854894,
+        "spearman-descending-force": -0.9987152632313924,
+        "spearman-repulsion-energy": -1.0,
+        "tortuosity": 1.0
+      },
+      "reward": 1.0,
+      "role": "positive-source-workflow-oracle",
+      "run_id": "mlip-arena-oracle",
+      "supporting_files": [
+        {
+          "bytes": 5243,
+          "path": "docs/mlip-arena/derived-cu2/validation-receipt.json",
+          "sha256": "ba620e365eee3f21b0e274f6ee6377634c47fa5ede872c68daad47d281db3250"
+        }
+      ],
+      "task": "mlip-arena/homonuclear-cu2-mace-mp",
+      "trial_id": "mlip-arena-homonuclear-cu2-mace__rg4FHeH",
+      "verifier": {
+        "checks": {
+          "energy": {
+            "max_abs_error_eV": 0.0,
+            "pass": true
+          },
+          "forces": {
+            "max_abs_error_eV_per_angstrom": 4.997711133825078e-09,
+            "pass": true
+          },
+          "frame_count": {
+            "actual": 618,
+            "expected": 618,
+            "pass": true
+          },
+          "geometry": {
+            "max_abs_error_angstrom": 9.983793347601022e-09,
+            "pass": true
+          },
+          "source_metrics": {
+            "expected_reference_metrics": {
+              "conservation-deviation": 0.0035772673127737603,
+              "energy-diff-flip-times": 1,
+              "energy-grad-norm-max": 32.9180842262476,
+              "energy-jump": 0.002847909927368164,
+              "energy-total-variation": 10.351790428161621,
+              "force-flip-times": 1,
+              "force-jump": 0.07101011276245317,
+              "force-total-variation": 36.40956974029547,
+              "method": "MACE-MP(M)",
+              "name": "CuCu",
+              "npoints": 618,
+              "spearman-ascending-force": 0.9867026203515533,
+              "spearman-attraction-energy": 0.9895023495854894,
+              "spearman-descending-force": -0.9987152632313924,
+              "spearman-repulsion-energy": -1.0,
+              "tortuosity": 1.0
+            },
+            "fields": {
+              "conservation-deviation": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "energy-diff-flip-times": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "energy-grad-norm-max": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "energy-jump": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "energy-total-variation": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "force-flip-times": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "force-jump": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "force-total-variation": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "method": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "name": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "npoints": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "spearman-ascending-force": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "spearman-attraction-energy": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "spearman-descending-force": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "spearman-repulsion-energy": {
+                "abs_error": 0.0,
+                "pass": true
+              },
+              "tortuosity": {
+                "abs_error": 0.0,
+                "pass": true
+              }
+            },
+            "match_recomputed_submission": true
+          }
+        },
+        "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+        "failures": [],
+        "schema_version": 1,
+        "status": "pass",
+        "tolerances": {
+          "energy_eV_abs": 0.0001,
+          "force_eV_per_angstrom_abs": 0.0002,
+          "geometry_angstrom_abs": 2e-06
+        }
+      }
+    },
+    {
+      "benchmark": "MLIP Arena",
+      "claim_boundary": "Expected verifier rejection of a missing submission directory; not an athlete or scientific result.",
+      "exceptions": 0,
+      "files": [
+        {
+          "bytes": 344,
+          "path": "docs/mlip-arena/derived-cu2/reference-run/no-op-verification.json",
+          "sha256": "a547069893c205c4e262cf93efd235093dadcb0656dc672a5a37acd560065881"
+        }
+      ],
+      "job_id": "80ac1725-4384-42d9-8e5f-3e935ed703c5",
+      "metrics": null,
+      "reward": 0.0,
+      "role": "negative-no-op-control",
+      "run_id": "mlip-arena-no-op",
+      "supporting_files": [
+        {
+          "bytes": 5243,
+          "path": "docs/mlip-arena/derived-cu2/validation-receipt.json",
+          "sha256": "ba620e365eee3f21b0e274f6ee6377634c47fa5ede872c68daad47d281db3250"
+        }
+      ],
+      "task": "mlip-arena/homonuclear-cu2-mace-mp",
+      "trial_id": null,
+      "verifier": {
+        "checks": {},
+        "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+        "failures": [
+          "submission directory is missing"
+        ],
+        "schema_version": 1,
+        "status": "fail",
+        "tolerances": {
+          "energy_eV_abs": 0.0001,
+          "force_eV_per_angstrom_abs": 0.0002,
+          "geometry_angstrom_abs": 2e-06
+        }
+      }
+    },
+    {
+      "benchmark": "MLIP Arena",
+      "claim_boundary": "Expected verifier rejection of a one-frame curve where 618 frames are required; not an athlete or scientific result.",
+      "exceptions": 0,
+      "files": [
+        {
+          "bytes": 359,
+          "path": "docs/mlip-arena/derived-cu2/reference-run/malformed-verification.json",
+          "sha256": "66f0748472dcceb850981ff76a6b844b3b387bdfff4ac7e0e23b15cf36cf003a"
+        }
+      ],
+      "job_id": "9fd69453-0bfe-40d0-9c74-96f87664eac0",
+      "metrics": null,
+      "reward": 0.0,
+      "role": "negative-malformed-output-control",
+      "run_id": "mlip-arena-malformed",
+      "supporting_files": [
+        {
+          "bytes": 5243,
+          "path": "docs/mlip-arena/derived-cu2/validation-receipt.json",
+          "sha256": "ba620e365eee3f21b0e274f6ee6377634c47fa5ede872c68daad47d281db3250"
+        }
+      ],
+      "task": "mlip-arena/homonuclear-cu2-mace-mp",
+      "trial_id": null,
+      "verifier": {
+        "checks": {},
+        "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+        "failures": [
+          "frame count mismatch: expected 618, received 1"
+        ],
+        "schema_version": 1,
+        "status": "fail",
+        "tolerances": {
+          "energy_eV_abs": 0.0001,
+          "force_eV_per_angstrom_abs": 0.0002,
+          "geometry_angstrom_abs": 2e-06
+        }
+      }
+    }
+  ],
+  "evidence_cutoff": "2026-12-02",
+  "generated_by": "docs/benchmark-pilot/build_oracle_registry.py",
+  "historical_infrastructure_note": {
+    "benchmark": "MLIP Arena",
+    "classification": "artifact-transfer integration failure, not scientific failure",
+    "event": "An earlier Oracle trial failed because the verifier could not see /app/output; Harbor artifact transfer was then declared and the accepted Oracle/control runs passed.",
+    "source": "docs/mlip-arena/REPORT.md"
+  },
+  "interpretation": "Positive Oracle runs are known-answer workflow controls. No-op and malformed runs are negative controls. All are separate from the new athlete pilot.",
+  "schema_version": 1,
+  "supporting_files": [
+    {
+      "bytes": 2355,
+      "path": "tasks/chipsff/mlearn-ge169-mace/tests/reference_predictions.json",
+      "sha256": "9be3b46943d50001e0a01f45ebaf33620961b1f20f2b46fde874b305680c767c"
+    }
+  ]
+}

@@ -20,7 +20,7 @@ The browser never runs Docker, scientific calculations, external agents or Slurm
 
 - Vision: explain domain ownership and the difference between a scientific model benchmark and an agent task.
 - Steps: before/after comparison, immutable task contract, athlete definition, interactive E2E case, scientific outputs, scoring and real runner commands.
-- News: current PR and positive/negative controls, AutoMat's selected results and latest incomplete long run.
+- News: four scored Qwen cells, Luna's blocked setup, separate control evidence and AutoMat's selected results.
 - Roadmap: admission rubric, shared result envelope, held-out generalization study, owner contributions, discussion and next decisions.
 - Appendix: metric details, execution prerequisites, provenance and sources.
 
@@ -41,9 +41,9 @@ Default: 20–25 minutes including two interactive cases. Short route: cover, ow
 
 | Milestone | Yi's intended deliverable | Exit criterion | Dependencies |
 | --- | --- | --- | --- |
-| M0 Evidence demo | Two case replays, scoring explanation and AutoMat lessons | Each claim maps to a receipt; proposed/measured labels are visible | Current adaptation branch |
+| M0 Evidence demo | Two case replays, scoring explanation, AutoMat lessons and a four-cell Qwen feasibility pilot | Each claim maps to a receipt; proposed/measured labels are visible; Luna blocks remain outside the score denominator | Current adaptation branch |
 | M1 Contract v1 | Shared schema, failure taxonomy, admission checklist, conformance tests | Both adapters preserve original units and task meaning | Domain review of quantities and tolerances |
-| M2 Athlete pilot | Frozen agent/harness/tools/budgets, repeat controls, recorded agent trials | Reproducible traces with failure classification and explicit denominators | Provider connectivity/auth and execution budget |
+| M2 Athlete qualification | Approved Luna cells, matched human protocol, repeated worker/frontier trials | Reproducible traces with failure classification, valid denominators and a difficulty decision; current one-run Qwen pilot is feasibility evidence only | Approved provider/auth path, human protocol and execution budget |
 | M3 Coverage expansion | More structures, element pairs, properties and a second calculator family | Scientific lineage splits and leakage audit frozen before runs | Access and rights, independent scientific review |
 | M4 Generalization study | Multiple athletes and seeds, source-family holdout, cost/uncertainty analysis | Preregistered protocol with held-out evaluation and audited receipts | Stable task suite and compute budget |
 | M5 Admission/maintenance | Review package, versioned registry handoff and drift policy | Required human verdicts and owner acceptance | Rights/release, signed membership, task store and difficulty gates |
@@ -54,4 +54,4 @@ Milestones are dependency-based plans, not promised completion dates. Agent-assi
 
 The first Chinese edition is archived before mutation. The active 27-slide deck, controls, accessibility labels and notes are English. The supplied MOF/PFAS PDF was traced to its original local Slidev project. The active edition now reuses its actual ProgressTrack, CoverLattice, TrackTabs, StepExplorer and RoadmapTrack components and the original stylesheet/wordmark. Refer to DESIGN_REFERENCE.md and JHU_REUSE_MANIFEST.json for exact source mapping. Research goals and measured scientific evidence remain unchanged.
 
-The seven roadmap nodes split the earlier milestones into evidence (M0), contract (M1), athlete pilot (M2), coverage (M3), holdout study (M4), admission (M5) and maintenance (M6). This is a dependency-based proposal, not a committed schedule.
+The seven roadmap nodes split the earlier milestones into evidence (M0), contract (M1), athlete qualification (M2), coverage (M3), holdout study (M4), admission (M5) and maintenance (M6). The Qwen feasibility pilot is complete; M2 remains open because Luna has no valid response and no human or repeated difficulty trials exist. This is a dependency-based proposal, not a committed schedule.

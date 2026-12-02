@@ -9,7 +9,7 @@ const step = ref(0)
 const isChips = computed(() => benchmark.value === 'chipsff')
 const frames = computed<JhuStep[]>(() => {
   const human = actor.value === 'human'
-  const boundary = human ? 'Proposed human path under the same contract. No human trial has been measured.' : 'Explanation based on recorded Oracle controls. Competitive agent trials remain planned.'
+const boundary = human ? 'Proposed human path under the same contract. No human trial has been measured.' : 'Four Qwen trials are recorded; GPT-6 Luna had no valid response under the current workspace policy.'
   const variant = isChips.value ? 'Ge-169 / one structure' : 'Cu2 / one fixed-model curve'
   return isChips.value ? [
     { id:'01',label:'Choose task',title:'Read the Ge-169 task contract',why:'The athlete executes a workflow. MACE is the fixed calculator inside that task.',inputs:['instruction.md','MLearn v2: 12 Ge atoms'],process:['Read the required outputs','Preserve the input structure'],outputs:['36 force components','9 stress tensor entries'],params:[['Task','chipsff/mlearn-ge169-mace'],['Scope',variant]],result:'The task unit and scientific estimand are explicit.',caveat:boundary },

@@ -159,7 +159,7 @@ source: Harbor task instructions / local Harbor CLI help
 <!--
 Switch roles to explain the tested agent, reference Oracle, proposed human operator, and trusted evaluator. The reusable role interaction is adapted from the JHU reference deck.
 Freeze the scientific calculator, checkpoint, and inputs when changing agents; otherwise scientific model differences and agent execution differences become confounded.
-The two derived tasks currently have positive and negative controls, not competitive agent scores. Oracle reward 1 is not a Codex success rate. The human protocol is proposed and has no executed baseline here.
+The derived tasks have positive and negative controls plus a one-run Qwen feasibility pilot. One of four valid Qwen cells passed; three were rejected. Luna produced no valid scored trial because of runner access and workspace policy. No human baseline exists.
 Sources: task instructions and reference solutions; docs/presentations/harbor-materials-demo/EVIDENCE.md, runner review.
 -->
 
@@ -250,23 +250,25 @@ source: Harbor 0.26.0 CLI help / task instructions / recorded run receipts
 
 <div class="kicker">From explanation to execution</div>
 
-# Freeze an athlete configuration before a new agent trial
+# Run one athlete on the fixed scientific contract
 
 <div class="two-col command-columns">
- <div><h2>Recorded control / equivalent call</h2><pre><code>uv run harbor run \
-  -p tasks/mlip-arena/homonuclear-cu2-mace-mp \
-  -a oracle -n 1</code></pre><p>The reference solution checks the execution path.<br>Inspect job, trial, and verifier receipts.</p></div>
- <div><h2>Pending / agent pilot template</h2><pre><code>uv run harbor run \
-  -p tasks/mlip-arena/homonuclear-cu2-mace-mp \
-  -a codex -m MODEL_ID -n 1 -k 1</code></pre><p>Freeze model, harness, prompt, tools, and budget.<br>Retain the complete independent trial trace.</p></div>
+ <div><h2>Scored pilot / Qwen 3.5 4B</h2><pre><code>harbor run \
+  -p .work/benchmark-pilot/runner-tasks-v2/chipsff-ge169 \
+  -a qwen-coder -m qwen3.5:4b \
+  -n 1 -k 1 --max-retries 0</code></pre><p>One actor and one task per trial.<br>Record job, trial, outputs, tokens, and verifier receipt.</p></div>
+ <div><h2>Frozen study controls</h2><pre><code>Fixed task, input, MACE and verifier
+CHIPS-FF: 900 s agent limit
+MLIP Arena: 1200 s agent limit
+One concurrent trial · no retries
+Qwen runtime context: 32,768 tokens</code></pre><p>Model digest, runner, tools, budget and task checksum stay with each result.</p></div>
 </div>
-<div class="callout"><code>-n</code> sets concurrency; <code>-k</code> sets attempts. Configure authentication, Docker profile, and provider connectivity first.</div>
-<p class="mini" style="margin-top:14px">Scientific runtime is offline; agent-provider connectivity is a separate setting. Browser controls launch no paid or external computation.</p>
+<div class="callout">A reward of 1 means the derived workflow contract passed. It does not mean leaderboard parity or physical accuracy.</div>
+<p class="mini" style="margin-top:14px">The Luna arm produced no valid model response under the current managed workspace policy. It is excluded from the athlete denominator.</p>
 
 <!--
-The left command is an equivalent invocation on the tracked task, not the original receipt's complete shell command. The actual MLIP run used a generated directory and explicit DOCKER_HOST / DOCKER_CONFIG; see the runbook.
-Neither task has executed the competitive-agent pilot shown here. MODEL_ID is a placeholder. A manual human protocol must also be defined; no verified harbor -a human implementation is claimed.
-Sources: docs/mlip-arena/REPORT.md, Reproduction commands; local .venv/bin/harbor run --help; EVIDENCE.md.
+The command is a shortened reproduction of the completed Qwen 3.5 4B CHIPS-FF run. The actual call supplied the existing Docker profile and local Ollama endpoint; see docs/benchmark-pilot/RUNBOOK.md. The four Qwen outcomes are frozen at one run per cell. No Luna score or human baseline is available.
+Sources: docs/benchmark-pilot/RUNBOOK.md, MODEL_REGISTRY.json and pilot-results.json; both task instructions.
 -->
 
 ---
@@ -281,36 +283,35 @@ source: Harbor-Master README / source-fit and adaptation contracts
 <div class="admission-track">
  <div class="done"><b>1</b><h2>Contract</h2><p>Scope and outputs defined<br>Environment and verifier frozen</p><small>Two derived tasks delivered</small></div>
  <div class="done"><b>2</b><h2>Controls</h2><p>Oracle passes<br>Empty / bad outputs rejected</p><small>Recorded receipts available</small></div>
- <div><b>3</b><h2>Difficulty</h2><p>Valid competitive agent trials<br>Difficulty and value review</p><small>Pending for both tasks</small></div>
+ <div><b>3</b><h2>Difficulty</h2><p>One-run feasibility evidence<br>Worker / frontier qualification</p><small>Not difficulty-qualified</small></div>
  <div><b>4</b><h2>Acceptance</h2><p>Rights, maintenance, human review<br>Owner verdict and index entry</p><small>No formal admission yet</small></div>
 </div>
 <div class="callout">The current difficulty workflow uses worker / frontier trials. Basic execution tasks may instead belong in a diagnostic suite.</div>
 
 <!--
-The README's worker rule can reject tasks solved twice as too easy. Frontier qualification uses up to six valid opportunities, with at most three passes to retain a task. Oracle controls cannot substitute for these trials. Infrastructure errors must not manufacture scientific difficulty.
+The Qwen pilot is descriptive, not a worker/frontier study. Harbor-Master difficulty qualification uses its own valid-trial procedure; Oracle controls and infrastructure failures cannot substitute. Luna's blocked runs do not count against the task or athlete.
 Native agent-task counts remain zero. Production and curation flags for the derived tasks have not been cleared.
 Sources: README.md, How curation works; docs/chipsff/adaptation_contract.json; docs/mlip-arena/derived-cu2/benchmark-contract.json.
 -->
 
 ---
 section: News
-source: PR #1 refreshed 2026-12-02 / retained validation receipts
+source: docs/benchmark-pilot/pilot-results.json / REPORT.md
 ---
 
-<div class="kicker">News / current evidence</div>
+<div class="kicker">News / athlete pilot / 2026-12-02</div>
 
-# Two derived workflows now have reviewable evidence
+# One Qwen trial passed; three were rejected; Luna has no score
 
-<table class="compact-table result-table">
-<thead><tr><th>Evidence</th><th>CHIPS-FF / Ge-169</th><th>MLIP Arena / Cu₂</th></tr></thead>
-<tbody><tr><td>Native agent tasks in source</td><td>0</td><td>0</td></tr><tr><td>Derived Harbor tasks delivered</td><td>1</td><td>1</td></tr><tr><td>Recorded control rewards</td><td>Oracle 1 / nop 0 / malformed 0</td><td>Oracle 1 / nop 0 / malformed 0</td></tr><tr><td>Measured scope</td><td>1 structure / 36 force + 9 stress</td><td>1 pair / 618 frames / 16 fields</td></tr><tr><td>Agent success-rate study</td><td>Pending</td><td>Pending</td></tr></tbody>
-</table>
-<div class="pr-strip"><strong>PR #1 / Open</strong><span>Mergeable, unmerged; 17 focused tests passed; no CI check results.</span><a href="https://github.com/Open-SSI/harbor-master/pull/1" target="_blank">View PR ↗</a></div>
-<p class="mini" style="margin-top:16px">Snapshot: 2026-12-02. Tests and receipts qualify integration; they do not supply author, domain-expert, or index-owner sign-off.</p>
+<p class="lede">Explore the actor × task matrix. Failed artifacts and infrastructure blocks remain visible with separate meanings.</p>
+
+<PilotExplorer />
 
 <!--
-The 17 tests come from the existing PR validation receipt; preparing this deck did not rerun scientific calculations. The PR API was read on 2026-12-02: open, merged false, mergeable true, head 50c955c.
-Sources: https://github.com/Open-SSI/harbor-master/pull/1; both reports and control receipts. Remote CI status can change after this snapshot.
+This six-cell view uses one run per exact actor/task configuration. The four valid Qwen trials produced one reward-1 pass and three verifier rejections. GPT-6 Luna infrastructure attempts are excluded from the denominator because no valid task response was produced. Cost is unavailable; tokens and runtime are runner-reported.
+Qwen 3.5 4B's CHIPS-FF force/stress arrays equal the source Oracle. Keep that output in the athlete registry. The source Oracle and no-op/malformed controls remain separate.
+No aggregate combines force, stress, curve metrics and reward. The PDF uses this same interactive component's default selection; select other cells during the live demo.
+Sources: docs/benchmark-pilot/pilot-results.json; docs/benchmark-pilot/REPORT.md; docs/benchmark-pilot/runs/.
 -->
 
 ---
@@ -375,7 +376,7 @@ section: Roadmap
 
 # Pass the hard gates before comparing evaluation value
 
-<div class="two-col rubric-columns"><div class="panel"><h2>Hard gates / otherwise HOLD</h2><ul><li>Clear sources, rights, access, and maintenance</li><li>Executable agent task with a defined quantity</li><li>Trusted verifier and qualified controls</li><li>Leakage, tamper, resource, reproducibility checks</li><li>Real difficulty trials and required human verdict</li></ul></div><div class="panel"><h2>Quality profile / multiple dimensions</h2><ul><li>Coverage: materials, properties, workflow lineage</li><li>Agentic depth: plan, code, diagnose, recover</li><li>Verification: negative controls, false acceptance</li><li>Reliability: valid trials, variation, uncertainty</li><li>Cost: time, tokens, compute, and maintenance</li></ul></div></div>
+<div class="two-col rubric-columns"><div class="panel"><h2>Hard gates / otherwise HOLD</h2><ul><li>Clear source, rights, access and named maintenance</li><li>Executable task with units and a bounded estimand</li><li>Independent verifier and qualified controls</li><li>Leakage, tamper, resource and reproducibility checks</li><li>Scientific, human and index-owner verdicts</li></ul></div><div class="panel"><h2>Quality profile / keep dimensions visible</h2><ul><li>Coverage: materials, properties and workflow lineage</li><li>Agentic depth: plan, code, diagnose and recover</li><li>Difficulty: pass rate, valid denominator and uncertainty</li><li>Verifier quality: false acceptance and rejection</li><li>Generalization: held-out compositions and source families</li><li>Reproducibility, cost and maintenance burden</li></ul></div></div>
 <div class="callout">Proposal: a failed critical gate cannot be offset by other strengths. No cross-benchmark composite score is implemented.</div>
 
 <!--
@@ -432,7 +433,7 @@ section: Roadmap
 # Three testable deliverables define the contribution
 
 <div class="contribution-rows"><div><b>01</b><h2>Domain contract & adapters</h2><p>Shared contracts and conformance checks<br>Preserve each scientific estimand</p><small>Test: reuse the process on a new benchmark</small></div><div><b>02</b><h2>Evidence & evaluation suite</h2><p>Real athletes and independent verifiers<br>Quantity audits and failure attribution</p><small>Test: replay evidence behind each conclusion</small></div><div><b>03</b><h2>Generalization study</h2><p>Lineage holdouts and agent / budget comparisons<br>Transfer to unseen source families</p><small>Test: preregistered metrics and audited costs</small></div></div>
-<p class="mini" style="margin-top:18px">Delivered: two derived workflows, a shared authoring guide, and friction logs. Generalization research and formal admission remain future work.</p>
+<p class="mini" style="margin-top:18px">Delivered: two derived workflows, a first Qwen feasibility pilot, a shared authoring guide, and friction logs. Difficulty qualification, generalization research, Luna comparison and formal admission remain open.</p>
 
 <!--
 Distinguish delivered engineering from proposed research. Yi's scope is domain contracts, adapter qualification, evidence, and study design; other collaborators retain their production, manuscript, and domain-review responsibilities.
@@ -466,10 +467,10 @@ section: Discussion
 
 # First decide which capabilities belong in this collection
 
-<div class="discussion-grid"><div><b>01 / Purpose</b><h2>Diagnostics or frontier challenges?</h2><p>Fixed workflows test execution reliability.<br>Open-ended tasks need stronger semantic and leakage controls.</p></div><div><b>02 / Evidence</b><h2>What supports a scientific claim?</h2><p>Which properties need independent recalculation?<br>Which need source-author or domain-expert review?</p></div><div><b>03 / Investment</b><h2>What is trustworthy review worth?</h2><p>Budget for verifier compute, long-run recovery,<br>and continuing human review.</p></div><div class="discussion-action"><b>Proposed next action</b><h2>Contract v1 + a small athlete pilot</h2><p>Freeze the shared contract on the two tasks.<br>Then collect the first competitive-agent traces.</p></div></div>
+<div class="discussion-grid"><div><b>01 / Purpose</b><h2>Diagnostics or frontier challenges?</h2><p>Fixed workflows test execution reliability.<br>Open-ended tasks need stronger semantic and leakage controls.</p></div><div><b>02 / Evidence</b><h2>What supports a scientific claim?</h2><p>Which properties need independent recalculation?<br>Which need source-author or domain-expert review?</p></div><div><b>03 / Investment</b><h2>What is trustworthy review worth?</h2><p>Budget for verifier compute, long-run recovery,<br>and continuing human review.</p></div><div class="discussion-action"><b>Proposed next action</b><h2>Resolve Luna access; qualify task difficulty</h2><p>Use the Qwen pilot as feasibility evidence.<br>Add approved Luna and matched human trials.</p></div></div>
 
 <!--
-Close by seeking alignment on domain scope and the first collection's purpose. Implement the shared envelope and pilot protocol before promising a universal leaderboard. A human baseline is possible once information and budget conditions are defined.
+Close by aligning on diagnostic versus frontier use, on approved Luna access, and on the matched human protocol. Complete the contract and difficulty criteria before proposing an index admission or general leaderboard.
 This presentation does not start paid agents or new Slurm jobs. It delivers slides and evidence replay.
 -->
 

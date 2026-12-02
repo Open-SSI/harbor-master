@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-02",
+  "host_runtime": {
+    "architecture": "Apple M1 Max",
+    "memory_gib": 32,
+    "ollama_version": "0.40.19",
+    "harbor_version": "0.26.0"
+  },
+  "actors": [
+    {
+      "actor_id": "qwen35-4b",
+      "kind": "local_model_agent",
+      "model": {
+        "provider": "Ollama",
+        "tag": "qwen3.5:4b",
+        "digest": "96f38c742e0a10e194b237d2ffb8b55925ebfeed9d27df72688f565e773569e7",
+        "parameter_size": "4.7B",
+        "quantization": "Q4_K_M",
+        "architecture_generation": "Qwen 3.5",
+        "context_length": 262144,
+        "effective_context_observed_during_pilot": 32768
+      },
+      "runner": {
+        "harbor_agent": "qwen-coder",
+        "version": "0.29.2",
+        "skip_install": true,
+        "installation": "preinstalled in the shared runner-only Dockerfile stage",
+        "api_format": "OpenAI Chat Completions",
+        "base_url": "http://host.docker.internal:11434/v1",
+        "api_key": "ollama-local-placeholder"
+      },
+      "pilot_observation": "One valid CHIPS-FF Ge-169 trial passed and exactly matched the registered Oracle arrays. The MLIP Arena Cu2 trial was rejected for incomplete/invalid output.",
+      "claim_boundary": "This is the installed 4.7B Qwen 3.5 Q4_K_M agent configuration, not a generic 4B model result."
+    },
+    {
+      "actor_id": "qwen3-8b",
+      "kind": "local_model_agent",
+      "model": {
+        "provider": "Ollama",
+        "tag": "qwen3:8b",
+        "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "parameter_size": "8.2B",
+        "quantization": "Q4_K_M",
+        "architecture_generation": "Qwen 3",
+        "context_length": 40960,
+        "effective_context_observed_during_pilot": 32768
+      },
+      "runner": {
+        "harbor_agent": "qwen-coder",
+        "version": "0.29.2",
+        "skip_install": true,
+        "installation": "preinstalled in the shared runner-only Dockerfile stage",
+        "api_format": "OpenAI Chat Completions",
+        "base_url": "http://host.docker.internal:11434/v1",
+        "api_key": "ollama-local-placeholder"
+      },
+      "pilot_observation": "Both one-run task cells timed out and were rejected for missing required outputs.",
+      "claim_boundary": "This is the installed 8.2B Qwen 3 Q4_K_M agent configuration, not a generic 8B model result."
+    },
+    {
+      "actor_id": "gpt6-luna",
+      "kind": "hosted_model_agent",
+      "model": {
+        "provider": "OpenAI via Codex CLI",
+        "id": "gpt-6-luna",
+        "reasoning_effort": "low"
+      },
+      "runner": {
+        "harbor_agent": "codex",
+        "version": "0.163.0",
+        "skip_install": true,
+        "installation": "preinstalled in the shared runner-only Dockerfile stage",
+        "web_search": "disabled",
+        "authentication": "local Codex account auth transferred at runtime; never copied to this registry"
+      },
+      "pilot_observation": "No valid task response. Two API-key-mode attempts failed because the resolved key was empty; an auth.json-mode CHIPS attempt then failed to load workspace-managed policies. No policy bypass was attempted.",
+      "claim_boundary": "This records a GPT-6 Luna + Codex agent system; model-only comparisons with the Qwen Code systems are not claimed."
+    }
+  ],
+  "matrix": [
+    { "actor_id": "qwen35-4b", "task_id": "chipsff-ge169" },
+    { "actor_id": "qwen35-4b", "task_id": "mlip-arena-cu2" },
+    { "actor_id": "qwen3-8b", "task_id": "chipsff-ge169" },
+    { "actor_id": "qwen3-8b", "task_id": "mlip-arena-cu2" },
+    { "actor_id": "gpt6-luna", "task_id": "chipsff-ge169" },
+    { "actor_id": "gpt6-luna", "task_id": "mlip-arena-cu2" }
+  ],
+  "interpretation": "Descriptive one-run feasibility pilot for the exact model-agent configurations above. The two Qwen checkpoints are different model generations, and Harbor uses different coding CLIs for Qwen and Codex; no parameter-count-only effect is identified."
+}

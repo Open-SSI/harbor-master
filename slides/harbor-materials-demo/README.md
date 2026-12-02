@@ -20,13 +20,14 @@ The development server binds localhost. The demo has no runtime API keys, paid a
 | Page | Interaction | Suggested explanation |
 | --- | --- | --- |
 | 5 | Switch CHIPS-FF / MLIP Arena | Original sources score MLIPs, with zero native agent tasks; the new tasks explicitly change the estimand to a bounded workflow reproduction. |
-| 8 | Choose benchmark, actor and stage; Next / Previous / Reset | Follow immutable inputs, fixed tools, submission transfer and the independent verifier. The agent view explains the recorded oracle control; it is not a real competitive agent trace. Human is a proposed manual protocol. |
+| 8 | Choose benchmark, actor and stage; Next / Previous / Reset | Follow the complete task contract, artifact handoff and independent verifier. This is a step-by-step replay, not a live container. The human path is proposed. |
 | 9–10 | Read retained scientific figures | Explain force/stress errors relative to DFT versus curve consistency relative to a fixed model. |
 | 11 | Switch benchmark and oracle / nop / malformed; move the tolerance slider | Recorded positive/negative controls show binary reward. The slider is an explicitly simulated single-gate what-if, not a new experiment. |
-| 12 | Read actual runner templates | Oracle validates integration. A real athlete pilot freezes model/harness/tools/budget and needs authentication and provider qualification. `-n` is concurrency; `-k` is attempt count. |
-| 14–16 | Evidence and AutoMat update | PR snapshot, two workflow controls, selected real AutoMat agent results, then the latest long-run TIMEOUT / HOLD outcome. |
+| 12 | Read the frozen athlete configuration | See the Qwen 3.5 4B Harbor command, concurrency 1, no retries and task timeouts. The Luna cells have no valid score because the current workspace-managed policy configuration blocked the runner. |
+| 14 | Click any actor × task result | Inspect one pass, three Qwen verifier rejects, and the two unscored Luna cells. Runtime, tokens, artifact completeness and the CHIPS scientific metrics stay separate. |
+| 15–16 | AutoMat evidence update | Selected real AutoMat agent results, then the latest long-run TIMEOUT / HOLD outcome. |
 | 20 | Switch material / task / failure / budget axes | All generalization matrix cells are planned, not measured. Existing single-case controls are shown separately. |
-| 21–23 | Contribution, roadmap and discussion | Agree on diagnostic vs frontier-task purpose, independent scientific acceptance, and M1 + a small M2 pilot. |
+| 21–23 | Contribution, roadmap and discussion | Review the domain-owner contribution, dependency roadmap, Luna access and difficulty / human-baseline next steps. |
 
 The original JHU masthead expands each section into per-slide substeps, with a top progress line and previous/next pager. Its JHU wordmark is the source asset. The chapter rail and agenda links navigate directly. Arrow keys change slides. Controls handle their own keyboard focus. `P` opens presenter view. Speaker notes contain English explanations, transitions and per-slide source details. The short route is pages 1, 2, 5, 8, 11, 14, 20, 22, 23.
 
@@ -55,10 +56,11 @@ Then open <http://127.0.0.1:3058/#/1>. Serve over HTTP; opening `dist/index.html
 - `components/HarborCover.vue`: cover layout and decorative lattice reused from the JHU briefing.
 - `ContractCompare.vue`: source-to-derived task comparison.
 - `BenchmarkPipeline.vue`: six-stage E2E explainer, optional `initialBenchmark` and `initialActor` props.
-- `ScoreExplorer.vue`: fixed measured control outcomes and separate simulated tolerance check.
+- `ScoreExplorer.vue`: fixed Oracle / negative-control outcomes and separate simulated tolerance check.
+- `PilotExplorer.vue`: six-cell athlete matrix with task-specific results, runner-reported cost fields and explicit infrastructure exclusions.
 - `CoverageExplorer.vue`: proposed generalization design axes.
 
-Use `<ContractCompare />`, `<BenchmarkPipeline />`, `<ScoreExplorer />`, or `<CoverageExplorer />` on a slide. Their inputs and scope labels are deliberately embedded with the case so a benchmark switch updates the scientific interpretation together with the view. Future measured results should come from newly frozen receipts, not from editing labels to imply an unperformed run.
+Use ContractCompare, BenchmarkPipeline, ScoreExplorer, PilotExplorer or CoverageExplorer on a slide. Their inputs and scope labels are embedded with the case so a benchmark switch updates its scientific interpretation together with the view. Update measured outcomes from frozen receipts using docs/benchmark-pilot/build_pilot_results.py.
 
 ## Evidence and limits
 
@@ -69,9 +71,9 @@ The two PNGs are unchanged copies of:
 - `docs/chipsff/figures/workflow/chipsff_ge169_workflow_figure.png`, SHA256 `54cff08f9befae8bfc9c3c8062f6adc3be6ad1f46c7ef5392aee2709d1baac23`.
 - `docs/mlip-arena/derived-cu2/figures/cu2-mace-curve.png`, SHA256 `e8d1eb9a0b24a47ea9fdb209f5c5fbade2a2eda86281998116ea2f6f764d3e84`.
 
-No new scientific jobs, actual athlete trials or human baseline were run to create this deck. These CHIPS-FF / MLIP Arena tasks do not establish source benchmark parity or formal index admission. Agent-assisted review does not replace human scientific, rights, source-author or index-owner decisions. AutoMat's latest phase4 terminal evidence supersedes the older RUNNING snapshot for that execution.
+Four Qwen actor/task cells were run for this pilot: one passed the CHIPS-FF derived task and three received verifier rewards of 0. GPT-6 Luna produced no valid scored trial because its runner hit authentication and workspace-managed policy failures. No human baseline was measured. These derived tasks do not establish source benchmark parity or formal index admission. Agent-assisted review does not replace human scientific, rights, source-author or index-owner decisions. AutoMat's latest phase4 terminal evidence supersedes the older RUNNING snapshot for that execution.
 
-PR state was read on 2026-12-02: open, mergeable, unmerged, head `50c955cb89e6e5e18508b322733e6ad61ae55041`. Check runs and combined statuses both had total_count 0. This is a dated snapshot.
+PR #1 was rechecked on 2026-12-02: open, mergeable and unmerged, with head `f518acc7290c894a4a0be6dddad2562494b4b3d0` and no check runs. The current athlete-pilot changes are intended for a separate stacked PR against that head branch.
 
 ## Browser verification
 
@@ -84,7 +86,7 @@ npm run qa
 
 An existing Chromium installation can be selected with `CHROMIUM_PATH=/absolute/path/to/chromium`. To verify the production build, serve `dist` and set `DEMO_URL=http://127.0.0.1:3058/#`.
 
-The QA script checks all 27 pages, local figures, footer-reserve fit, all 24 pipeline combinations, 6 recorded score combinations, tolerance-slider behavior, coverage tabs, agenda links and presenter-route loading. It writes `qa/report.json` and ignored screenshots. The delivery review also inspects slide images and interaction states visually. This validates the presentation, not scientific reproduction or formal human acceptance.
+The QA script checks all 27 pages, local figures, footer-reserve fit, all 24 pipeline combinations, 6 recorded score combinations, 6 athlete pilot cells, tolerance-slider behavior, coverage tabs, agenda links and presenter-route loading. It writes qa/report.json and ignored screenshots. Presentation checks do not validate scientific reproduction or formal human acceptance.
 
 JARVIS MLearn v2 attribution: the Ge-169 reference originates from the [JARVIS MLearn data release, Figshare article 22721047 v2](https://doi.org/10.6084/m9.figshare.22721047.v2), CC BY 4.0. The diagram is the adaptation's retained derived-workflow figure. Its full caption and model/source pins remain in the repository's figure folder. `public/evidence/manifest.json` records every shipped evidence copy and SHA256, including the six verifier outputs and the two solver instructions.
 

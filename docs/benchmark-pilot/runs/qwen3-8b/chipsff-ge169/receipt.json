@@ -1,0 +1,71 @@
+{
+  "cell_id": "qwen3-8b__chipsff-ge169",
+  "role": "athlete_trial",
+  "actor_id": "qwen3-8b",
+  "actor_label": "Qwen 3 8.2B Q4_K_M + Harbor qwen-coder 0.29.2",
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "effective_context_tokens": 32768,
+  "runner": "qwen-coder",
+  "runner_version": "0.29.2",
+  "task_id": "chipsff-ge169",
+  "task_name": "CHIPS-FF Ge-169",
+  "source_task": "chipsff/mlearn-ge169-mace",
+  "source_tree_sha256": "c4c4888dc5dcb01cdcf3d7c56acc33590bcd7c31e13d3273bb323ba76cb4dd0c",
+  "runner_overlay_tree_sha256": "86a22641e6c65f44b98577bce36ba9c4015bd45ca5e5a9af2c3a7c1a1afec26d",
+  "task_checksum": "82b0a1c9ac71292b5acffb123fdd3ea9374bbd66907ca67ea9941ee97d08211f",
+  "task_agent_timeout_s": 900,
+  "job_id": "0c936a71-e0d7-4755-80d7-b14c3bf2280a",
+  "trial_id": "94312ffc-4f2f-4340-ae1a-811a4848536e",
+  "job_path_local": ".work/benchmark-pilot/jobs/qwen3-8b/pilot-qwen3-8b-chipsff",
+  "trial_path_local": ".work/benchmark-pilot/jobs/qwen3-8b/pilot-qwen3-8b-chipsff/chipsff-ge169__WVhN2Wb",
+  "trial_name": "chipsff-ge169__WVhN2Wb",
+  "trial_uuid": "94312ffc-4f2f-4340-ae1a-811a4848536e",
+  "started_at": "2026-12-02T20:32:03.776540Z",
+  "finished_at": "2026-12-02T20:48:13.484060Z",
+  "agent_execution_seconds": 904.574,
+  "tokens": {
+    "input": 361421,
+    "cached_input": 350862,
+    "output": 10551,
+    "cost_usd": null
+  },
+  "state": "verified_rejection_or_incomplete_submission",
+  "reward": 0.0,
+  "exception_type": "AgentTimeoutError",
+  "failure_class": "agent_execution_failure_with_rejected_submission",
+  "verifier": {
+    "status": "fail",
+    "reason": "Missing required output: AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+    "metrics": {
+      "failure_class": "invalid_or_incomplete_submission",
+      "reason": "Missing required output: AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+      "status": "fail"
+    }
+  },
+  "artifact_contract": {
+    "required": [
+      "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+      "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip",
+      "mlearn_mace_job_info.json"
+    ],
+    "present": [],
+    "complete": false,
+    "artifacts": []
+  },
+  "raw_job_evidence_sha256": {
+    "trial_result": "4fde7e0c0a33a9fcdebe3dc52128dd16e1dfbd920f5855a258a0cd6ca2707fd3",
+    "job_result": "9d45ffcfe52182e1c55e14c8f6945fbf728bf8aed5f538343948674b711c40aa",
+    "job_log": "9058f9a31b16e4833dd52f608ed64ab2f2b24611b6607eb4503c718828e047e1"
+  },
+  "reference_comparison": {
+    "compared_with": "positive source-workflow Oracle",
+    "files": {
+      "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip": {
+        "available": false
+      },
+      "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip": {
+        "available": false
+      }
+    }
+  }
+}

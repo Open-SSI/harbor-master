@@ -1,0 +1,157 @@
+{
+  "cell_id": "qwen35-4b__chipsff-ge169",
+  "role": "athlete_trial",
+  "actor_id": "qwen35-4b",
+  "actor_label": "Qwen 3.5 4.7B Q4_K_M + Harbor qwen-coder 0.29.2",
+  "model_digest": "96f38c742e0a10e194b237d2ffb8b55925ebfeed9d27df72688f565e773569e7",
+  "effective_context_tokens": 32768,
+  "runner": "qwen-coder",
+  "runner_version": "0.29.2",
+  "task_id": "chipsff-ge169",
+  "task_name": "CHIPS-FF Ge-169",
+  "source_task": "chipsff/mlearn-ge169-mace",
+  "source_tree_sha256": "c4c4888dc5dcb01cdcf3d7c56acc33590bcd7c31e13d3273bb323ba76cb4dd0c",
+  "runner_overlay_tree_sha256": "86a22641e6c65f44b98577bce36ba9c4015bd45ca5e5a9af2c3a7c1a1afec26d",
+  "task_checksum": "82b0a1c9ac71292b5acffb123fdd3ea9374bbd66907ca67ea9941ee97d08211f",
+  "task_agent_timeout_s": 900,
+  "job_id": "fe54a111-1079-4ee4-95bf-334371f4038c",
+  "trial_id": "75807793-82ed-491b-97a7-a3715e234e0c",
+  "job_path_local": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-v3-qwen35-4b-chipsff",
+  "trial_path_local": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-v3-qwen35-4b-chipsff/chipsff-ge169__5QGozoi",
+  "trial_name": "chipsff-ge169__5QGozoi",
+  "trial_uuid": "75807793-82ed-491b-97a7-a3715e234e0c",
+  "started_at": "2026-12-02T20:09:02.661830Z",
+  "finished_at": "2026-12-02T20:13:48.856177Z",
+  "agent_execution_seconds": 111.136,
+  "tokens": {
+    "input": 160972,
+    "cached_input": 152853,
+    "output": 1376,
+    "cost_usd": null
+  },
+  "state": "verified_pass",
+  "reward": 1.0,
+  "exception_type": null,
+  "failure_class": null,
+  "verifier": {
+    "status": "pass",
+    "reason": null,
+    "metrics": {
+      "atoms": 12,
+      "force_components": 36,
+      "force_mae_eV_per_A": 0.0852831549,
+      "record_id": "Ge-169",
+      "single_structure_only": true,
+      "source_parity": false,
+      "status": "pass",
+      "stress_components": 9,
+      "stress_mae_GPa": 0.5577934199111112
+    }
+  },
+  "artifact_contract": {
+    "required": [
+      "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+      "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip",
+      "mlearn_mace_job_info.json"
+    ],
+    "present": [
+      "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+      "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip",
+      "forces_parity_plot_Ge.png",
+      "mlearn_analysis_log.txt",
+      "mlearn_mace_job_info.json",
+      "stresses_parity_plot_Ge.png"
+    ],
+    "complete": true,
+    "artifacts": [
+      {
+        "name": "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+        "bytes": 547,
+        "sha256": "1786c127e9d59fbb8eec614bc8944ca8f64fc574b27717da8bfcebe62e81d03d",
+        "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip"
+      },
+      {
+        "name": "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip",
+        "bytes": 323,
+        "sha256": "d9e01bd1506d701adafdd9cae34de4d0650f9f76547563038481d8e9beb62a99",
+        "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip"
+      },
+      {
+        "name": "forces_parity_plot_Ge.png",
+        "bytes": 183211,
+        "sha256": "f86f9ad6c631a572095f42bc38f2bb2cadc9333f9540e986cec2098452bc1014",
+        "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/forces_parity_plot_Ge.png"
+      },
+      {
+        "name": "mlearn_analysis_log.txt",
+        "bytes": 997,
+        "sha256": "6080a9628368c359a1af085f69c14e21cdbddd84c05d71fe30e4445088aea670",
+        "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/mlearn_analysis_log.txt"
+      },
+      {
+        "name": "mlearn_mace_job_info.json",
+        "bytes": 163,
+        "sha256": "452be7c2572cf4bbcd4bd4c4d7d690fc2478abd29a88b7d6dd860a9446fafe3d",
+        "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/mlearn_mace_job_info.json"
+      },
+      {
+        "name": "stresses_parity_plot_Ge.png",
+        "bytes": 156135,
+        "sha256": "5b023db5f0cb2cd6b8d53cab7562d7cebe2a896d29741e8160733d7e027c961e",
+        "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/stresses_parity_plot_Ge.png"
+      }
+    ]
+  },
+  "raw_job_evidence_sha256": {
+    "trial_result": "1011537d624174dc4c46c7fc92d965cb20046f7ba462ee61208854ed1b270942",
+    "job_result": "81ed44bd1f74646bc1783fe41395755365c53ec89a701e644efc3840d6e718ec",
+    "job_log": "93de739f1ef737a8f641263f0f10067f72393762672b3680dd0a9be90b01d3da"
+  },
+  "reference_comparison": {
+    "compared_with": "positive source-workflow Oracle",
+    "files": {
+      "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip": {
+        "available": true,
+        "fields": {
+          "target": {
+            "components": 36,
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "prediction": {
+            "components": 36,
+            "equal": true,
+            "max_abs_difference": 0.0
+          }
+        }
+      },
+      "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip": {
+        "available": true,
+        "fields": {
+          "target": {
+            "components": 9,
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "prediction": {
+            "components": 9,
+            "equal": true,
+            "max_abs_difference": 0.0
+          }
+        }
+      }
+    },
+    "job_info": {
+      "forces_mae_Ge": {
+        "athlete": 0.08528315489999999,
+        "oracle": 0.08528315489999999,
+        "equal": true
+      },
+      "stresses_mae_Ge": {
+        "athlete": 0.5577934199111111,
+        "oracle": 0.5577934199111111,
+        "equal": true
+      }
+    }
+  }
+}

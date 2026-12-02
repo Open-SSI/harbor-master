@@ -131,7 +131,7 @@ After gates, report a profile: scientific coverage (families/elements/properties
 
 Unify the **envelope**, preserve the **estimand**: task ID/version, source pins, actor, input/output schema, resource budget, verifier version, success rule, raw scientific metrics with units, status/failure class, provenance and claim scope. Do not average eV/Å, GPa, R² and F1 into a universal raw score.
 
-Pilot comparison can use valid-run success rates within task families, with denominators, uncertainty, budget and failure categories. Any macro-average needs preregistered family weights and explicit missing-task handling; not yet measured here.
+Pilot comparison should use valid-run success rates within task families, with denominators, uncertainty, budget and failure categories. A one-run-per-cell feasibility pilot is now available, but it is not a reliability estimate or inferential comparison. Any macro-average needs preregistered family weights and explicit missing-task handling.
 
 Generalization requires frozen held-out material systems, properties/workflows, source benchmark families and model/harness combinations. Split by scientific lineage to reduce near-duplicate leakage. Separate task execution generalization from the underlying MLIP's physical extrapolation. Current two MACE tasks cover neither broadly.
 
@@ -139,9 +139,9 @@ Generalization requires frozen held-out material systems, properties/workflows, 
 
 | Phase | Deliverable | Exit criterion |
 |---|---|---|
-| Now: evidence demo | Two source-grounded interactive replay cases and AutoMat lessons | Claims trace to receipts; live/proposed/measured states visible |
+| Now: evidence demo | Two source-grounded interactive replay cases, AutoMat lessons and a four-cell Qwen pilot | Claims trace to receipts; live/proposed/measured states visible |
 | Next: contract v1 | Shared envelope, failure taxonomy, intake gate checklist, adapter conformance suite | Both derived tasks retain native scientific semantics under one envelope |
-| Next: real athletes | Frozen model/harness/budgets; human protocol if desired; repeat controls and agent trials | Reproducible traces and qualified opportunities; no success-rate inference from one trial |
+| Next: athlete qualification | Complete approved Luna cells; freeze a matched human protocol; run repeated worker/frontier trials | Reproducible traces, qualified opportunities, explicit denominators and no success-rate inference from one trial |
 | Then: eval coverage | Additional elements, structures, properties and a second calculator/model family | Predeclared family splits; leakage review; independent scientific review |
 | Then: held-out study | Multiple agents/seeds/budgets; source-family holdout | Preregistered analysis, intervals, cost/failure reporting and audited frozen test set |
 | Admission and maintenance | Rights/release decisions, membership/store credentials, difficulty curation, human verdict | Owner-signed intake and versioned evidence; drift/requalification plan |
@@ -155,7 +155,7 @@ Discussion decisions: workflow reproduction versus open-ended scientific problem
 - Source-paper charts as newly executed Harbor results.
 - AutoMat long run completed, OOM proven or full author parity failed.
 - Human domain/index/legal/source-author sign-off supplied by agent-assisted checks.
-- PR current state verified by this local-only review. Parent should check remote state independently if showing a current PR badge.
+- The dated PR snapshot below should not be reused as a live status badge.
 
 ## Independent deck claim review, 2026-12-02
 
@@ -165,8 +165,18 @@ Reviewed `slides/harbor-materials-demo/slides.md` and `ContractCompare.vue`, `Be
 - Confirmed MLIP 618-frame result, 16-field composition, sampled minimum and position, geometry/energy/force tolerances, source metric comparison and no-DFT boundary.
 - Confirmed AutoMat selected numerical results and phase4 terminal TIMEOUT/HOLD status. No full parity failure or OOM was inferred.
 - Confirmed `-n` concurrency and `-k` attempts; `harbor lint TASK_DIR` positional syntax was also checked through local `--help` without running scientific work.
-- Confirmed athlete versus fixed calculator distinction, proposed human protocol, absence of two-task competitive-agent performance evidence, proposed common envelope and preservation of native metric units.
+- Confirmed athlete versus fixed calculator distinction, proposed human protocol, proposed common envelope and preservation of native metric units. This review predates the pilot section below.
 - Requested refinement: `CoverageExplorer` should keep recorded single-case controls outside axis-specific future cells. Initially placing them in the first column under every axis could imply a measured small-budget/input-shape condition without corresponding evidence.
 - Recommended wording refinement: replace “recorded Oracle trajectory” in the pipeline explanatory terminal with “process explanation based on recorded Oracle evidence”; the stage commands and summaries are instructional reconstructions, not a verbatim native trace.
 
 This is agent-assisted claim review, not independent human domain acceptance or formal index approval.
+
+## Qwen feasibility pilot update, 2026-12-02
+
+The primary agent ran four scored cells: Qwen 3.5 4B and Qwen 3 8B on each derived task. One Qwen 3.5 4B CHIPS-FF trial passed and exactly matched the Oracle force/stress arrays. The other three Qwen trials received verifier reward 0 after incomplete output or timeout. GPT-6 Luna produced no valid task response: API-key mode resolved an empty key and auth.json mode could not load workspace-managed policies. The Luna cells are recorded as infrastructure blocks and excluded from the athlete denominator. No human baseline was measured.
+
+Details, task checksums, run receipts, tokens, verifier states, artifact hashes and failed Luna attempts are documented in docs/benchmark-pilot/REPORT.md and docs/benchmark-pilot/pilot-results.json. This remains descriptive feasibility evidence, not a task difficulty qualification or source leaderboard result.
+
+## PR #1 remote snapshot, 2026-12-02
+
+The primary agent checked PR #1 through GitHub on this date. It was open, mergeable and unmerged, with head `f518acc7290c894a4a0be6dddad2562494b4b3d0`; GitHub reported no check runs. This snapshot is historical and does not replace the current PR view.

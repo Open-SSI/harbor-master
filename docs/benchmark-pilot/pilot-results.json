@@ -1,0 +1,688 @@
+{
+  "schema_version": 1,
+  "study_id": "harbor-materials-athlete-pilot-2026-12-02",
+  "observed_at": "2026-12-02",
+  "protocol": "docs/benchmark-pilot/PROTOCOL.md",
+  "runner_overlay": "docs/benchmark-pilot/runner-overlay-manifest-v2.json",
+  "design": {
+    "planned_cells": 6,
+    "one_terminal_scored_trial_per_valid_cell": true,
+    "concurrency": 1,
+    "retries": 0,
+    "human_baseline_measured": false,
+    "task_contracts_are_derived_workflows": true
+  },
+  "summary": {
+    "qwen_valid_scored_cells": 4,
+    "qwen_reward_passes": 1,
+    "qwen_reward_failures": 3,
+    "luna_valid_scored_cells": 0,
+    "luna_infrastructure_attempts": 4
+  },
+  "oracle_policy": "Only fixed known-answer outputs and verifier controls are canonical Oracle evidence. Athlete outputs, including a passing exact match, remain athlete_trial records.",
+  "interpretation": [
+    "Reward 1 means the fixed workflow output passed that derived task's verifier; it is not leaderboard parity or physical accuracy.",
+    "CHIPS-FF scientific force/stress MAE and MLIP Arena curve errors are task-specific and are never added into one cross-task scalar.",
+    "The two Qwen checkpoints are different generations and use one runner family; size-only causal claims are not identified.",
+    "GPT-6 Luna has no valid scored trial because the API-key path resolved an empty key and the auth.json path failed to load workspace-managed policies. No policy bypass was attempted."
+  ],
+  "cells": [
+    {
+      "cell_id": "gpt6-luna__chipsff-ge169",
+      "role": "athlete_trial_cell",
+      "actor_id": "gpt6-luna",
+      "actor_label": "GPT-6 Luna + Harbor Codex 0.163.0, reasoning low",
+      "task_id": "chipsff-ge169",
+      "task_name": "CHIPS-FF Ge-169",
+      "state": "blocked_infrastructure_no_valid_trial",
+      "reward": null,
+      "failure_class": "workspace_managed_policy_configuration_block",
+      "included_in_athlete_denominator": false,
+      "attempts": [
+        {
+          "role": "infrastructure_attempt",
+          "actor_id": "gpt6-luna",
+          "task_id": "chipsff-ge169",
+          "job_id": "c0f3adde-4d74-4f49-88c3-691e50156b64",
+          "trial_id": "chipsff-ge169__UqYUXAP",
+          "trial_uuid": "a2c5ae8f-ca20-4e31-a265-87021513764a",
+          "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-chipsff",
+          "classification": "infrastructure_cancelled_before_response",
+          "cause": "Repeated Responses endpoint connection failures under the task allowlist; stopped with no model response, verifier result, or output.",
+          "reward": null,
+          "verifier_reward_observed": null,
+          "verifier_ran": false,
+          "token_counts": {
+            "n_input_tokens": null,
+            "n_cache_tokens": null,
+            "n_output_tokens": null,
+            "cost_usd": null,
+            "model_usage": null,
+            "rollout_details": null,
+            "metadata": null
+          },
+          "evidence_sha256": {
+            "job_result": "8836bec5e3011b61ce7881306d20bef115e16721a43502a12a4049561ef7b5ce",
+            "trial_result": "78539ce787d83be867849d7b7c2bae09ffd6a537d562478b2120eeb3e5acf961",
+            "exception": "f0b891ab520f0134bd3b400d2156ff969769fbc08a9ff347c209278ab5e9f0e0",
+            "agent_log": "5727f00099f5be75e666ff308cda91f2985bacd8109656fa090de5f8959dc838",
+            "job_log": "dfa5aad8c878a86b0ff6b18dff415730327f0654149fd7dfd3e972f71907ab87"
+          },
+          "included_in_athlete_denominator": false
+        },
+        {
+          "role": "infrastructure_attempt",
+          "actor_id": "gpt6-luna",
+          "task_id": "chipsff-ge169",
+          "job_id": "0d8676ec-4cac-49a2-8de5-31abca838671",
+          "trial_id": "chipsff-ge169__m4hYm8w",
+          "trial_uuid": "398d6843-cca0-49e2-80ac-1d621ce2c66c",
+          "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-chipsff-v2",
+          "classification": "infrastructure_authentication_failure",
+          "cause": "API endpoint was reachable, but Harbor selected API-key mode with an empty key; Codex returned HTTP 401 before a task response.",
+          "reward": null,
+          "verifier_reward_observed": null,
+          "verifier_ran": false,
+          "token_counts": {
+            "n_input_tokens": null,
+            "n_cache_tokens": null,
+            "n_output_tokens": null,
+            "cost_usd": null,
+            "model_usage": null,
+            "rollout_details": null,
+            "metadata": null
+          },
+          "evidence_sha256": {
+            "job_result": "390b3f84219c6641c1586429ec6f8e8d7a27ea8e4a6feb75d98c484acb4cd79b",
+            "trial_result": "20f130f256c5f7f66ee6562b87382633912d946c8343c032b36e13d85e828ae8",
+            "exception": "df753e46ef2ed004664381ed2bcef17e03f76761b12c7d6cf3f6af2d0712d8b0",
+            "agent_log": "c52585da64a0be73cf5f3dec4b79f8e401c3762238ee2607bb1d5cc133461118",
+            "job_log": "869f1bfe4cf6d0e030e342a4d9d5ee07c6d0bedead33ffdaecd35c147e8c3914"
+          },
+          "included_in_athlete_denominator": false
+        },
+        {
+          "role": "infrastructure_attempt",
+          "actor_id": "gpt6-luna",
+          "task_id": "chipsff-ge169",
+          "job_id": "00a89d3a-b259-49bf-8e80-dc705e7d73d8",
+          "trial_id": "chipsff-ge169__fti9p3A",
+          "trial_uuid": "ecb9eddb-aa39-4f23-b940-872d7137ee5a",
+          "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-chipsff-authjson",
+          "classification": "workspace_managed_policy_configuration_block",
+          "cause": "Codex auth.json mode reached the service, then the CLI failed to load workspace-managed policies. No policy bypass was attempted and the model produced no task output; the separate verifier rejected the empty submission.",
+          "reward": null,
+          "verifier_reward_observed": 0.0,
+          "verifier_ran": true,
+          "token_counts": {
+            "n_input_tokens": null,
+            "n_cache_tokens": null,
+            "n_output_tokens": null,
+            "cost_usd": null,
+            "model_usage": null,
+            "rollout_details": null,
+            "metadata": null
+          },
+          "evidence_sha256": {
+            "job_result": "8ab5583390df0516f528d5aafdb14b7e8fd875d2a57b672113542f5367808b9c",
+            "trial_result": "bebc948ba1c8734272dda923ed1b9e16b070ceb5f307057f61c51c107fea91a9",
+            "exception": "a0fc975b26ca5f624005cc963328c72d394e47df35054cda3df14978380903dd",
+            "agent_log": "cb009d9c73826742a6e36b6e39e828155bce27ee465f81380080d831ff7186ab",
+            "job_log": "c931d1457872f2b1359a63f66fa5c09a5bfd0ad29e627f45c26fd112dcc4d61e"
+          },
+          "included_in_athlete_denominator": false
+        }
+      ]
+    },
+    {
+      "cell_id": "qwen3-8b__chipsff-ge169",
+      "role": "athlete_trial",
+      "actor_id": "qwen3-8b",
+      "actor_label": "Qwen 3 8.2B Q4_K_M + Harbor qwen-coder 0.29.2",
+      "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "effective_context_tokens": 32768,
+      "runner": "qwen-coder",
+      "runner_version": "0.29.2",
+      "task_id": "chipsff-ge169",
+      "task_name": "CHIPS-FF Ge-169",
+      "source_task": "chipsff/mlearn-ge169-mace",
+      "source_tree_sha256": "c4c4888dc5dcb01cdcf3d7c56acc33590bcd7c31e13d3273bb323ba76cb4dd0c",
+      "runner_overlay_tree_sha256": "86a22641e6c65f44b98577bce36ba9c4015bd45ca5e5a9af2c3a7c1a1afec26d",
+      "task_checksum": "82b0a1c9ac71292b5acffb123fdd3ea9374bbd66907ca67ea9941ee97d08211f",
+      "task_agent_timeout_s": 900,
+      "job_id": "0c936a71-e0d7-4755-80d7-b14c3bf2280a",
+      "trial_id": "94312ffc-4f2f-4340-ae1a-811a4848536e",
+      "job_path_local": ".work/benchmark-pilot/jobs/qwen3-8b/pilot-qwen3-8b-chipsff",
+      "trial_path_local": ".work/benchmark-pilot/jobs/qwen3-8b/pilot-qwen3-8b-chipsff/chipsff-ge169__WVhN2Wb",
+      "trial_name": "chipsff-ge169__WVhN2Wb",
+      "trial_uuid": "94312ffc-4f2f-4340-ae1a-811a4848536e",
+      "started_at": "2026-12-02T20:32:03.776540Z",
+      "finished_at": "2026-12-02T20:48:13.484060Z",
+      "agent_execution_seconds": 904.574,
+      "tokens": {
+        "input": 361421,
+        "cached_input": 350862,
+        "output": 10551,
+        "cost_usd": null
+      },
+      "state": "verified_rejection_or_incomplete_submission",
+      "reward": 0.0,
+      "exception_type": "AgentTimeoutError",
+      "failure_class": "agent_execution_failure_with_rejected_submission",
+      "verifier": {
+        "status": "fail",
+        "reason": "Missing required output: AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+        "metrics": {
+          "failure_class": "invalid_or_incomplete_submission",
+          "reason": "Missing required output: AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+          "status": "fail"
+        }
+      },
+      "artifact_contract": {
+        "required": [
+          "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+          "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip",
+          "mlearn_mace_job_info.json"
+        ],
+        "present": [],
+        "complete": false,
+        "artifacts": []
+      },
+      "raw_job_evidence_sha256": {
+        "trial_result": "4fde7e0c0a33a9fcdebe3dc52128dd16e1dfbd920f5855a258a0cd6ca2707fd3",
+        "job_result": "9d45ffcfe52182e1c55e14c8f6945fbf728bf8aed5f538343948674b711c40aa",
+        "job_log": "9058f9a31b16e4833dd52f608ed64ab2f2b24611b6607eb4503c718828e047e1"
+      },
+      "reference_comparison": {
+        "compared_with": "positive source-workflow Oracle",
+        "files": {
+          "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip": {
+            "available": false
+          },
+          "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip": {
+            "available": false
+          }
+        }
+      }
+    },
+    {
+      "cell_id": "qwen35-4b__chipsff-ge169",
+      "role": "athlete_trial",
+      "actor_id": "qwen35-4b",
+      "actor_label": "Qwen 3.5 4.7B Q4_K_M + Harbor qwen-coder 0.29.2",
+      "model_digest": "96f38c742e0a10e194b237d2ffb8b55925ebfeed9d27df72688f565e773569e7",
+      "effective_context_tokens": 32768,
+      "runner": "qwen-coder",
+      "runner_version": "0.29.2",
+      "task_id": "chipsff-ge169",
+      "task_name": "CHIPS-FF Ge-169",
+      "source_task": "chipsff/mlearn-ge169-mace",
+      "source_tree_sha256": "c4c4888dc5dcb01cdcf3d7c56acc33590bcd7c31e13d3273bb323ba76cb4dd0c",
+      "runner_overlay_tree_sha256": "86a22641e6c65f44b98577bce36ba9c4015bd45ca5e5a9af2c3a7c1a1afec26d",
+      "task_checksum": "82b0a1c9ac71292b5acffb123fdd3ea9374bbd66907ca67ea9941ee97d08211f",
+      "task_agent_timeout_s": 900,
+      "job_id": "fe54a111-1079-4ee4-95bf-334371f4038c",
+      "trial_id": "75807793-82ed-491b-97a7-a3715e234e0c",
+      "job_path_local": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-v3-qwen35-4b-chipsff",
+      "trial_path_local": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-v3-qwen35-4b-chipsff/chipsff-ge169__5QGozoi",
+      "trial_name": "chipsff-ge169__5QGozoi",
+      "trial_uuid": "75807793-82ed-491b-97a7-a3715e234e0c",
+      "started_at": "2026-12-02T20:09:02.661830Z",
+      "finished_at": "2026-12-02T20:13:48.856177Z",
+      "agent_execution_seconds": 111.136,
+      "tokens": {
+        "input": 160972,
+        "cached_input": 152853,
+        "output": 1376,
+        "cost_usd": null
+      },
+      "state": "verified_pass",
+      "reward": 1.0,
+      "exception_type": null,
+      "failure_class": null,
+      "verifier": {
+        "status": "pass",
+        "reason": null,
+        "metrics": {
+          "atoms": 12,
+          "force_components": 36,
+          "force_mae_eV_per_A": 0.0852831549,
+          "record_id": "Ge-169",
+          "single_structure_only": true,
+          "source_parity": false,
+          "status": "pass",
+          "stress_components": 9,
+          "stress_mae_GPa": 0.5577934199111112
+        }
+      },
+      "artifact_contract": {
+        "required": [
+          "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+          "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip",
+          "mlearn_mace_job_info.json"
+        ],
+        "present": [
+          "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+          "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip",
+          "forces_parity_plot_Ge.png",
+          "mlearn_analysis_log.txt",
+          "mlearn_mace_job_info.json",
+          "stresses_parity_plot_Ge.png"
+        ],
+        "complete": true,
+        "artifacts": [
+          {
+            "name": "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+            "bytes": 547,
+            "sha256": "1786c127e9d59fbb8eec614bc8944ca8f64fc574b27717da8bfcebe62e81d03d",
+            "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip"
+          },
+          {
+            "name": "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip",
+            "bytes": 323,
+            "sha256": "d9e01bd1506d701adafdd9cae34de4d0650f9f76547563038481d8e9beb62a99",
+            "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip"
+          },
+          {
+            "name": "forces_parity_plot_Ge.png",
+            "bytes": 183211,
+            "sha256": "f86f9ad6c631a572095f42bc38f2bb2cadc9333f9540e986cec2098452bc1014",
+            "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/forces_parity_plot_Ge.png"
+          },
+          {
+            "name": "mlearn_analysis_log.txt",
+            "bytes": 997,
+            "sha256": "6080a9628368c359a1af085f69c14e21cdbddd84c05d71fe30e4445088aea670",
+            "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/mlearn_analysis_log.txt"
+          },
+          {
+            "name": "mlearn_mace_job_info.json",
+            "bytes": 163,
+            "sha256": "452be7c2572cf4bbcd4bd4c4d7d690fc2478abd29a88b7d6dd860a9446fafe3d",
+            "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/mlearn_mace_job_info.json"
+          },
+          {
+            "name": "stresses_parity_plot_Ge.png",
+            "bytes": 156135,
+            "sha256": "5b023db5f0cb2cd6b8d53cab7562d7cebe2a896d29741e8160733d7e027c961e",
+            "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/chipsff-ge169/submitted/stresses_parity_plot_Ge.png"
+          }
+        ]
+      },
+      "raw_job_evidence_sha256": {
+        "trial_result": "1011537d624174dc4c46c7fc92d965cb20046f7ba462ee61208854ed1b270942",
+        "job_result": "81ed44bd1f74646bc1783fe41395755365c53ec89a701e644efc3840d6e718ec",
+        "job_log": "93de739f1ef737a8f641263f0f10067f72393762672b3680dd0a9be90b01d3da"
+      },
+      "reference_comparison": {
+        "compared_with": "positive source-workflow Oracle",
+        "files": {
+          "AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip": {
+            "available": true,
+            "fields": {
+              "target": {
+                "components": 36,
+                "equal": true,
+                "max_abs_difference": 0.0
+              },
+              "prediction": {
+                "components": 36,
+                "equal": true,
+                "max_abs_difference": 0.0
+              }
+            }
+          },
+          "AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip": {
+            "available": true,
+            "fields": {
+              "target": {
+                "components": 9,
+                "equal": true,
+                "max_abs_difference": 0.0
+              },
+              "prediction": {
+                "components": 9,
+                "equal": true,
+                "max_abs_difference": 0.0
+              }
+            }
+          }
+        },
+        "job_info": {
+          "forces_mae_Ge": {
+            "athlete": 0.08528315489999999,
+            "oracle": 0.08528315489999999,
+            "equal": true
+          },
+          "stresses_mae_Ge": {
+            "athlete": 0.5577934199111111,
+            "oracle": 0.5577934199111111,
+            "equal": true
+          }
+        }
+      }
+    },
+    {
+      "cell_id": "gpt6-luna__mlip-arena-cu2",
+      "role": "athlete_trial_cell",
+      "actor_id": "gpt6-luna",
+      "actor_label": "GPT-6 Luna + Harbor Codex 0.163.0, reasoning low",
+      "task_id": "mlip-arena-cu2",
+      "task_name": "MLIP Arena Cu₂",
+      "state": "blocked_infrastructure_no_valid_trial",
+      "reward": null,
+      "failure_class": "authentication_or_endpoint_infrastructure_failure",
+      "included_in_athlete_denominator": false,
+      "attempts": [
+        {
+          "role": "infrastructure_attempt",
+          "actor_id": "gpt6-luna",
+          "task_id": "mlip-arena-cu2",
+          "job_id": "98f8b380-3f9e-4c80-bb5e-6047e4e7a765",
+          "trial_id": "mlip-arena-cu2__ygPupTe",
+          "trial_uuid": "e6d433d5-2328-456a-ae21-79187f67b3ba",
+          "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-mlip-cu2",
+          "classification": "infrastructure_authentication_failure",
+          "cause": "API endpoint was reachable, but Harbor selected API-key mode with an empty key; Codex returned HTTP 401 before a task response.",
+          "reward": null,
+          "verifier_reward_observed": null,
+          "verifier_ran": false,
+          "token_counts": {
+            "n_input_tokens": null,
+            "n_cache_tokens": null,
+            "n_output_tokens": null,
+            "cost_usd": null,
+            "model_usage": null,
+            "rollout_details": null,
+            "metadata": null
+          },
+          "evidence_sha256": {
+            "job_result": "0bdcd5498b4e4ef1f947573ae6f14a9454fe714cb2e7095e9f837d08f13908a2",
+            "trial_result": "b0e9c564e9ba4e8c0acfda78521ca2d2799fb5b40ad38afe32fd1dfd99e015f2",
+            "exception": "cecc3e64a17046f264c0fa5694006c31a8a9389687c561cd2b2eae973d63ac7e",
+            "agent_log": "36c7d7d52062f21fcf71a2c01bdc51b273005c83ca1df6594af12f1e58b2b1e6",
+            "job_log": "6d2f7ee48808408b5271458b84ddcd40734e2b35721759f84120041acf5bcf3a"
+          },
+          "included_in_athlete_denominator": false
+        }
+      ]
+    },
+    {
+      "cell_id": "qwen3-8b__mlip-arena-cu2",
+      "role": "athlete_trial",
+      "actor_id": "qwen3-8b",
+      "actor_label": "Qwen 3 8.2B Q4_K_M + Harbor qwen-coder 0.29.2",
+      "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "effective_context_tokens": 32768,
+      "runner": "qwen-coder",
+      "runner_version": "0.29.2",
+      "task_id": "mlip-arena-cu2",
+      "task_name": "MLIP Arena Cu₂",
+      "source_task": "mlip-arena/homonuclear-cu2-mace-mp",
+      "source_tree_sha256": "02648941dcca58b5eb69f95be9b7d067422eed84ca784904579f1856645312b7",
+      "runner_overlay_tree_sha256": "5dec313dd5c177645c503d5d07ae2b57cc32b295c8fed9346bd9a54d5124f8df",
+      "task_checksum": "b7bbf6a8d20abb896dc49fe442a88a5ea4cb3868c312c690874d58c307e11ac6",
+      "task_agent_timeout_s": 1200,
+      "job_id": "054a5f25-5b63-4bf9-941b-36ca75a3190d",
+      "trial_id": "b10b1065-007c-411a-b4d7-c29ab26a11af",
+      "job_path_local": ".work/benchmark-pilot/jobs/qwen3-8b/pilot-qwen3-8b-mlip-cu2",
+      "trial_path_local": ".work/benchmark-pilot/jobs/qwen3-8b/pilot-qwen3-8b-mlip-cu2/mlip-arena-cu2__7Z2gVLW",
+      "trial_name": "mlip-arena-cu2__7Z2gVLW",
+      "trial_uuid": "b10b1065-007c-411a-b4d7-c29ab26a11af",
+      "started_at": "2026-12-02T20:48:49.774022Z",
+      "finished_at": "2026-12-02T21:09:54.818244Z",
+      "agent_execution_seconds": 1204.553,
+      "tokens": {
+        "input": 1741125,
+        "cached_input": 1730451,
+        "output": 16688,
+        "cost_usd": null
+      },
+      "state": "verified_rejection_or_incomplete_submission",
+      "reward": 0.0,
+      "exception_type": "AgentTimeoutError",
+      "failure_class": "agent_execution_failure_with_rejected_submission",
+      "verifier": {
+        "status": "fail",
+        "reason": "submission directory is missing",
+        "metrics": {
+          "schema_version": 1,
+          "status": "fail",
+          "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+          "tolerances": {
+            "energy_eV_abs": 0.0001,
+            "force_eV_per_angstrom_abs": 0.0002,
+            "geometry_angstrom_abs": 2e-06
+          },
+          "checks": {},
+          "failures": [
+            "submission directory is missing"
+          ]
+        }
+      },
+      "artifact_contract": {
+        "required": [
+          "CuCu.extxyz",
+          "metrics.json"
+        ],
+        "present": [],
+        "complete": false,
+        "artifacts": []
+      },
+      "raw_job_evidence_sha256": {
+        "trial_result": "dbbd78cee42d3b8b9ded5fcd8fd4e48f4a7069520d6cf91fc0db2b624d9ff828",
+        "job_result": "96d519f43f3b09101374fe4434208117c80ac8e38af50baec165968799dcaa56",
+        "job_log": "4835245a43f25f1fce0d98878068ff12a88d8ddfc4777094bf89c53d81e3a640"
+      }
+    },
+    {
+      "cell_id": "qwen35-4b__mlip-arena-cu2",
+      "role": "athlete_trial",
+      "actor_id": "qwen35-4b",
+      "actor_label": "Qwen 3.5 4.7B Q4_K_M + Harbor qwen-coder 0.29.2",
+      "model_digest": "96f38c742e0a10e194b237d2ffb8b55925ebfeed9d27df72688f565e773569e7",
+      "effective_context_tokens": 32768,
+      "runner": "qwen-coder",
+      "runner_version": "0.29.2",
+      "task_id": "mlip-arena-cu2",
+      "task_name": "MLIP Arena Cu₂",
+      "source_task": "mlip-arena/homonuclear-cu2-mace-mp",
+      "source_tree_sha256": "02648941dcca58b5eb69f95be9b7d067422eed84ca784904579f1856645312b7",
+      "runner_overlay_tree_sha256": "5dec313dd5c177645c503d5d07ae2b57cc32b295c8fed9346bd9a54d5124f8df",
+      "task_checksum": "b7bbf6a8d20abb896dc49fe442a88a5ea4cb3868c312c690874d58c307e11ac6",
+      "task_agent_timeout_s": 1200,
+      "job_id": "09b85ede-6b3d-4770-bc0d-f755f448de00",
+      "trial_id": "5e7ba44b-9898-4827-9ff1-635332880b65",
+      "job_path_local": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-qwen35-4b-mlip-cu2",
+      "trial_path_local": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-qwen35-4b-mlip-cu2/mlip-arena-cu2__NKRZPbY",
+      "trial_name": "mlip-arena-cu2__NKRZPbY",
+      "trial_uuid": "5e7ba44b-9898-4827-9ff1-635332880b65",
+      "started_at": "2026-12-02T20:14:05.808583Z",
+      "finished_at": "2026-12-02T20:30:29.497119Z",
+      "agent_execution_seconds": 860.487,
+      "tokens": {
+        "input": 1394198,
+        "cached_input": 1366441,
+        "output": 13981,
+        "cost_usd": null
+      },
+      "state": "verified_rejection_or_incomplete_submission",
+      "reward": 0.0,
+      "exception_type": "UnknownApiError",
+      "failure_class": "agent_execution_failure_with_rejected_submission",
+      "verifier": {
+        "status": "fail",
+        "reason": "required CuCu.extxyz and/or metrics.json is missing",
+        "metrics": {
+          "schema_version": 1,
+          "status": "fail",
+          "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+          "tolerances": {
+            "energy_eV_abs": 0.0001,
+            "force_eV_per_angstrom_abs": 0.0002,
+            "geometry_angstrom_abs": 2e-06
+          },
+          "checks": {},
+          "failures": [
+            "required CuCu.extxyz and/or metrics.json is missing"
+          ]
+        }
+      },
+      "artifact_contract": {
+        "required": [
+          "CuCu.extxyz",
+          "metrics.json"
+        ],
+        "present": [
+          "CuCu.extxyz"
+        ],
+        "complete": false,
+        "artifacts": [
+          {
+            "name": "CuCu.extxyz",
+            "bytes": 59364,
+            "sha256": "8487658f93afb1bc1f4463e8134166a62e65758a2c1920b8facf59bff043d98f",
+            "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/mlip-arena-cu2/submitted/CuCu.extxyz"
+          }
+        ]
+      },
+      "raw_job_evidence_sha256": {
+        "trial_result": "51c1a8a644a38aacc18fee5218f467bb23aa5d4970a2e0af12255a30a1f6d27e",
+        "job_result": "680628bed9350a153af451bbc860c007789f63785f257694e151068d8c2f1ec7",
+        "job_log": "92509297cd9d257432fb6dc077a5ebafcbbcbd25a838596bb4d012f3899bed5d"
+      },
+      "curve_output_probe": {
+        "extxyz_present": true,
+        "metrics_json_present": false,
+        "first_line_is_atom_count": false,
+        "parser_status": "invalid_xyz_frame_header"
+      }
+    }
+  ],
+  "infrastructure_attempts": [
+    {
+      "role": "infrastructure_attempt",
+      "actor_id": "gpt6-luna",
+      "task_id": "chipsff-ge169",
+      "job_id": "c0f3adde-4d74-4f49-88c3-691e50156b64",
+      "trial_id": "chipsff-ge169__UqYUXAP",
+      "trial_uuid": "a2c5ae8f-ca20-4e31-a265-87021513764a",
+      "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-chipsff",
+      "classification": "infrastructure_cancelled_before_response",
+      "cause": "Repeated Responses endpoint connection failures under the task allowlist; stopped with no model response, verifier result, or output.",
+      "reward": null,
+      "verifier_reward_observed": null,
+      "verifier_ran": false,
+      "token_counts": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+      },
+      "evidence_sha256": {
+        "job_result": "8836bec5e3011b61ce7881306d20bef115e16721a43502a12a4049561ef7b5ce",
+        "trial_result": "78539ce787d83be867849d7b7c2bae09ffd6a537d562478b2120eeb3e5acf961",
+        "exception": "f0b891ab520f0134bd3b400d2156ff969769fbc08a9ff347c209278ab5e9f0e0",
+        "agent_log": "5727f00099f5be75e666ff308cda91f2985bacd8109656fa090de5f8959dc838",
+        "job_log": "dfa5aad8c878a86b0ff6b18dff415730327f0654149fd7dfd3e972f71907ab87"
+      },
+      "included_in_athlete_denominator": false
+    },
+    {
+      "role": "infrastructure_attempt",
+      "actor_id": "gpt6-luna",
+      "task_id": "chipsff-ge169",
+      "job_id": "0d8676ec-4cac-49a2-8de5-31abca838671",
+      "trial_id": "chipsff-ge169__m4hYm8w",
+      "trial_uuid": "398d6843-cca0-49e2-80ac-1d621ce2c66c",
+      "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-chipsff-v2",
+      "classification": "infrastructure_authentication_failure",
+      "cause": "API endpoint was reachable, but Harbor selected API-key mode with an empty key; Codex returned HTTP 401 before a task response.",
+      "reward": null,
+      "verifier_reward_observed": null,
+      "verifier_ran": false,
+      "token_counts": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+      },
+      "evidence_sha256": {
+        "job_result": "390b3f84219c6641c1586429ec6f8e8d7a27ea8e4a6feb75d98c484acb4cd79b",
+        "trial_result": "20f130f256c5f7f66ee6562b87382633912d946c8343c032b36e13d85e828ae8",
+        "exception": "df753e46ef2ed004664381ed2bcef17e03f76761b12c7d6cf3f6af2d0712d8b0",
+        "agent_log": "c52585da64a0be73cf5f3dec4b79f8e401c3762238ee2607bb1d5cc133461118",
+        "job_log": "869f1bfe4cf6d0e030e342a4d9d5ee07c6d0bedead33ffdaecd35c147e8c3914"
+      },
+      "included_in_athlete_denominator": false
+    },
+    {
+      "role": "infrastructure_attempt",
+      "actor_id": "gpt6-luna",
+      "task_id": "mlip-arena-cu2",
+      "job_id": "98f8b380-3f9e-4c80-bb5e-6047e4e7a765",
+      "trial_id": "mlip-arena-cu2__ygPupTe",
+      "trial_uuid": "e6d433d5-2328-456a-ae21-79187f67b3ba",
+      "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-mlip-cu2",
+      "classification": "infrastructure_authentication_failure",
+      "cause": "API endpoint was reachable, but Harbor selected API-key mode with an empty key; Codex returned HTTP 401 before a task response.",
+      "reward": null,
+      "verifier_reward_observed": null,
+      "verifier_ran": false,
+      "token_counts": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+      },
+      "evidence_sha256": {
+        "job_result": "0bdcd5498b4e4ef1f947573ae6f14a9454fe714cb2e7095e9f837d08f13908a2",
+        "trial_result": "b0e9c564e9ba4e8c0acfda78521ca2d2799fb5b40ad38afe32fd1dfd99e015f2",
+        "exception": "cecc3e64a17046f264c0fa5694006c31a8a9389687c561cd2b2eae973d63ac7e",
+        "agent_log": "36c7d7d52062f21fcf71a2c01bdc51b273005c83ca1df6594af12f1e58b2b1e6",
+        "job_log": "6d2f7ee48808408b5271458b84ddcd40734e2b35721759f84120041acf5bcf3a"
+      },
+      "included_in_athlete_denominator": false
+    },
+    {
+      "role": "infrastructure_attempt",
+      "actor_id": "gpt6-luna",
+      "task_id": "chipsff-ge169",
+      "job_id": "00a89d3a-b259-49bf-8e80-dc705e7d73d8",
+      "trial_id": "chipsff-ge169__fti9p3A",
+      "trial_uuid": "ecb9eddb-aa39-4f23-b940-872d7137ee5a",
+      "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-chipsff-authjson",
+      "classification": "workspace_managed_policy_configuration_block",
+      "cause": "Codex auth.json mode reached the service, then the CLI failed to load workspace-managed policies. No policy bypass was attempted and the model produced no task output; the separate verifier rejected the empty submission.",
+      "reward": null,
+      "verifier_reward_observed": 0.0,
+      "verifier_ran": true,
+      "token_counts": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+      },
+      "evidence_sha256": {
+        "job_result": "8ab5583390df0516f528d5aafdb14b7e8fd875d2a57b672113542f5367808b9c",
+        "trial_result": "bebc948ba1c8734272dda923ed1b9e16b070ceb5f307057f61c51c107fea91a9",
+        "exception": "a0fc975b26ca5f624005cc963328c72d394e47df35054cda3df14978380903dd",
+        "agent_log": "cb009d9c73826742a6e36b6e39e828155bce27ee465f81380080d831ff7186ab",
+        "job_log": "c931d1457872f2b1359a63f66fa5c09a5bfd0ad29e627f45c26fd112dcc4d61e"
+      },
+      "included_in_athlete_denominator": false
+    }
+  ]
+}

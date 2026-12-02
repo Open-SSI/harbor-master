@@ -1,0 +1,107 @@
+{
+  "cell_id": "gpt6-luna__chipsff-ge169",
+  "role": "athlete_trial_cell",
+  "actor_id": "gpt6-luna",
+  "actor_label": "GPT-6 Luna + Harbor Codex 0.163.0, reasoning low",
+  "task_id": "chipsff-ge169",
+  "task_name": "CHIPS-FF Ge-169",
+  "state": "blocked_infrastructure_no_valid_trial",
+  "reward": null,
+  "failure_class": "workspace_managed_policy_configuration_block",
+  "included_in_athlete_denominator": false,
+  "attempts": [
+    {
+      "role": "infrastructure_attempt",
+      "actor_id": "gpt6-luna",
+      "task_id": "chipsff-ge169",
+      "job_id": "c0f3adde-4d74-4f49-88c3-691e50156b64",
+      "trial_id": "chipsff-ge169__UqYUXAP",
+      "trial_uuid": "a2c5ae8f-ca20-4e31-a265-87021513764a",
+      "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-chipsff",
+      "classification": "infrastructure_cancelled_before_response",
+      "cause": "Repeated Responses endpoint connection failures under the task allowlist; stopped with no model response, verifier result, or output.",
+      "reward": null,
+      "verifier_reward_observed": null,
+      "verifier_ran": false,
+      "token_counts": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+      },
+      "evidence_sha256": {
+        "job_result": "8836bec5e3011b61ce7881306d20bef115e16721a43502a12a4049561ef7b5ce",
+        "trial_result": "78539ce787d83be867849d7b7c2bae09ffd6a537d562478b2120eeb3e5acf961",
+        "exception": "f0b891ab520f0134bd3b400d2156ff969769fbc08a9ff347c209278ab5e9f0e0",
+        "agent_log": "5727f00099f5be75e666ff308cda91f2985bacd8109656fa090de5f8959dc838",
+        "job_log": "dfa5aad8c878a86b0ff6b18dff415730327f0654149fd7dfd3e972f71907ab87"
+      },
+      "included_in_athlete_denominator": false
+    },
+    {
+      "role": "infrastructure_attempt",
+      "actor_id": "gpt6-luna",
+      "task_id": "chipsff-ge169",
+      "job_id": "0d8676ec-4cac-49a2-8de5-31abca838671",
+      "trial_id": "chipsff-ge169__m4hYm8w",
+      "trial_uuid": "398d6843-cca0-49e2-80ac-1d621ce2c66c",
+      "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-chipsff-v2",
+      "classification": "infrastructure_authentication_failure",
+      "cause": "API endpoint was reachable, but Harbor selected API-key mode with an empty key; Codex returned HTTP 401 before a task response.",
+      "reward": null,
+      "verifier_reward_observed": null,
+      "verifier_ran": false,
+      "token_counts": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+      },
+      "evidence_sha256": {
+        "job_result": "390b3f84219c6641c1586429ec6f8e8d7a27ea8e4a6feb75d98c484acb4cd79b",
+        "trial_result": "20f130f256c5f7f66ee6562b87382633912d946c8343c032b36e13d85e828ae8",
+        "exception": "df753e46ef2ed004664381ed2bcef17e03f76761b12c7d6cf3f6af2d0712d8b0",
+        "agent_log": "c52585da64a0be73cf5f3dec4b79f8e401c3762238ee2607bb1d5cc133461118",
+        "job_log": "869f1bfe4cf6d0e030e342a4d9d5ee07c6d0bedead33ffdaecd35c147e8c3914"
+      },
+      "included_in_athlete_denominator": false
+    },
+    {
+      "role": "infrastructure_attempt",
+      "actor_id": "gpt6-luna",
+      "task_id": "chipsff-ge169",
+      "job_id": "00a89d3a-b259-49bf-8e80-dc705e7d73d8",
+      "trial_id": "chipsff-ge169__fti9p3A",
+      "trial_uuid": "ecb9eddb-aa39-4f23-b940-872d7137ee5a",
+      "job_path_local": ".work/benchmark-pilot/jobs/gpt6-luna/pilot-gpt6-luna-chipsff-authjson",
+      "classification": "workspace_managed_policy_configuration_block",
+      "cause": "Codex auth.json mode reached the service, then the CLI failed to load workspace-managed policies. No policy bypass was attempted and the model produced no task output; the separate verifier rejected the empty submission.",
+      "reward": null,
+      "verifier_reward_observed": 0.0,
+      "verifier_ran": true,
+      "token_counts": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+      },
+      "evidence_sha256": {
+        "job_result": "8ab5583390df0516f528d5aafdb14b7e8fd875d2a57b672113542f5367808b9c",
+        "trial_result": "bebc948ba1c8734272dda923ed1b9e16b070ceb5f307057f61c51c107fea91a9",
+        "exception": "a0fc975b26ca5f624005cc963328c72d394e47df35054cda3df14978380903dd",
+        "agent_log": "cb009d9c73826742a6e36b6e39e828155bce27ee465f81380080d831ff7186ab",
+        "job_log": "c931d1457872f2b1359a63f66fa5c09a5bfd0ad29e627f45c26fd112dcc4d61e"
+      },
+      "included_in_athlete_denominator": false
+    }
+  ]
+}

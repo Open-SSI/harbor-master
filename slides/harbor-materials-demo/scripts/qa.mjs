@@ -61,6 +61,18 @@ for(const b of ['chipsff','mlip']){
 await page.getByTestId('score-tolerance').fill('1.5');assert.match(await page.locator('.simulation-value').innerText(),/fail/i)
 await page.getByTestId('score-tolerance').fill('0.5');assert.match(await page.locator('.simulation-value').innerText(),/pass/i);await page.getByTestId('score-tolerance').fill('1');assert.match(await page.locator('.simulation-value').innerText(),/pass/i)
 checks.push('6 scoring controls and simulated tolerance boundary')
+await go(14)
+for(const actor of ['qwen35-4b','qwen3-8b','gpt6-luna']){
+  for(const task of ['chipsff-ge169','mlip-arena-cu2']){
+    const id='pilot-cell-'+actor+'-'+task
+    await click(id)
+    assert.equal(await page.getByTestId(id).getAttribute('aria-pressed'),'true')
+    const card=await page.locator('.pilot .detail').innerText()
+    assert.ok(card.includes(actor==='gpt6-luna'?'NO SCORE':actor==='qwen35-4b'&&task==='chipsff-ge169'?'1.0':'0.0'))
+    await page.screenshot({path:'qa/screenshots/pilot-'+actor+'-'+task+'.png'})
+  }
+}
+checks.push('6 athlete pilot result cells with explicit pass, reject and no-score states')
 await go(20)
 for(const axis of ['materials','tasks','failures','budget']){await click(`coverage-${axis}`);assert.equal(await page.getByTestId(`coverage-${axis}`).getAttribute('aria-pressed'),'true');await page.screenshot({path:`qa/screenshots/coverage-${axis}.png`});const cells=await page.locator('.slidev-page-active tbody td').allTextContents();assert.ok(cells.every(x=>x==='Planned'))}
 checks.push('4 proposed coverage axes')

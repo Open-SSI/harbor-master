@@ -1,6 +1,6 @@
-# English JHU edition validation
+# English JHU edition and athlete-pilot validation
 
-2026-12-02, America/Los_Angeles. This revision changes presentation language and design. It creates no new scientific measurements.
+2026-12-02, America/Los_Angeles. The English JHU edition now includes measured athlete-pilot evidence. The Qwen trials ran through the derived Harbor task contracts; the Luna setup remained infrastructure-blocked.
 
 ## Archive integrity
 
@@ -14,17 +14,17 @@ All 27 pages of the supplied MOF/PFAS PDF were rendered and inspected. Its local
 
 - All 27 active slides, presenter notes, component text and accessibility labels scanned without Chinese characters.
 - Production Slidev build passed with relative assets and hash routing.
-- Final full browser report: `slides/harbor-materials-demo/qa/report.json`, 27 slides, zero failures.
+- Final browser report: `slides/harbor-materials-demo/qa/report.json`, 27 slides, zero failures.
 - Original JHU logo masthead rendered on every page; page text and scientific images loaded.
-- Three reused TrackTabs actor views, seven reused RoadmapTrack gates, both before/after cases, all 24 workflow states, six control-score states, inclusive tolerance simulation, four proposed coverage axes, agenda navigation and presenter route passed.
+- Three reused TrackTabs actor views, seven reused RoadmapTrack gates, both before/after cases, all 24 workflow states, six control-score states, six athlete-pilot cells, inclusive tolerance simulation, four proposed coverage axes, agenda navigation and presenter route passed.
 - Workflow checks include bounds and panel/rail separation from controls. Long artifact filenames and English labels were visually checked after spacing fixes.
 - A bounded follow-up check (`qa/unit-glyph-check.json`) verified Angstrom units in the four affected built workflow states after replacing ambiguous ASCII A labels with Å.
 - Earlier scientific claim boundaries and source figures remain unchanged. The independent evidence review is retained in EVIDENCE.md.
 
 ## Static PDF
 
-`releases/Harbor-Materials-Chemistry-EN.pdf` contains 27 pages at 960 × 540 pt, matching the supplied reference aspect and export dimensions. All PDF pages were rasterized and inspected; text extraction found no Chinese characters. The PDF preserves each interactive component's default state. Slidev retains the complete interaction.
+`releases/Harbor-Materials-Chemistry-EN.pdf` contains 27 pages at 960 × 540 pt, matching the supplied reference aspect and export dimensions. The final export was rasterized; the updated athlete and roadmap pages were inspected at presentation size. The PDF preserves each interactive component's default state. Slidev retains the complete interaction.
 
 ## Delivery scope
 
-The active static web archive has been rebuilt as the English JHU edition. The Chinese build and earlier web archive remain inside the immutable snapshot. No scientific container, live agent, human baseline, Slurm job, PR mutation or remote deployment was performed. The deck's roadmap and generalization studies remain proposals. Presentation checks do not replace human scientific or owner acceptance.
+The active static web archive has been rebuilt as the English JHU edition. The Chinese build and earlier web archive remain inside the immutable snapshot. Four Qwen trials ran in local Harbor task containers: one passed and three were rejected. GPT-6 Luna produced no valid task response because the runner hit authentication and workspace-managed policy blocks. No human baseline or Slurm job was run, and no external deployment was created. The roadmap and generalization studies remain proposals. Presentation checks do not replace human scientific or owner acceptance.
