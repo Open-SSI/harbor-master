@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.slidev/
+qa/screenshots/
+qa/contact-sheet*.png
+qa/*.png
+qa/*.log
+qa/npm-audit.json
+releases/
+qa/pdf/
+qa/pdf-text.txt

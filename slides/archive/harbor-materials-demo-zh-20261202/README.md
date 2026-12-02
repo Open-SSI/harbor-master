@@ -1,0 +1,86 @@
+# Harbor for computational materials & chemistry
+
+A 27-slide, Chinese-led Slidev demo for Yi Cao's materials/chemistry domain-owner perspective. English technical labels are retained. The main talk has 23 slides, followed by 4 technical/source appendices. Expected presentation time: 20–25 minutes including interaction.
+
+## Open the demo
+
+From this folder:
+
+```bash
+npm ci
+npm run dev
+```
+
+Open <http://localhost:3057>. Presenter notes: <http://localhost:3057/presenter/1>. Overview: <http://localhost:3057/overview/>. Slidev 53.2.1 and the lockfile are pinned. The project was built and reviewed with Node 26.8.1 / npm 11.19.0. A double-click launcher is supplied as `START.command`.
+
+The development server binds localhost. The demo has no runtime API keys, paid agent calls, Docker execution or Slurm submission. Reference figures and theme assets are served locally. External source links are optional.
+
+## Demo script
+
+| Page | Interaction | Suggested explanation |
+| --- | --- | --- |
+| 5 | Switch CHIPS-FF / MLIP Arena | Original sources score MLIPs, with zero native agent tasks; the new tasks explicitly change the estimand to a bounded workflow reproduction. |
+| 8 | Choose benchmark, actor and stage; Next / Previous / Reset | Follow immutable inputs, fixed tools, submission transfer and the independent verifier. The agent view explains the recorded oracle control; it is not a real competitive agent trace. Human is a proposed manual protocol. |
+| 9–10 | Read retained scientific figures | Explain force/stress errors relative to DFT versus curve consistency relative to a fixed model. |
+| 11 | Switch benchmark and oracle / nop / malformed; move the tolerance slider | Recorded positive/negative controls show binary reward. The slider is an explicitly simulated single-gate what-if, not a new experiment. |
+| 12 | Read actual runner templates | Oracle validates integration. A real athlete pilot freezes model/harness/tools/budget and needs authentication and provider qualification. `-n` is concurrency; `-k` is attempt count. |
+| 14–16 | Evidence and AutoMat update | PR snapshot, two workflow controls, selected real AutoMat agent results, then the latest long-run TIMEOUT / HOLD outcome. |
+| 20 | Switch material / task / failure / budget axes | All generalization matrix cells are planned, not measured. Existing single-case controls are shown separately. |
+| 21–23 | Contribution, roadmap and discussion | Agree on diagnostic vs frontier-task purpose, independent scientific acceptance, and M1 + a small M2 pilot. |
+
+The chapter rail and agenda links navigate directly. Arrow keys change slides. Controls handle their own keyboard focus. `P` opens presenter view. Speaker notes contain Chinese explanations, transitions and per-slide source details. The short route is pages 1, 2, 5, 8, 11, 14, 20, 22, 23.
+
+## Build and share
+
+```bash
+npm run build
+npm run preview
+```
+
+The production build is `dist/` and uses hash routing. `npm run preview` serves it at <http://127.0.0.1:3057/#/1> after stopping the dev server on that port. Alternatively serve the build on a different local port:
+
+```bash
+python3 -m http.server 3058 --directory dist --bind 127.0.0.1
+```
+
+Then open <http://127.0.0.1:3058/#/1>. Serve over HTTP; opening `dist/index.html` directly as `file://` is not supported by the JavaScript module runtime. No remote deployment is created by this task. The production build includes presenter notes, so review them before public distribution.
+
+## Reuse
+
+- `layouts/default.vue`, `style.css`, `styles/content.css`: JHU shell and editable layouts.
+- `global-top.vue`, `global-bottom.vue`: chapter navigation, source rail and page number.
+- `components/HarborCover.vue`: editable conceptual SVG cover.
+- `ContractCompare.vue`: source-to-derived task comparison.
+- `BenchmarkPipeline.vue`: six-stage E2E explainer, optional `initialBenchmark` and `initialActor` props.
+- `ScoreExplorer.vue`: fixed measured control outcomes and separate simulated tolerance check.
+- `CoverageExplorer.vue`: proposed generalization design axes.
+
+Use `<ContractCompare />`, `<BenchmarkPipeline />`, `<ScoreExplorer />`, or `<CoverageExplorer />` on a slide. Their inputs and scope labels are deliberately embedded with the case so a benchmark switch updates the scientific interpretation together with the view. Future measured results should come from newly frozen receipts, not from editing labels to imply an unperformed run.
+
+## Evidence and limits
+
+The slide source and supplied PNG figures are backed by this repository's committed evidence. Full mappings, exact figures and runner prerequisites are in `../../docs/presentations/harbor-materials-demo/EVIDENCE.md`; narrative and research milestones are in `STORY_AND_ROADMAP.md` beside it. `DESIGN_REFERENCE.md` documents how the final presentation's interaction patterns and RSI's JHU palette were used.
+
+The two PNGs are unchanged copies of:
+
+- `docs/chipsff/figures/workflow/chipsff_ge169_workflow_figure.png`, SHA256 `54cff08f9befae8bfc9c3c8062f6adc3be6ad1f46c7ef5392aee2709d1baac23`.
+- `docs/mlip-arena/derived-cu2/figures/cu2-mace-curve.png`, SHA256 `e8d1eb9a0b24a47ea9fdb209f5c5fbade2a2eda86281998116ea2f6f764d3e84`.
+
+No new scientific jobs, actual athlete trials or human baseline were run to create this deck. These CHIPS-FF / MLIP Arena tasks do not establish source benchmark parity or formal index admission. Agent-assisted review does not replace human scientific, rights, source-author or index-owner decisions. AutoMat's latest phase4 terminal evidence supersedes the older RUNNING snapshot for that execution.
+
+PR state was read on 2026-12-02: open, mergeable, unmerged, head `50c955cb89e6e5e18508b322733e6ad61ae55041`. Check runs and combined statuses both had total_count 0. This is a dated snapshot.
+
+## Browser verification
+
+Run the local server, then:
+
+```bash
+npx playwright install chromium
+npm run qa
+```
+
+An existing Chromium installation can be selected with `CHROMIUM_PATH=/absolute/path/to/chromium`. To verify the production build, serve `dist` and set `DEMO_URL=http://127.0.0.1:3058/#`.
+
+The QA script checks all 27 pages, local figures, footer-reserve fit, all 24 pipeline combinations, 6 recorded score combinations, tolerance-slider behavior, coverage tabs, agenda links and presenter-route loading. It writes `qa/report.json` and ignored screenshots. The delivery review also inspects slide images and interaction states visually. This validates the presentation, not scientific reproduction or formal human acceptance.
+
+JARVIS MLearn v2 attribution: the Ge-169 reference originates from the [JARVIS MLearn data release, Figshare article 22721047 v2](https://doi.org/10.6084/m9.figshare.22721047.v2), CC BY 4.0. The diagram is the adaptation's retained derived-workflow figure. Its full caption and model/source pins remain in the repository's figure folder. `public/evidence/manifest.json` records every shipped evidence copy and SHA256, including the six verifier outputs and the two solver instructions.

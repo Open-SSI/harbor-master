@@ -1,0 +1,1 @@
+import{I as e,S as t,v as n,z as r}from"./modules/shiki-BUdoeBht.js";import{nt as i}from"./index-CR5cYB3P.js";var a={class:`slidev-layout harbor-deck`},o=t({__name:`default`,setup(t){let{$slidev:o,$nav:s,$clicksContext:c,$clicks:l,$page:u,$renderContext:d,$frontmatter:f}=i();return(t,i)=>(e(),n(`main`,a,[r(t.$slots,`default`)]))}});export{o as t};

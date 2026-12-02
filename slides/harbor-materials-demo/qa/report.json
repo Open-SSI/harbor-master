@@ -1,0 +1,380 @@
+{
+  "language": "en",
+  "design": "JHU original Slidev reusable components",
+  "created": "2026-12-02T19:00:45.368Z",
+  "base": "http://127.0.0.1:3058/#",
+  "slideCount": 27,
+  "slides": [
+    {
+      "slide": 1,
+      "title": "Making materials\nbenchmarks runnable\nfor agents",
+      "headerHeight": 165,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 2,
+      "title": "What makes a materials task a trustworthy agent eval?",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 3,
+      "title": "Two cases explain the path from source to evaluation",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 4,
+      "title": "Harbor runs tasks; Harbor-Master curates the index",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 5,
+      "title": "Adding an agent contract changes what is measured",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 6,
+      "title": "Every task must answer the same six questions",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 7,
+      "title": "The agent is the athlete; MACE is a fixed calculator",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 8,
+      "title": "Follow one task from inputs to a verified submission",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 9,
+      "title": "Ge-169 reproduces one structure’s forces and stresses",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        },
+        {
+          "src": "http://127.0.0.1:3058/evidence/chipsff-workflow.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 10,
+      "title": "Cu₂ requires the full curve and source analyzer metrics",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        },
+        {
+          "src": "http://127.0.0.1:3058/evidence/mlip-cu2.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 11,
+      "title": "Reward checks reproduction; metrics describe the output",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 12,
+      "title": "Freeze an athlete configuration before a new agent trial",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 13,
+      "title": "A runnable task still needs a reason to enter the index",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 14,
+      "title": "Two derived workflows now have reviewable evidence",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 15,
+      "title": "Selected AutoMat tasks have real agent feasibility evidence",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 16,
+      "title": "The long run timed out; scientific acceptance stays on HOLD",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 17,
+      "title": "Turn each integration failure into the next intake check",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 18,
+      "title": "Pass the hard gates before comparing evaluation value",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 19,
+      "title": "Share the evidence interface, preserve scientific meaning",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 20,
+      "title": "Generalization needs held-out tasks and new valid trials",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 21,
+      "title": "Three testable deliverables define the contribution",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 22,
+      "title": "Freeze the contract, then expand athletes and coverage",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 23,
+      "title": "First decide which capabilities belong in this collection",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 24,
+      "title": "CHIPS-FF passes only when fixed predictions are reproduced",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 25,
+      "title": "MLIP Arena checks both the curve and its analysis",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 26,
+      "title": "Freeze the environment and information before a real run",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 27,
+      "title": "Trace each result back to its contract and evidence",
+      "headerHeight": 40.109375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "./brand/jhu-logo-horizontal-white.png",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "JHU reusable TrackTabs: 3 actor views",
+    "JHU reusable RoadmapTrack: 7 gates",
+    "before-after benchmark switch",
+    "24 pipeline states: 2 benchmarks × 2 actors × 6 steps",
+    "6 scoring controls and simulated tolerance boundary",
+    "4 proposed coverage axes",
+    "agenda links",
+    "presenter route loads",
+    "JHU logo and original masthead on every slide; English page copy"
+  ],
+  "failures": []
+}

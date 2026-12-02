@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "status": "fail",
+  "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+  "tolerances": {
+    "energy_eV_abs": 0.0001,
+    "force_eV_per_angstrom_abs": 0.0002,
+    "geometry_angstrom_abs": 2e-06
+  },
+  "checks": {},
+  "failures": [
+    "frame count mismatch: expected 618, received 1"
+  ]
+}

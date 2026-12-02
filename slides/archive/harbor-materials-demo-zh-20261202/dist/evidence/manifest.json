@@ -1,0 +1,56 @@
+{
+  "snapshot_date": "2026-12-02 America/Los_Angeles",
+  "purpose": "Recorded presentation evidence; no new scientific runs",
+  "assets": [
+    {
+      "served_name": "chipsff-oracle.json",
+      "source": "docs/chipsff/derived_workflow/evidence/harbor_oracle/verifier-evaluation.json",
+      "sha256": "24195183661dc728c4d464061c7d4e33ddec4e5b993d43f96ef2d70cc2735134"
+    },
+    {
+      "served_name": "chipsff-nop.json",
+      "source": "docs/chipsff/derived_workflow/evidence/harbor_noop/verifier-evaluation.json",
+      "sha256": "93945d9f6e1288c98da5eb9b9954518a998aa7857999cc0609a92b37c28f4cec"
+    },
+    {
+      "served_name": "chipsff-malformed.json",
+      "source": "docs/chipsff/derived_workflow/evidence/harbor_malformed/verifier-evaluation.json",
+      "sha256": "1a4549a49bbce1a7716b8f79635a2584f37643c725ecb15e287369556a14af93"
+    },
+    {
+      "served_name": "mlip-oracle.json",
+      "source": "docs/mlip-arena/derived-cu2/reference-run/verification.json",
+      "sha256": "4df34b65c32af06d25d7181d2b7135151ae7645091ec8bbb5520096e1ec58abc"
+    },
+    {
+      "served_name": "mlip-nop.json",
+      "source": "docs/mlip-arena/derived-cu2/reference-run/no-op-verification.json",
+      "sha256": "a547069893c205c4e262cf93efd235093dadcb0656dc672a5a37acd560065881"
+    },
+    {
+      "served_name": "mlip-malformed.json",
+      "source": "docs/mlip-arena/derived-cu2/reference-run/malformed-verification.json",
+      "sha256": "66f0748472dcceb850981ff76a6b844b3b387bdfff4ac7e0e23b15cf36cf003a"
+    },
+    {
+      "served_name": "chipsff-instruction.md",
+      "source": "tasks/chipsff/mlearn-ge169-mace/instruction.md",
+      "sha256": "6be77304e6d9992cb316183fac7a91056a12afd08963efda60a5a5196fc9e8e2"
+    },
+    {
+      "served_name": "mlip-instruction.md",
+      "source": "tasks/mlip-arena/homonuclear-cu2-mace-mp/instruction.md",
+      "sha256": "b27463384a1289c860e83508bd1d92d49b81d20a83c72f8339804bfcebb48bc8"
+    },
+    {
+      "served_name": "chipsff-workflow.png",
+      "source": "docs/chipsff/figures/workflow/chipsff_ge169_workflow_figure.png",
+      "sha256": "54cff08f9befae8bfc9c3c8062f6adc3be6ad1f46c7ef5392aee2709d1baac23"
+    },
+    {
+      "served_name": "mlip-cu2.png",
+      "source": "docs/mlip-arena/derived-cu2/figures/cu2-mace-curve.png",
+      "sha256": "e8d1eb9a0b24a47ea9fdb209f5c5fbade2a2eda86281998116ea2f6f764d3e84"
+    }
+  ]
+}

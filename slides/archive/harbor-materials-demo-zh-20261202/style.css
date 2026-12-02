@@ -1,0 +1,86 @@
+/* Palette and type follow the user's RSI JHU briefing. No remote font dependency. */
+:root {
+  --heritage: #002D72;
+  --blue: #1F4E96;
+  --spirit: #68ACE5;
+  --sky: #A9CEF1;
+  --tint: #DCEAF7;
+  --ice: #F3F8FC;
+  --ink: #17283C;
+  --muted: #586B7F;
+  --line: #D5DFEB;
+  --hold: #825B1E;
+  --hold-bg: #FFF6E5;
+  --danger: #9B3042;
+  font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+.slidev-page, .slidev-layout { background: #fff; }
+.slidev-layout.harbor-deck {
+  position: relative;
+  height: 100%;
+  padding: 58px 58px 57px;
+  color: var(--ink);
+  overflow: hidden;
+  font-size: 21px;
+  line-height: 1.45;
+}
+.harbor-deck h1, .harbor-deck h2, .harbor-deck h3, .harbor-deck p { margin: 0; }
+.harbor-deck h1 {
+  color: var(--heritage);
+  font-size: 36px;
+  line-height: 1.18;
+  letter-spacing: -1px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.harbor-deck h2 { color: var(--heritage); font-size: 25px; line-height: 1.25; font-weight: 650; margin-bottom: 12px; }
+.harbor-deck h3 { color: var(--heritage); font-size: 21px; line-height: 1.35; font-weight: 650; margin-bottom: 9px; }
+.harbor-deck h1 + p { opacity: 1; }
+.harbor-deck p { margin: 0 0 14px; }
+.harbor-deck strong, .harbor-deck b { color: var(--heritage); font-weight: 650; }
+.harbor-deck a { color: var(--blue); text-decoration-color: var(--sky); text-underline-offset: 3px; }
+.harbor-deck ul, .harbor-deck ol { margin: 8px 0 0; padding-left: 23px; }
+.harbor-deck li { padding-left: 2px; margin: 9px 0; line-height: 1.45; }
+.harbor-deck button { cursor: pointer; font: inherit; color: inherit; }
+.harbor-deck button:focus-visible, .harbor-deck a:focus-visible { outline: 3px solid var(--spirit); outline-offset: 3px; }
+.harbor-deck button:disabled { cursor: default; opacity: .4; }
+.harbor-deck code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .83em; color: var(--heritage); background: var(--ice); padding: 2px 5px; border-radius: 2px; }
+.harbor-deck pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; padding: 18px 20px; color: #EEF5FF; background: #102D52; border-radius: 3px; }
+.harbor-deck pre code { color: inherit; background: none; padding: 0; font-size: inherit; }
+.harbor-deck .kicker, .harbor-deck .section-label, .harbor-deck .eyebrow { color: var(--blue); font-size: 13px; letter-spacing: 1.9px; text-transform: uppercase; font-weight: 650; margin-bottom: 11px; }
+.harbor-deck .lede { font-size: 21px; line-height: 1.45; max-width: 1110px; color: var(--muted); margin-bottom: 25px; }
+.harbor-deck .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; align-items: start; }
+.harbor-deck .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.harbor-deck .panel { border-top: 3px solid var(--spirit); background: var(--ice); padding: 23px 24px; }
+.harbor-deck .panel p:last-child, .harbor-deck .dark-panel p:last-child { margin-bottom: 0; }
+.harbor-deck .dark-panel { border-top: 3px solid var(--spirit); padding: 23px 24px; background: var(--heritage); color: white; }
+.harbor-deck .dark-panel h2, .harbor-deck .dark-panel h3, .harbor-deck .dark-panel b, .harbor-deck .dark-panel strong { color: white; }
+.harbor-deck .dark-panel code { background: #FFFFFF14; color: #DCEAF7; }
+.harbor-deck .callout { border-left: 4px solid var(--spirit); padding: 14px 19px; margin-top: 23px; background: var(--ice); font-size: 19px; line-height: 1.45; }
+.harbor-deck .callout.hold { border-color: #C89E57; background: var(--hold-bg); color: var(--hold); }
+.harbor-deck .callout.hold b { color: var(--hold); }
+.harbor-deck .source { color: var(--muted); font-size: 12px; line-height: 1.45; margin-top: 20px; }
+.harbor-deck .source a { color: var(--muted); }
+.harbor-deck .metric { color: var(--heritage); font-size: 60px; font-weight: 700; line-height: 1.06; letter-spacing: -2px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.harbor-deck .metric small { font-size: 20px; font-weight: 500; letter-spacing: 0; }
+.harbor-deck .status { display: inline-block; padding: 3px 8px; border: 1px solid var(--sky); color: var(--heritage); background: var(--ice); font-size: 12px; letter-spacing: .3px; font-weight: 600; }
+.harbor-deck .status.hold { color: var(--hold); background: var(--hold-bg); border-color: #E7C890; }
+.harbor-deck .status.proposed { border-style: dashed; color: var(--muted); background: #fff; }
+.harbor-deck .big-claim { font-size: 47px; line-height: 1.25; letter-spacing: -1.1px; color: var(--heritage); max-width: 1080px; font-weight: 650; }
+.harbor-deck .compact-table { border-collapse: collapse; width: 100%; font-size: 18px; line-height: 1.35; margin-top: 14px; }
+.harbor-deck .compact-table th { text-align: left; color: var(--heritage); font-size: 14px; font-weight: 650; border-bottom: 2px solid var(--heritage); padding: 10px 12px; }
+.harbor-deck .compact-table td { border-bottom: 1px solid var(--line); padding: 12px; vertical-align: top; }
+.harbor-deck .compact-table td:first-child { color: var(--heritage); font-weight: 600; }
+.harbor-deck .compact-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.harbor-deck .small { font-size: 16px; line-height: 1.5; color: var(--muted); }
+.harbor-deck .mini { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.harbor-deck .muted { color: var(--muted); }
+.harbor-deck .accent { color: var(--blue); }
+.harbor-deck .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84em; }
+.harbor-deck .rule { height: 2px; width: 70px; background: var(--spirit); margin: 22px 0; }
+.harbor-deck .spaced { margin-top: 28px; }
+.harbor-deck .statement { display: flex; flex-direction: column; justify-content: center; min-height: 500px; }
+.harbor-deck .v-click { transition: opacity .2s ease, transform .2s ease; }
+@media print { .harbor-footer { print-color-adjust: exact; } }
