@@ -2,7 +2,7 @@
 
 **Purpose.** A repeatable path from an existing scientific benchmark to faithful Harbor tasks and reviewable evidence. Adaptation, evaluator parity, scientific reproduction, and index admission are separate decisions. This SOP is a contributor checklist; it does not replace Harbor's versioned runtime skills, a source license, or domain-expert review.
 
-Harbor already has versioned runtime prompts for [writing an adapter](../src/harbor_master/skills/adapt/write-adapter.md) and [checking fidelity](../src/harbor_master/skills/adapt/check-fidelity.md). This SOP adds the source, science, resource, and review workflow around those prompts while leaving their runtime wording unchanged.
+Harbor already has versioned runtime prompts for [writing an adapter](../src/harbor_master/skills/adapt/write-adapter.md) and [checking fidelity](../src/harbor_master/skills/adapt/check-fidelity.md). Their source-fit gate matches this SOP: identify the scored system before generating tasks, and stop when the source has no native agent-task contract. The rest of this SOP adds the source, science, resource, and review workflow around those prompts.
 
 ## 1. Pin and inventory the source
 
