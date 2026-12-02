@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "mlip-arena-cu2-workflow-variant",
+  "name": "MLIP Arena homonuclear Cu2 workflow variant",
+  "source_commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+  "native_agent_task_count": 0,
+  "generated_task_count": 1,
+  "upstream_parity_established": false,
+  "evaluation_status": "bounded-derived-workflow-variant",
+  "production_ready": false,
+  "curation_eligible": false,
+  "language": "python",
+  "runtime": "python>=3.11",
+  "entrypoint": "mlip_arena_cu2.main",
+  "network_access": "adapter offline; task image downloads one SHA256-pinned checkpoint during build; solver runtime offline",
+  "source_code_license": "Apache-2.0",
+  "model_checkpoint_license": "MIT per pinned upstream registry"
+}

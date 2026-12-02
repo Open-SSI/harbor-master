@@ -1,0 +1,31 @@
+{
+  "source_task": "Homonuclear Diatomics",
+  "source_commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+  "workflow": "mlip_arena/flows/diatomics.py::homonuclear_diatomic",
+  "source_metric_function": "mlip_arena/flows/diatomics.py::analyze",
+  "source_model": "MACE-MP(M)",
+  "checkpoint_filename": "2023-12-03-mace-128-L1_epoch-199.model",
+  "checkpoint_sha256": "01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845",
+  "checkpoint_license": "MIT per pinned MLIP Arena registry",
+  "element": "Cu",
+  "atomic_number": 29,
+  "covalent_radius_angstrom": 1.32,
+  "vdw_alvarez_radius_angstrom": 2.38,
+  "r_min_angstrom": 1.1880000000000002,
+  "r_max_angstrom": 7.378,
+  "rstep_angstrom_for_count_only": 0.01,
+  "npoints": 618,
+  "distance_grid": "numpy.linspace(r_min_angstrom, r_max_angstrom, npoints)",
+  "cell_side_a_angstrom": 36.89,
+  "cell_angstrom": [36.89, 36.891, 36.892],
+  "pbc": [false, false, false],
+  "dispersion": false,
+  "calculator": {
+    "device": "cpu",
+    "default_dtype": "float32",
+    "torch": "2.6.0",
+    "mace_torch": "0.3.9",
+    "ase": "3.28.0"
+  },
+  "scope": "One fixed model, one element pair, one curve. This is a workflow-reproduction variant, not MLIP Arena model-ranking parity or a DFT accuracy result."
+}

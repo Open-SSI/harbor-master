@@ -1,0 +1,18 @@
+{
+  "name": "CuCu",
+  "method": "MACE-MP(M)",
+  "npoints": 618,
+  "force-flip-times": 1,
+  "force-total-variation": 36.40956971999999,
+  "force-jump": 0.07101005999999893,
+  "energy-diff-flip-times": 1,
+  "energy-grad-norm-max": 32.91806752791261,
+  "energy-jump": 0.002847909927368164,
+  "energy-total-variation": 10.351790428161621,
+  "tortuosity": 1.0,
+  "conservation-deviation": 0.0035774482868982365,
+  "spearman-descending-force": -0.9987152632313924,
+  "spearman-ascending-force": 0.9867026203515533,
+  "spearman-repulsion-energy": -1.0,
+  "spearman-attraction-energy": 0.9895023495854894
+}

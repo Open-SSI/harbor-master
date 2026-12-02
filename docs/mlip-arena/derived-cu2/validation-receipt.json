@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "adaptation_status": "bounded-derived-workflow-variant",
+  "source": {
+    "repository": "https://github.com/atomind-ai/mlip-arena",
+    "commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+    "native_agent_task_count": 0,
+    "derived_harbor_task_count": 1,
+    "upstream_parity_established": false
+  },
+  "adapter": {
+    "path": "adapters/mlip-arena-cu2",
+    "task_name": "mlip-arena/homonuclear-cu2-mace-mp",
+    "generation_command": "PYTHONPATH=adapters/mlip-arena-cu2/src /Users/yicao/.local/bin/uv run python -m mlip_arena_cu2.main --source-dir .work/mlip-arena-upstream --output-dir tasks/mlip-arena",
+    "generated_task_package": {
+      "path": "tasks/mlip-arena/homonuclear-cu2-mace-mp",
+      "adapter_output_folder_name": "mlip-arena-homonuclear-cu2-mace-mp",
+      "tree_sha256": "329b247f494c4f2a760648647e89f24fbb0b7d4308c8a5f1f296587f14552b95",
+      "identical_to_adapter_output": true,
+      "checkpoint_included": false
+    },
+    "harbor_task_schema": "1.4",
+    "schema_validation": "pass",
+    "harbor_lint": "pass",
+    "harbor_lint_path": "tasks/mlip-arena/homonuclear-cu2-mace-mp",
+    "adapter_structure_inspection": "pass",
+    "adapter_fixture_tests": {
+      "status": "pass",
+      "command": "/Users/yicao/.local/bin/uv run pytest -q tests/test_mlip_arena_fit_audit.py tests/test_mlip_arena_cu2_adapter.py",
+      "result": "7 passed in 0.36s",
+      "python_runtime": "repository .venv Python 3.14"
+    }
+  },
+  "task_schema_and_runtime": {
+    "network_mode": "no-network",
+    "verifier_mode": "separate",
+    "solver_artifact_transfer": ["/app/output"],
+    "native_task_schema": "pass",
+    "source_oracle_path": "pass"
+  },
+  "source_metric_contract": {
+    "total_fields": 16,
+    "numeric_fields": 13,
+    "identity_fields": ["name", "method", "npoints"]
+  },
+  "harbor_runs": {
+    "oracle": {
+      "command": "DOCKER_CONFIG=.work/mlip-arena-docker-config DOCKER_HOST=unix:///Users/yicao/.colima/automat/docker.sock uv run harbor run -p .work/generated-mlip-tasks/mlip-arena-homonuclear-cu2-mace-mp -a oracle -o .work/mlip-arena-harbor-jobs --job-name mlip-arena-cu2-oracle-v3 --yes -n 1",
+      "job_name": "mlip-arena-cu2-oracle-v3",
+      "job_id": "c16b54a9-9cf7-4a74-9023-0ace4850b784",
+      "trial_id": "mlip-arena-homonuclear-cu2-mace__rg4FHeH",
+      "reward": 1.0,
+      "exceptions": 0,
+      "verifier_status": "pass",
+      "artifacts": {
+        "trajectory": "reference-run/CuCu.extxyz",
+        "trajectory_sha256": "50ee295d7c83ff598405c647a27992d1647934c349a842ea94bd1ff3fd76f195",
+        "metrics": "reference-run/metrics.json",
+        "metrics_sha256": "7ce0d943057a3f19aeaf9af41fcfb4f76c5f7380021c9770c3d8b847d383389e",
+        "verifier": "reference-run/verification.json"
+      },
+      "tolerance_results": {
+        "frames": "618/618",
+        "max_geometry_error_angstrom": 9.983793347601022e-09,
+        "max_energy_error_eV": 0.0,
+        "max_force_error_eV_per_angstrom": 4.997711133825078e-09
+      },
+      "source_metric_reference_values": {
+        "force-flip-times": 1,
+        "force-total-variation": 36.40956974029547,
+        "force-jump": 0.07101011276245317,
+        "energy-diff-flip-times": 1,
+        "energy-grad-norm-max": 32.9180842262476,
+        "energy-jump": 0.002847909927368164,
+        "energy-total-variation": 10.351790428161621,
+        "tortuosity": 1.0,
+        "conservation-deviation": 0.0035772673127737603,
+        "spearman-descending-force": -0.9987152632313924,
+        "spearman-ascending-force": 0.9867026203515533,
+        "spearman-repulsion-energy": -1.0,
+        "spearman-attraction-energy": 0.9895023495854894
+      }
+    },
+    "no_op": {
+      "job_name": "mlip-arena-cu2-nop",
+      "job_id": "80ac1725-4384-42d9-8e5f-3e935ed703c5",
+      "reward": 0.0,
+      "exceptions": 0,
+      "verifier_status": "fail_as_expected",
+      "reason": "submission directory is missing"
+    },
+    "malformed": {
+      "job_name": "mlip-arena-cu2-malformed",
+      "job_id": "9fd69453-0bfe-40d0-9c74-96f87664eac0",
+      "reward": 0.0,
+      "exceptions": 0,
+      "verifier_status": "fail_as_expected",
+      "reason": "frame count mismatch: expected 618, received 1"
+    }
+  },
+  "reference_metric_note": "verification.json records recomputed model reference values before output serialization; metrics.json records values recomputed from the submitted ExtXYZ. Their small float differences reflect ExtXYZ serialization precision and pass the verifier's declared tolerances.",
+  "figure": {
+    "data": "curve.csv",
+    "data_sha256": "dd329c0daeb998002773cb7948686cc6c82c1ad1f7abdd77a1521c1e526f800f",
+    "render_script": "render_curve.py",
+    "render_environment": "figures/render-environment.json",
+    "qa_ledger": "figure-qa.json",
+    "artifacts": [
+      {
+        "path": "figures/cu2-mace-curve.png",
+        "sha256": "e8d1eb9a0b24a47ea9fdb209f5c5fbade2a2eda86281998116ea2f6f764d3e84"
+      },
+      {
+        "path": "figures/cu2-mace-curve.pdf",
+        "sha256": "e1e6c24980a5d516489690ef20af60736c84c5bda7a716172a16ef33aa41eddb"
+      }
+    ],
+    "repeat_render_same_environment": "exact_sha256_match_for_png_and_pdf",
+    "cross_environment_exact_hash_identity_claimed": false
+  }
+}

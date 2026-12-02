@@ -55,7 +55,8 @@
     "paper_perspectives": 4,
     "current_space_registry_pages": 5,
     "public_package_task_exports": 7,
-    "Harbor_agent_tasks_faithfully_generated": 0
+    "Harbor_agent_tasks_faithfully_generated": 0,
+    "explicitly_derived_harbor_workflow_variants": 1
   },
-  "roster_note": "These counts describe distinct source layers. They must not be merged as though they were one fixed agent-task roster."
+  "roster_note": "These counts describe distinct source layers. They must not be merged as though they were one fixed agent-task roster. The one derived workflow variant is not a native MLIP Arena agent task and does not establish parity."
 }
