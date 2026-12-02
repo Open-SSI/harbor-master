@@ -181,4 +181,4 @@ Details, task checksums, run receipts, tokens, verifier states, artifact hashes 
 
 The primary agent checked [Open-SSI PR #1](https://github.com/Open-SSI/harbor-master/pull/1) through GitHub on this date. It was open, mergeable and unmerged, with head `f518acc7290c894a4a0be6dddad2562494b4b3d0`; GitHub reported no check runs.
 
-The stacked athlete-pilot PR is [yicao-tri/harbor-master#1](https://github.com/yicao-tri/harbor-master/pull/1). It is open and mergeable, with head `9b3f4e307f6c9cb92dcbdf889e767b9fadafc187` and base `codex/benchmark-adaptations-pr` at `f518acc7290c894a4a0be6dddad2562494b4b3d0`. It has no reported check runs. These dated snapshots do not replace the live PR views.
+The stacked athlete-pilot PR is [yicao-tri/harbor-master#1](https://github.com/yicao-tri/harbor-master/pull/1). At the last remote check it was open and mergeable, with head branch `codex/benchmark-athlete-pilot` and base branch `codex/benchmark-adaptations-pr` at `f518acc7290c894a4a0be6dddad2562494b4b3d0`. It had no reported check runs. These dated snapshots do not replace the live PR views.
