@@ -1,7 +1,7 @@
 # CHIPS-FF × MLIP Arena athlete pilot protocol
 
 **Status:** design frozen before the six benchmark-scored athlete runs; runner-only image overlay added after a no-network setup failure.
-**Source baseline:** Harbor-Master PR #1 head `f518acc` (`Add JHU Slidev presentation for materials benchmarks`).
+**Source baseline:** Harbor-Master adaptation commit `f518acc` (`Add JHU Slidev presentation for materials benchmarks`), now represented by Open-SSI PR #2 from `yicao-elina`.
 **Run type:** descriptive feasibility pilot; no population inference.
 
 ## Question and claim boundary
@@ -131,7 +131,7 @@ artifacts, while preserving the verifier's independent recomputation:
    Oracle/control entries.
 6. Analyze each task separately, update the English Slidev evidence and
    narrative, independently review the report and slide claims, then commit the
-   evidence package and open a stacked PR targeting the PR #1 head branch.
+   evidence package and open a stacked PR targeting the adaptation branch at `f518acc`.
 
 The pilot closeout accepts either one scored terminal trial or a documented
 infrastructure-blocked state for each of the six cells. All receipts and

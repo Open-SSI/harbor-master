@@ -96,9 +96,10 @@ This checklist separates **completed evidence**, **blocked work**, and
 - [x] Confirm the Oracle registry still hashes cleanly and the athlete receipts
   remain separate.
 - [x] Commit the report, registries, artifacts and slide changes on
-  `codex/benchmark-athlete-pilot` based on the current PR #1 branch head.
-- [x] Verify GitHub identity as `yicao-tri`; push the pilot branch and open a
-  stacked PR targeting `codex/benchmark-adaptations-pr`.
+  `codex/benchmark-athlete-pilot` based on adaptation commit `f518acc`.
+- [x] Use `gh-rsi` and verify GitHub identity as `yicao-elina`; push both
+  adaptation and pilot branches, open replacement and stacked PRs, and close
+  the superseded yicao-tri PRs with no reviews or comments.
 
 ## F. Follow-up after the pilot
 

@@ -73,7 +73,7 @@ The two PNGs are unchanged copies of:
 
 Four Qwen actor/task cells were run for this pilot: one passed the CHIPS-FF derived task and three received verifier rewards of 0. GPT-6 Luna produced no valid scored trial because its runner hit authentication and workspace-managed policy failures. No human baseline was measured. These derived tasks do not establish source benchmark parity or formal index admission. Agent-assisted review does not replace human scientific, rights, source-author or index-owner decisions. AutoMat's latest phase4 terminal evidence supersedes the older RUNNING snapshot for that execution.
 
-Open-SSI PR #1 was rechecked on 2026-12-02: open, mergeable and unmerged, with head `f518acc7290c894a4a0be6dddad2562494b4b3d0` and no check runs. The stacked pilot PR is [yicao-tri/harbor-master#1](https://github.com/yicao-tri/harbor-master/pull/1), based on that head branch.
+The former yicao-tri [Open-SSI PR #1](https://github.com/Open-SSI/harbor-master/pull/1) was closed after migration because it had no reviews or comments. Its yicao-elina replacement is [Open-SSI PR #2](https://github.com/Open-SSI/harbor-master/pull/2), based on `codex/benchmark-adaptations-pr` at `f518acc`. The stacked pilot PR is [yicao-elina/harbor-master#1](https://github.com/yicao-elina/harbor-master/pull/1). Both replacement PRs were open, mergeable and had no reported checks at the last review.
 
 ## Browser verification
 

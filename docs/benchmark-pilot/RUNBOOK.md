@@ -1,8 +1,8 @@
 # Athlete pilot runbook
 
 This runbook records the repeatable path from a source workflow to a scored
-Harbor athlete trial. It describes the two bounded derived tasks in PR #1. The
-source benchmarks have no native agent tasks, so a Harbor reward measures
+Harbor athlete trial. It covers the two bounded derived tasks at adaptation
+commit `f518acc`. The source benchmarks have no native agent tasks, so a Harbor reward measures
 whether an athlete completed this task contract. It does not mean leaderboard
 parity or physical model accuracy.
 
@@ -139,9 +139,9 @@ checkpoints, which come from different generations.
    athlete outcomes.
 3. Review wording for claim limits: two derived tasks, one trial per athlete
    cell, no human baseline, and no source leaderboard parity.
-4. Commit the evidence package on `codex/benchmark-athlete-pilot`. Push it and
-   open a stacked PR whose base is the updated `codex/benchmark-adaptations-pr`
-   branch from PR #1.
+4. Push both branches to the `yicao-elina` fork with `gh-rsi`. Open the
+   adaptation PR against Open-SSI `main`, then open the stacked pilot PR with
+   `codex/benchmark-adaptations-pr` as its base.
 
 ## Pilot closeout snapshot
 
