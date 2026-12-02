@@ -95,9 +95,9 @@ This checklist separates **completed evidence**, **blocked work**, and
   presentation size and check the JHU masthead/components remain consistent.
 - [x] Confirm the Oracle registry still hashes cleanly and the athlete receipts
   remain separate.
-- [ ] Commit the report, registries, artifacts and slide changes on
+- [x] Commit the report, registries, artifacts and slide changes on
   `codex/benchmark-athlete-pilot` based on the current PR #1 branch head.
-- [ ] Verify GitHub identity as `yicao-tri`; push the pilot branch and open a
+- [x] Verify GitHub identity as `yicao-tri`; push the pilot branch and open a
   stacked PR targeting `codex/benchmark-adaptations-pr`.
 
 ## F. Follow-up after the pilot

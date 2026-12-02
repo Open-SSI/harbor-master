@@ -177,6 +177,8 @@ The primary agent ran four scored cells: Qwen 3.5 4B and Qwen 3 8B on each deriv
 
 Details, task checksums, run receipts, tokens, verifier states, artifact hashes and failed Luna attempts are documented in docs/benchmark-pilot/REPORT.md and docs/benchmark-pilot/pilot-results.json. This remains descriptive feasibility evidence, not a task difficulty qualification or source leaderboard result.
 
-## PR #1 remote snapshot, 2026-12-02
+## Pull request snapshots, 2026-12-02
 
-The primary agent checked PR #1 through GitHub on this date. It was open, mergeable and unmerged, with head `f518acc7290c894a4a0be6dddad2562494b4b3d0`; GitHub reported no check runs. This snapshot is historical and does not replace the current PR view.
+The primary agent checked [Open-SSI PR #1](https://github.com/Open-SSI/harbor-master/pull/1) through GitHub on this date. It was open, mergeable and unmerged, with head `f518acc7290c894a4a0be6dddad2562494b4b3d0`; GitHub reported no check runs.
+
+The stacked athlete-pilot PR is [yicao-tri/harbor-master#1](https://github.com/yicao-tri/harbor-master/pull/1). It is open and mergeable, with head `9b3f4e307f6c9cb92dcbdf889e767b9fadafc187` and base `codex/benchmark-adaptations-pr` at `f518acc7290c894a4a0be6dddad2562494b4b3d0`. It has no reported check runs. These dated snapshots do not replace the live PR views.

@@ -73,7 +73,7 @@ The two PNGs are unchanged copies of:
 
 Four Qwen actor/task cells were run for this pilot: one passed the CHIPS-FF derived task and three received verifier rewards of 0. GPT-6 Luna produced no valid scored trial because its runner hit authentication and workspace-managed policy failures. No human baseline was measured. These derived tasks do not establish source benchmark parity or formal index admission. Agent-assisted review does not replace human scientific, rights, source-author or index-owner decisions. AutoMat's latest phase4 terminal evidence supersedes the older RUNNING snapshot for that execution.
 
-PR #1 was rechecked on 2026-12-02: open, mergeable and unmerged, with head `f518acc7290c894a4a0be6dddad2562494b4b3d0` and no check runs. The current athlete-pilot changes are intended for a separate stacked PR against that head branch.
+Open-SSI PR #1 was rechecked on 2026-12-02: open, mergeable and unmerged, with head `f518acc7290c894a4a0be6dddad2562494b4b3d0` and no check runs. The stacked pilot PR is [yicao-tri/harbor-master#1](https://github.com/yicao-tri/harbor-master/pull/1), based on that head branch.
 
 ## Browser verification
 
