@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "benchmark": "CHIPS-FF",
+  "source": {
+    "repository": "https://github.com/usnistgov/chipsff",
+    "commit": "60a378c4c486138004f5e7a338b8310170c349c6",
+    "native_agent_task_count": 0,
+    "native_source_parity": false
+  },
+  "derived_workflow": {
+    "task_id": "mlearn-ge169-mace",
+    "task_count": 1,
+    "source_parity": false,
+    "registry_eligible": false,
+    "estimand": "one 12-atom Ge-169 MLearn v2 record evaluated with pinned MACE-MP-0 medium checkpoint",
+    "dataset": {
+      "doi": "10.6084/m9.figshare.22721047.v2",
+      "file_id": 40424156,
+      "license": "CC BY 4.0",
+      "archive_sha256": "885473d1c3ec03cf6f08303a3072b204813ca7532f850cae1a53f7094ca0775d",
+      "record_id": "Ge-169",
+      "record_sha256": "2bed7c2f109a4ee59d627e77404d0ec042169e5c31f9a341b2c80ea84e753b6c"
+    },
+    "model": {
+      "name": "MACE-MP-0 medium",
+      "version": "mace-torch==0.3.14",
+      "checkpoint_sha256": "01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845",
+      "license": "MIT"
+    },
+    "source_patch": "Accept current 3x3 kbar stress tensor while retaining Voigt-6 and the source 0.1 kbar-to-GPa conversion.",
+    "metrics": {
+      "force_components": 36,
+      "force_mae_eV_per_A": 0.0852831549,
+      "stress_entries": 9,
+      "stress_mae_GPa": 0.5577934199111112,
+      "stress_symmetry_unique_terms": 6,
+      "population_uncertainty": "not estimated; one structure"
+    }
+  },
+  "harbor": {
+    "version": "0.26.0",
+    "task_schema": "1.4",
+    "verifier_environment_mode": "separate",
+    "artifact_transfer": ["/app/artifacts"],
+    "oracle_reward": 1.0,
+    "noop_reward": 0.0,
+    "malformed_zip_unit_test": "pass",
+    "malformed_zip_harbor_trial": "interrupted; not scored"
+  },
+  "scope_note": "This derived task does not establish native CHIPS-FF agent tasks, paper/leaderboard parity, full benchmark coverage, or index admission."
+}

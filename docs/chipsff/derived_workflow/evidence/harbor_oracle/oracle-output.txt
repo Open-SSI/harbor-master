@@ -1,0 +1,29 @@
+/usr/local/lib/python3.9/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+/usr/local/lib/python3.9/site-packages/mace/calculators/mace.py:197: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  torch.load(f=model_path, map_location=device)
+INFO:MLearnForcesAnalyzer:Filtered dataset to 1 entries containing element 'Ge'
+INFO:MLearnForcesAnalyzer:Processed 1/1 structures.
+INFO:MLearnForcesAnalyzer:Saved force comparison data to '/app/artifacts/AI-MLFF-forces-mlearn_Ge-test-multimae.csv'
+INFO:MLearnForcesAnalyzer:Saved stress comparison data to '/app/artifacts/AI-MLFF-stresses-mlearn_Ge-test-multimae.csv'
+INFO:MLearnForcesAnalyzer:Zipped data to '/app/artifacts/AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip'
+INFO:MLearnForcesAnalyzer:Zipped data to '/app/artifacts/AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip'
+INFO:MLearnForcesAnalyzer:Forces MAE for element 'Ge': 0.085283 eV/Å
+INFO:MLearnForcesAnalyzer:Stresses MAE for element 'Ge': 0.557793 GPa
+INFO:MLearnForcesAnalyzer:Saved parity plot for Forces as '/app/artifacts/forces_parity_plot_Ge.png'
+INFO:MLearnForcesAnalyzer:Saved parity plot for Stresses as '/app/artifacts/stresses_parity_plot_Ge.png'
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Using Materials Project MACE for MACECalculator with /root/.cache/mace/20231203mace128L1_epoch199model
+Using float32 for MACECalculator, which is faster but less accurate. Recommended for MD. Use float64 for geometry optimization.
+Using head Default out of ['Default']
+Default dtype float32 does not match model dtype float64, converting models to float32.
+Filtered dataset to 1 entries containing element 'Ge'
+Processed 1/1 structures.
+Saved force comparison data to '/app/artifacts/AI-MLFF-forces-mlearn_Ge-test-multimae.csv'
+Saved stress comparison data to '/app/artifacts/AI-MLFF-stresses-mlearn_Ge-test-multimae.csv'
+Zipped data to '/app/artifacts/AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip'
+Zipped data to '/app/artifacts/AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip'
+Forces MAE for element 'Ge': 0.085283 eV/Å
+Stresses MAE for element 'Ge': 0.557793 GPa
+Saved parity plot for Forces as '/app/artifacts/forces_parity_plot_Ge.png'
+Saved parity plot for Stresses as '/app/artifacts/stresses_parity_plot_Ge.png'

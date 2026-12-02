@@ -1,0 +1,11 @@
+{
+  "atoms": 12,
+  "force_components": 36,
+  "record_id": "Ge-169",
+  "single_structure_only": true,
+  "source_evaluator_force_mae_eV_per_A": 0.08528315489999999,
+  "source_evaluator_stress_mae_GPa": 0.5577934199111111,
+  "stress_entries_scored": 9,
+  "stress_unique_symmetric_terms_plotted": 6,
+  "upstream_parity": false
+}

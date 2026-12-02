@@ -1,0 +1,1 @@
+{"atoms": 12, "force_components": 36, "force_mae_eV_per_A": 0.0852831549, "record_id": "Ge-169", "single_structure_only": true, "source_parity": false, "status": "pass", "stress_components": 9, "stress_mae_GPa": 0.5577934199111112}

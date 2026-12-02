@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "chipsff",
+    "adapter_builders": ["Yi Cao (agent-assisted development)"],
+    "original_benchmark": [
+      {
+        "split": "published model-evaluation suite",
+        "size": null,
+        "harness": "CHIPS-FF",
+        "adaptable": false,
+        "notes": "The pinned source has no task-level agent instructions, reference submissions, or source-scored agent evaluator. Native Harbor task count is zero."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "derived single-record workflow variant",
+        "adapted_benchmark_size": 1,
+        "parity_benchmark_size": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": [],
+        "parity_matching_agents": [],
+        "notes": "One Ge-169 MLearn/MACE workflow task with the CHIPS-FF force/stress evaluator; source parity is false and curation eligibility is false."
+      }
+    ]
+  }
+]

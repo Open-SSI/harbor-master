@@ -1,84 +1,74 @@
-# CHIPS-FF → Harbor-Master source-fit assessment
+# CHIPS-FF in Harbor-Master: source fit and derived workflow
 
-**Status: source audit and evidence packaging complete; faithful Harbor adaptation not eligible at the source-fit gate.** The pinned CHIPS-FF release evaluates pretrained machine-learning interatomic potentials (MLIPs). It does not provide a scored agent-task setting. This branch therefore generates **zero Harbor tasks**, performs no evaluator-parity or difficulty run, and does not claim successful E2E adaptation.
+**Disposition:** the pinned CHIPS-FF source has **0 native agent tasks** and no source-scored agent evaluator, so native Harbor parity is unavailable. A separately labeled, source-grounded derived workflow now has **1 Harbor task** for one MLearn v2 Ge-169 record. Its Harbor schema, adapter check, Oracle run, no-op control, and figure pipeline passed the recorded checks. This is a single-record workflow result, not the CHIPS-FF benchmark, its 104-material paper study, or a population-level claim.
 
-## Decision
+## Fit boundary and scientific estimand
 
-Harbor-Master's adaptation contract requires a source task instruction, solver-visible inputs/tools, an evaluator for a submission, and reference solution work. The pinned CHIPS-FF repository and paper supply materials-property workflows, MLIP evaluations, and software tests, but no task-level agent instructions, agent submission evaluator, or agent reference submissions. Recasting a 104-material model-evaluation workflow as an agent task would change the evaluated system and estimand. Treating the package's unit tests as benchmark tasks would change its purpose and difficulty.
+The pinned CHIPS-FF repository evaluates pretrained machine-learning interatomic potentials (MLIPs). It supplies property workflows, input configurations, scientific references, and software tests, but not agent-facing task instructions, agent submissions, or a task scorer. The source-fit contract therefore remains `native_agent_task_count = 0`, `source_parity = false`, and `registry_eligible = false`; see [adaptation_contract.json](adaptation_contract.json) and the source-only [validation.json](validation.json).
 
-The source-fit gate result is therefore:
+The derived task asks an agent to run CHIPS-FF's MLearn/MACE force and stress workflow on one fixed 12-atom Ge-169 record, then submit the source-formatted force and stress archives. It measures the source force MAE over 36 force components and adds a separate stress MAE over the 9 entries of the source's row-major 3×3 stress comparison. Stress symmetry leaves 6 unique terms; off-diagonal terms appear twice in the source flattening and therefore count twice in that metric. The task changes the estimand to **one record, one pinned model checkpoint, one workflow execution**. It does not measure model ranking, broad materials coverage, agent ability across a task suite, or the paper's full compute/accuracy results.
 
-| Field | Result |
-|---|---|
-| Native agent tasks in the pinned source | 0 |
-| Harbor tasks generated | 0 |
-| Adapter package | Not created; creating a zero-task or refusal adapter would not be a functioning Harbor adapter |
-| Source-evaluator parity | Not evaluated |
-| Harbor oracle/no-op controls | Not run; no source-faithful task exists to run |
-| Scientific acceptance or index admission | Not evaluated |
-| Reusable source audit, rights map, task-unit inventory, friction log, and attributed figure | Delivered in this evidence package |
+## Frozen inputs and rights
 
-This conclusion follows the fit gate now recorded in the shared adaptation SOP and runtime adaptation skill: distinguish a source-scored agent task from a scientific model/workflow unit, and stop before inventing tasks when no native agent interface/evaluator exists.
+- CHIPS-FF source: [`usnistgov/chipsff`](https://github.com/usnistgov/chipsff), commit `60a378c4c486138004f5e7a338b8310170c349c6`. The source-only audit records its version/tag mismatch and file hashes in [source_card.json](source_card.json).
+- MLearn data: JARVIS Figshare article [22721047, version 2](https://doi.org/10.6084/m9.figshare.22721047.v2), file ID `40424156`, CC BY 4.0, 1,730 records, archive SHA256 `885473d1c3ec03cf6f08303a3072b204813ca7532f850cae1a53f7094ca0775d`. The task includes only the attributed Ge-169 row and records its row/archive hashes in [adaptation.json](../../tasks/chipsff/mlearn-ge169-mace/adaptation.json). The old file URL hard-coded by the source is blocked by a WAF; the current Figshare v2 route is explicit in the task attribution.
+- Model: MACE-MP-0 medium, `mace-torch==0.3.14`, checkpoint SHA256 `01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845`, checkpoint license MIT. The image downloads and hash-checks the checkpoint at build time; it is not present in the repository.
+- CHIPS-FF source-code license metadata conflict remains unresolved (`LICENSE.rst` terms/caveat versus the setup classifier). The task carries the source license notice; this report is not legal clearance for broader source or asset redistribution.
+- Paper: Wines and Choudhary, [“CHIPS-FF: Evaluating Universal Machine Learning Force Fields for Material Properties”](https://doi.org/10.1021/acsmaterialslett.5c00093), online 2025-05-05, issue 2025-06-02. The separate Table 3 figure reproduces source-reported results only; it is not a result of this derived workflow.
 
-## Pinned source and rights
+## Compatibility repair and task package
 
-- Repository: [usnistgov/chipsff](https://github.com/usnistgov/chipsff), reviewed at commit `60a378c4c486138004f5e7a338b8310170c349c6` (2025-02-06).
-- The repository's `setup.py` says version `2024.11.30`, but the tag `v2024.11.30` points to earlier commit `7cae8a2f716f9942f55c807eaa61ce19b289522a`. The reviewed commit and important file hashes are recorded in [source_card.json](source_card.json).
-- The source code's [`LICENSE.rst`](https://github.com/usnistgov/chipsff/blob/60a378c4c486138004f5e7a338b8310170c349c6/LICENSE.rst) contains NIST terms of use and a caveat that foreign copyright may apply, while `setup.py` separately declares an MIT license classifier. That mismatch is unresolved; this report does not infer a blanket MIT grant. The paper is open access under CC-BY 4.0. JARVIS data and individual MLIP weights/checkpoints have their own rights and access conditions; those were not established by the repository code license and no such assets are copied here.
-- Primary paper: Wines and Choudhary, [“CHIPS-FF: Evaluating Universal Machine Learning Force Fields for Material Properties”](https://doi.org/10.1021/acsmaterialslett.5c00093), online 2025-05-05; issue date 2025-06-02. The study reports 16 MLIPs on a 104-material set and force-prediction evaluation on close to two million atomic structures.
-- The paper Table 3 reports MAE and total computational time per CPU for the 104-material property calculations. The linked [NIST JARVIS-Leaderboard CHIPS-FF page](https://pages.nist.gov/jarvis_leaderboard/Special/CHIPS_FF/) lists ten property-prediction dataset entries and describes its metric separately. The live leaderboard is a distinct, updating source and is not substituted for the frozen paper values.
+The pinned `MLearnForcesAnalyzer` accepts DFT stress only in Voigt-6 form. Current MLearn v2 provides each DFT stress as a 3×3 tensor in kbar. The task's one anchored source patch accepts either 3×3 or Voigt-6, then uses the source's existing `0.1 kbar → GPa` conversion and comparison path. This shape repair is necessary to execute the current official data route; it does not change the force metric or pretend the new 3×3 input was accepted by the unmodified source. Details and output hashes are in the task adaptation manifest.
 
-See [task_map.csv](task_map.csv) for exact JARVIS leaderboard URL slugs and descriptive source inventory rows. Rows for paper study tables, workflow configs and pytest functions are expressly not presented as native task IDs.
+The generated Harbor package is tracked at [tasks/chipsff/mlearn-ge169-mace](../../tasks/chipsff/mlearn-ge169-mace/). Its `task.toml` uses schema 1.4, `verifier.environment_mode = "separate"`, no-network solver access, and task artifact transfer for `/app/artifacts`. The verifier reads its pinned reference from the separate verifier image and hash-checks it before use; it does not load solver-provided pickle files. The tracked task tree is intended as the deterministic output of [the adapter](../../adapters/chipsff/README.md); `workflow_validation.json` records the tree-manifest and adapter checks.
 
-## Four-part source audit
+The exact derived task unit and estimand are listed in [workflow_task_map.csv](derived_workflow/workflow_task_map.csv). Reusable CHIPS-specific guidance is in the [derived-workflow subskill](derived_workflow/derived-workflow-subskill.md); it accompanies, and does not replace, the shared opt-in guide.
 
-| Harbor adaptation component | Source evidence | Fit result |
+## E2E evidence
+
+| Stage | Result | Evidence |
 |---|---|---|
-| Solver instruction | The README describes configuration parameters and package capabilities. Example JSON files provide run settings for relaxation, E–V fitting, elasticity, phonons, defects, surfaces, interfaces, MD/RDF, force comparison and scaling. | No agent-facing instruction or task answer format. |
-| Solver-visible inputs/tools | The code uses ASE, JARVIS-Tools and calculator backends. Example configs reference JARVIS IDs and calculator names. Structures/reference data and MLIP checkpoints are external or model-specific. | Partial inputs exist, but no complete frozen Harbor task image/input bundle or rights-cleared model roster was established. |
-| Evaluator | The paper compares computed properties with JARVIS-DFT references and reports property metrics; the repository has `tests/test_run_chipsff.py` with 14 package test functions. | No agent submission evaluator. The pytest functions are software tests with a few broad assertions, not benchmark grading for agents. |
-| Reference solution | Published MLIP outputs and results are model predictions and summary metrics. | No agent-authored reference submissions. |
+| Adapter generation | Pass; one derived task, native source count stays zero | [adapter package](../../adapters/chipsff/), tracked task and `task_tree_manifest.json` |
+| Harbor schema / task check | Pass; schema 1.4, separate verifier, `/app/artifacts` handoff | [task.toml](../../tasks/chipsff/mlearn-ge169-mace/task.toml), [workflow validation](derived_workflow/workflow_validation.json) |
+| Source evaluator Oracle | Pass; reward 1.0, 12 atoms, 36 force components, force MAE 0.0852831549 eV/Å, 9 stress entries, stress MAE 0.5577934199 GPa | [Oracle receipt](derived_workflow/evidence/harbor_oracle/receipt.json), [evaluation](derived_workflow/evidence/harbor_oracle/verifier-evaluation.json) |
+| No-op control | Expected fail; reward 0.0 on missing force archive | [no-op receipt](derived_workflow/evidence/harbor_noop/receipt.json), [evaluation](derived_workflow/evidence/harbor_noop/verifier-evaluation.json) |
+| Malformed archive and tolerance | Unit tests pass: malformed ZIP is rejected; tolerance is inclusive at 0.25 and rejects 0.250001 | [focused tests](../../tests/test_chipsff_workflow.py) |
+| Harbor malformed-archive trial | Interrupted before a valid receipt was produced; not counted as a pass | Recorded in [friction log](FRICTION_LOG.md) |
 
-The paper's units are model × structure × property calculations and force-prediction rows. The JARVIS-Leaderboard entries score property-prediction models. Neither is, as released, an LLM/agent task suite. The source code has nine example JSON configurations, not nine benchmark tasks.
+Oracle and no-op ran on Harbor 0.26.0 with Docker Compose 5.8.1 and Docker 29.5.2 (`linux/arm64`) via Colima. The verifier is isolated and received `/app/artifacts`; the first Oracle attempt exposed that this transfer had to be declared at task level. The actual rewards and run artifacts are retained under `derived_workflow/evidence/`.
 
-## Reported-results figure
+## Measured workflow figure
 
-Figure 1 is a source-results display, not a Harbor adaptation result. It transcribes Table 3 values from the CC-BY paper. Panel A prints raw MAEs; color maps each value to its within-property rank because the columns have different units. Panel B shows the source-reported per-CPU total time on a log scale. The publication reports no uncertainty for these aggregate values, and the figure does not infer one.
+The new [A/B/composite figure](figures/workflow/chipsff_ge169_workflow_figure.png) uses the actual Harbor Oracle output: Panel A is a force-component parity plot; Panel B compares the six symmetry-unique stress terms while the caption explains that the source metric scores all nine tensor entries. It gives counts and MAEs for one structure and shows no confidence interval or population uncertainty. Standalone A and B each have independent render/export paths. Plot Atlas's `paired_dumbbell` recipe supplies the paired stress panel; no registered prediction-parity recipe matched the force panel's data grammar, so that panel is a custom parity plot using Atlas publication styling. The exact Plot Atlas catalog/recipe inspection, final PNG/PDF/SVG sizes and hashes, and final-size visual QA are in [workflow caption](figures/workflow/caption.md) and [workflow QA ledger](figures/workflow/qa_ledger.json).
 
-The standalone panel scripts [panel_a.py](figures/panel_a.py) and [panel_b.py](figures/panel_b.py) export PNG/PDF/SVG independently. [render_table3.py](figures/render_table3.py) composes them into the two-panel figure. Plot Atlas's `clustered_heatmap` was not used as the underlying grammar: its registered semantics are clustered similarity/expression matrices, while CHIPS-FF columns have different physical units and source-defined model order. The figure instead uses source-order rows, a labeled within-property rank fill and exact values. Atlas typography, palette and publication styling are reused.
+![Ge-169 one-structure force and stress workflow outputs](figures/workflow/chipsff_ge169_workflow_figure.png)
 
-![Published CHIPS-FF Table 3 metrics and per-CPU compute time](figures/chipsff_table3_figure1.png)
+The separate [Table 3 figure](figures/chipsff_table3_figure1.png) transcribes paper values for 16 models and the 104-material paper set. It has its own caption and [final-size QA ledger](figures/qa_ledger.json); its values are not mixed with the Harbor Oracle result.
 
-Caption: [figures/caption.md](figures/caption.md). All nine exported raster/vector files (standalone A/B and composite) are inventoried in [figures/qa_ledger.json](figures/qa_ledger.json), with separate A/B checks for axis and tick spacing, long labels, colorbar, annotation collisions and final export geometry.
+## Reproduction
 
-## Reproduction and validation
-
-The evidence validator uses only the Python standard library and verifies the pinned source SHA256 inventory, source-unit counts, file inventory and figure exports. It does not claim that the upstream scientific suite was executed.
+From the repository root, fetch the exact source and build the task deterministically:
 
 ```bash
 git clone https://github.com/usnistgov/chipsff .work/chipsff-upstream
 git -C .work/chipsff-upstream checkout 60a378c4c486138004f5e7a338b8310170c349c6
-python3 docs/chipsff/validate_evidence.py --source-dir .work/chipsff-upstream
+PYTHONPATH=adapters/chipsff/src python -m chipsff.main \
+  --source-dir .work/chipsff-upstream --output-dir .work/chipsff-generated --overwrite
+python -m pytest -q tests/test_chipsff_workflow.py
+python docs/chipsff/validate_evidence.py --source-dir .work/chipsff-upstream
+python docs/chipsff/derived_workflow/validate_workflow.py
 ```
 
-Render all figure files with the user's Plot Atlas environment:
+Render the derived figure with a Plot Atlas checkout (no Atlas path is embedded in the script):
 
 ```bash
-PLOT_ATLAS_ROOT=/Users/yicao/Documents/ARC/resourses/plot_library \
-  /Users/yicao/Documents/ARC/resourses/plot_library/.venv/bin/python \
-  docs/chipsff/figures/panel_a.py
-PLOT_ATLAS_ROOT=/Users/yicao/Documents/ARC/resourses/plot_library \
-  /Users/yicao/Documents/ARC/resourses/plot_library/.venv/bin/python \
-  docs/chipsff/figures/panel_b.py
-PLOT_ATLAS_ROOT=/Users/yicao/Documents/ARC/resourses/plot_library \
-  /Users/yicao/Documents/ARC/resourses/plot_library/.venv/bin/python \
-  docs/chipsff/figures/render_table3.py
+PLOT_ATLAS_ROOT=/path/to/plot_library \
+  python docs/chipsff/figures/workflow/render_workflow_figure.py --panel both
+python docs/chipsff/figures/workflow/build_qa_ledger.py
 ```
 
-Validation report: [validation.json](validation.json). The raster exports were visually opened at publication size; SVG files were parsed as XML and PDF page geometry/text extraction were checked. These are figure/package checks, not CHIPS-FF scientific reruns.
+The original Harbor run commands and runtime profile are transcribed in [rerun.md](derived_workflow/rerun.md). Current scientific outputs and validator receipts are committed so that review does not require rerunning MACE or Docker.
 
-## Friction and review boundaries
+## Review boundary
 
-[FRICTION_LOG.md](FRICTION_LOG.md) records the tag/version mismatch, scientific-unit mismatch, rights separation, JARVIS slug distinction, static-paper versus live-leaderboard separation, external asset/resource limits, plot-grammar choice, and citation verification. The only valid next step toward agent evaluation is a separately authorized, newly named agent-workflow benchmark definition with frozen instructions, inputs, evaluator, reference outputs, asset rights, tolerances and resource envelope. That would not be CHIPS-FF model-performance parity.
-
-All checks here are agent-assisted source and artifact checks. They do not constitute NIST author review, legal sign-off, domain-expert acceptance, or Harbor index owner approval.
+This delivery demonstrates a functioning, source-grounded derived Harbor workflow. It does **not** establish native CHIPS-FF agent tasks, parity with the paper or leaderboard, model generalization, broad scientific acceptance, or Harbor index eligibility. Asset/code rights limits, one-structure scope, and the interrupted malformed Harbor control remain explicit. All checks are agent-assisted; they are not NIST author review, legal sign-off, or domain-expert human acceptance.
