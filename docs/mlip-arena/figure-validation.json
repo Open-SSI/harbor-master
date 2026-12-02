@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "validator": "docs/mlip-arena/validate_figure.py",
+  "generated_utc": "2026-12-02T04:09:24+00:00",
+  "figure": "Figure 1",
+  "status": "pass",
+  "artifact_checks": {
+    "PNG": {
+      "sha256": "a8684ee5c222bdbd1ace00c909dbe28e607fddaa15a27d4353ab93a289561fef",
+      "pixels": [
+        2130,
+        1410
+      ],
+      "dpi": [
+        299.999,
+        299.999
+      ],
+      "physical_size_inches": [
+        7.1,
+        4.7
+      ]
+    },
+    "PDF": {
+      "sha256": "980359008598ab95d7dd5070a3a28f61433beaf0d78d796b7a97136208464e10",
+      "physical_size_inches": [
+        7.1,
+        4.7
+      ],
+      "page_size_points": [
+        511.2,
+        338.4
+      ],
+      "fonts_embedded": true,
+      "embedded_raster_images": false
+    }
+  },
+  "deterministic_repeat": {
+    "requested": true,
+    "status": "pass",
+    "repeat_sha256": {
+      "PNG": "a8684ee5c222bdbd1ace00c909dbe28e607fddaa15a27d4353ab93a289561fef",
+      "PDF": "980359008598ab95d7dd5070a3a28f61433beaf0d78d796b7a97136208464e10"
+    }
+  },
+  "checks": [
+    {
+      "check": "qa ledger status",
+      "status": "pass",
+      "detail": "pass"
+    },
+    {
+      "check": "artifact inventory",
+      "status": "pass",
+      "detail": "['docs/mlip-arena/figures/source-fit.pdf', 'docs/mlip-arena/figures/source-fit.png']"
+    },
+    {
+      "check": "PNG file hash",
+      "status": "pass",
+      "detail": "a8684ee5c222bdbd1ace00c909dbe28e607fddaa15a27d4353ab93a289561fef"
+    },
+    {
+      "check": "PNG signature",
+      "status": "pass",
+      "detail": "source-fit.png"
+    },
+    {
+      "check": "PNG final pixel dimensions",
+      "status": "pass",
+      "detail": "[2130, 1410]"
+    },
+    {
+      "check": "PNG physical resolution",
+      "status": "pass",
+      "detail": "[299.999, 299.999]"
+    },
+    {
+      "check": "PNG physical size",
+      "status": "pass",
+      "detail": "[7.1, 4.7]"
+    },
+    {
+      "check": "PNG visual inspection",
+      "status": "pass",
+      "detail": "Direct original-resolution raster inspection"
+    },
+    {
+      "check": "PDF file hash",
+      "status": "pass",
+      "detail": "980359008598ab95d7dd5070a3a28f61433beaf0d78d796b7a97136208464e10"
+    },
+    {
+      "check": "PDF header",
+      "status": "pass",
+      "detail": "%PDF-1.4"
+    },
+    {
+      "check": "PDF page box present",
+      "status": "pass",
+      "detail": "MediaBox in PDF page tree"
+    },
+    {
+      "check": "PDF page dimensions",
+      "status": "pass",
+      "detail": "[511.2, 338.4]"
+    },
+    {
+      "check": "PDF physical size",
+      "status": "pass",
+      "detail": "[7.1, 4.7]"
+    },
+    {
+      "check": "PDF fonts embedded",
+      "status": "pass",
+      "detail": "True"
+    },
+    {
+      "check": "PDF remains vector",
+      "status": "pass",
+      "detail": "embedded raster images: False"
+    },
+    {
+      "check": "PDF visual inspection",
+      "status": "pass",
+      "detail": "macOS sips rasterized PDF at final placement dimensions; raster inspected and compared with PNG"
+    },
+    {
+      "check": "panel QA coverage",
+      "status": "pass",
+      "detail": "['A', 'B']"
+    },
+    {
+      "check": "panel final-size layout QA",
+      "status": "pass",
+      "detail": "all listed checks pass"
+    },
+    {
+      "check": "rejected SVG excluded",
+      "status": "pass",
+      "detail": "SVG is absent from the figure inventory and filesystem"
+    },
+    {
+      "check": "deterministic repeat render",
+      "status": "pass",
+      "detail": "{\"PDF\": \"980359008598ab95d7dd5070a3a28f61433beaf0d78d796b7a97136208464e10\", \"PNG\": \"a8684ee5c222bdbd1ace00c909dbe28e607fddaa15a27d4353ab93a289561fef\"}"
+    }
+  ]
+}

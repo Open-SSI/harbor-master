@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "benchmark": "MLIP Arena",
+  "observed_at": "2026-12-01",
+  "sources": {
+    "github": {
+      "url": "https://github.com/atomind-ai/mlip-arena",
+      "branch": "main",
+      "commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+      "commit_date": "2026-06-15T18:14:14-07:00",
+      "package_version": "0.2.1",
+      "git_tag_for_pinned_commit": null,
+      "license": "Apache-2.0",
+      "citation": "Chiang et al., MLIP Arena: Advancing Fairness and Transparency in Machine Learning Interatomic Potentials via an Open, Accessible Benchmark Platform, NeurIPS 2025 Datasets and Benchmarks Track, DOI 10.52202/085713-4410."
+    },
+    "paper": {
+      "title": "MLIP Arena: Advancing Fairness and Transparency in Machine Learning Interatomic Potentials via an Open, Accessible Benchmark Platform",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/bfa45223cc236855dbaa5c468c809896-Abstract-Datasets_and_Benchmarks_Track.html",
+      "doi": "10.52202/085713-4410",
+      "year": 2025,
+      "primary_evaluation_subject": "machine-learning interatomic-potential models",
+      "perspectives": [
+        "Asymptotic behaviors",
+        "Stability and reactivity",
+        "Distribution shifts",
+        "Thermodynamic properties"
+      ]
+    },
+    "huggingface_space": {
+      "url": "https://huggingface.co/spaces/atomind/mlip-arena",
+      "revision": "1508879571257075528db9522e845605256f6b74",
+      "last_visible_sync": "2026-03-27T03:03:42",
+      "last_visible_sync_message": "Clean sync from main branch",
+      "state_at_review": "Running"
+    },
+    "huggingface_dataset": {
+      "url": "https://huggingface.co/datasets/atomind/mlip-arena",
+      "revision": "6b66842c34c92ad1f81a90df0d7e64a6e3ad1ca4",
+      "license_declared_by_hub": "Apache-2.0",
+      "reported_total_size": "1.96 GB",
+      "viewer_state_at_review": "Unavailable: streaming parser reported inconsistent JSON types for an atom-cell array field.",
+      "downloaded_or_redistributed": false
+    }
+  },
+  "rights_and_access": {
+    "repository_code": "Apache-2.0 at the pinned repository root. Some vendored/adapted task modules retain third-party BSD-3-Clause notices in their headers; preserve those notices if source code is ever redistributed.",
+    "benchmark_dataset": "The Hugging Face dataset page declares Apache-2.0; no data payload was downloaded or copied into this package.",
+    "model_checkpoints": "Not included. The source model registry lists separate and mixed model licenses, blank license fields, and checkpoints that may require Hugging Face authentication or gated access. Repository code rights do not establish checkpoint rights.",
+    "paper_assets": "No paper text, figure, or table was copied into Git; the source paper is cited and its public taxonomy is summarized."
+  },
+  "source_checkout": {
+    "pinned_git_lfs_pointer_files": 117,
+    "lfs_payloads_downloaded": false,
+    "checked_in_raw_data_or_model_weights": false,
+    "reason": "The published benchmark uses large structure/result artifacts and model checkpoints with separate access and rights conditions."
+  },
+  "source_file_sha256": {
+    "README.md": "30fb4be6a096a58eade8ff2f425c9bcbc0146032d4dc7011b39efc18f2e2c516",
+    "pyproject.toml": "7e0ec15106f51738c9fb864cce1fe75b8fc55ca40398dc1560a4c776c07b97fb",
+    "mlip_arena/tasks/README.md": "f14a6334da1b5151af138fa0b0dfc5a117d70cf5382367b90d105a0320676ca6",
+    "mlip_arena/tasks/registry.yaml": "3e315bfb11264caa98597c99cf7a37d972b2ea36165cf3e5991a8f2841c34edf",
+    "mlip_arena/tasks/optimize.py": "a814684dc27c117ff72c881dcd8f61f10604915edf5879589c659a72f5be641f",
+    "mlip_arena/tasks/eos.py": "10cd7e38ff3f415f7251b588c7f97c6ba72109f62a85710cb5e7044951e8511d",
+    "mlip_arena/tasks/ev.py": "1cccac05be9bf9e59fccf9246115d0853c43d1b58be4f9029a06894fb9c49c78",
+    "mlip_arena/tasks/md.py": "2805d2a71c88baaf41e79fcdf4f0403a60b2eee1acea9914231b8b4ab6bf1226",
+    "mlip_arena/tasks/phonon.py": "cea3a488f845a7d78b06206d64b926d772a075fe5f09a9c0f4ad8e928f2c3199",
+    "mlip_arena/tasks/neb.py": "fff7f392f3604dd40140e5fda4beeeb194116acb0966938dbe3570f0a8754d1e",
+    "mlip_arena/tasks/elasticity.py": "5e65aa00158adfeac2681c0b960b43ca1fb0344ff6bb295146411bf7f44995de",
+    "mlip_arena/models/registry.yaml": "25e6432212fa26054c48b9274510c34c02ac09d2d5c6eae99cf164774ce267e5",
+    "benchmarks/submit.py": "b2c2f0c1e79bccb1bd61f43e7c5ea99afd0cb5951c4a7ba4d9e13e258ffef3c4",
+    "serve/leaderboard.py": "28cb6b28988842ec71495ae553532c851499ddad91c8525a3ff6f2ba7d8d52d8"
+  }
+}

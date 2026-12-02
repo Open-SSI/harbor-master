@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "source_commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+  "rows": [
+    {
+      "source_family": "Asymptotic behaviors",
+      "paper_examples": ["Equation of state", "Diatomic curves"],
+      "source_paths": ["benchmarks/diatomics", "benchmarks/eos_bulk", "benchmarks/ev", "mlip_arena/flows/eos_bulk.py", "mlip_arena/flows/ev.py"],
+      "native_unit": "An MLIP calculator evaluated on a structure or material collection through Prefect calculations.",
+      "native_output": "Predicted energies/curves and model-level benchmark summaries or ranks.",
+      "agent_instruction": "absent",
+      "agent_scoped_inputs_and_tools": "not defined",
+      "agent_submission_evaluator": "absent; evaluator target is the MLIP model's physical predictions",
+      "agent_reference_solution": "absent",
+      "harbor_task_count": 0
+    },
+    {
+      "source_family": "Stability and reactivity",
+      "paper_examples": ["Compression", "Heating", "Combustion"],
+      "source_paths": ["benchmarks/stability", "benchmarks/combustion", "mlip_arena/flows/stability.py"],
+      "native_unit": "Molecular-dynamics and reactivity workflows run with a selected MLIP calculator.",
+      "native_output": "Trajectories and physical-stability/reactivity summaries for the evaluated MLIP.",
+      "agent_instruction": "absent",
+      "agent_scoped_inputs_and_tools": "not defined",
+      "agent_submission_evaluator": "absent; model behavior is measured",
+      "agent_reference_solution": "absent",
+      "harbor_task_count": 0
+    },
+    {
+      "source_family": "Distribution shifts",
+      "paper_examples": ["Energy conservation", "Differential entropy", "Force rotational equivariance"],
+      "source_paths": ["mlip_arena/flows/conservation.py", "benchmarks/force_equivariance"],
+      "native_unit": "A chosen MLIP is evaluated along or across shifted structure/configuration support.",
+      "native_output": "Conservation, entropy, and symmetry-related diagnostics of model predictions.",
+      "agent_instruction": "absent",
+      "agent_scoped_inputs_and_tools": "not defined",
+      "agent_submission_evaluator": "absent; evaluator compares model outputs/physical properties",
+      "agent_reference_solution": "absent",
+      "harbor_task_count": 0
+    },
+    {
+      "source_family": "Thermodynamic properties",
+      "paper_examples": ["Vacancy migration", "Dynamical stability", "Phase transition", "Gas adsorption"],
+      "source_paths": ["benchmarks/vacancy_migration", "benchmarks/c2db", "benchmarks/mof"],
+      "native_unit": "A selected potential runs scientific workflows on structure/material data.",
+      "native_output": "Material-property predictions and physical-behavior results used to compare potentials.",
+      "agent_instruction": "absent",
+      "agent_scoped_inputs_and_tools": "not defined",
+      "agent_submission_evaluator": "absent; not a grader for an agent response",
+      "agent_reference_solution": "absent",
+      "harbor_task_count": 0
+    }
+  ],
+  "count_semantics": {
+    "paper_perspectives": 4,
+    "current_space_registry_pages": 5,
+    "public_package_task_exports": 7,
+    "Harbor_agent_tasks_faithfully_generated": 0
+  },
+  "roster_note": "These counts describe distinct source layers. They must not be merged as though they were one fixed agent-task roster."
+}

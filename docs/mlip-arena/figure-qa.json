@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "figure": "Figure 1",
+  "classification": "source-fit schematic; not a quantitative performance figure",
+  "status": "pass",
+  "intended_placement": {
+    "width_inches": 7.1,
+    "height_inches": 4.7,
+    "dpi_for_png": 300,
+    "raster_dimensions_px": [2130, 1410]
+  },
+  "typography_pt": {
+    "font_family_priority": ["Arial", "Liberation Sans", "DejaVu Sans"],
+    "panel_letters": 12.5,
+    "panel_titles": 11.5,
+    "panel_subtitles": 10.0,
+    "taxonomy_heading": 10.0,
+    "taxonomy_card_titles": 9.6,
+    "taxonomy_card_examples": 8.9,
+    "harbor_card_titles": 10.0,
+    "harbor_card_evidence": 9.2,
+    "status_badges": 7.2,
+    "conclusion": 9.4
+  },
+  "artifacts": [
+    {
+      "path": "docs/mlip-arena/figures/source-fit.png",
+      "format": "PNG",
+      "sha256": "a8684ee5c222bdbd1ace00c909dbe28e607fddaa15a27d4353ab93a289561fef",
+      "pixels": [2130, 1410],
+      "physical_size_inches_at_300_dpi": [7.1, 4.7],
+      "visual_inspection": {
+        "method": "Direct original-resolution raster inspection",
+        "renderer": "Matplotlib 3.9.4 Agg",
+        "result": "pass"
+      }
+    },
+    {
+      "path": "docs/mlip-arena/figures/source-fit.pdf",
+      "format": "PDF",
+      "sha256": "980359008598ab95d7dd5070a3a28f61433beaf0d78d796b7a97136208464e10",
+      "page_size_points": [511.2, 338.4],
+      "physical_size_inches": [7.1, 4.7],
+      "embedded_fonts": true,
+      "embedded_raster_images": false,
+      "rasterized_for_visual_inspection_px": [2130, 1410],
+      "visual_inspection": {
+        "method": "macOS sips rasterized PDF at final placement dimensions; raster inspected and compared with PNG",
+        "renderer": "macOS sips / Quartz; PDF 1.4",
+        "result": "pass"
+      }
+    }
+  ],
+  "excluded_artifacts": [
+    {
+      "path": "docs/mlip-arena/figures/source-fit.svg",
+      "format": "SVG",
+      "status": "failed_and_removed",
+      "reason": "macOS sips misrendered text-path glyphs as large overlays; a CairoSVG pass was not sufficient to establish compatibility with the user's target renderer."
+    }
+  ],
+  "panel_checks": [
+    {
+      "panel": "A",
+      "checks": {
+        "panel_letter_clear_of_title": "pass",
+        "title_and_subtitle_inside_panel": "pass",
+        "calculator_workflow_outcome_boxes_and_arrows_separate": "pass",
+        "four_paper_perspectives_are_distinct_rows": "pass",
+        "two_line_examples_remain_inside_reserved_cards": "pass",
+        "scored_entity_note_inside_panel": "pass",
+        "no_collisions_or_clipping_at_final_size": "pass",
+        "axes_ticks_legend_colorbar": "not_applicable_schematic"
+      }
+    },
+    {
+      "panel": "B",
+      "checks": {
+        "panel_letter_clear_of_title": "pass",
+        "title_and_subtitle_inside_panel": "pass",
+        "four_harbor_components_have_distinct_evidence_rows": "pass",
+        "status_badges_inside_reserved_right_column": "pass",
+        "evidence_text_does_not_overlap_status_badges": "pass",
+        "zero_task_conclusion_inside_callout": "pass",
+        "no_collisions_or_clipping_at_final_size": "pass",
+        "axes_ticks_legend_colorbar": "not_applicable_schematic"
+      }
+    }
+  ],
+  "provenance": {
+    "render_script": "docs/mlip-arena/render_source_fit.py",
+    "data": "docs/mlip-arena/figure-data.json",
+    "caption": "docs/mlip-arena/figure-caption.md",
+    "source_revision": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+    "claims_performance_result": false
+  }
+}

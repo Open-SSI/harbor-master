@@ -1,0 +1,174 @@
+{
+  "agent_task_files_found": {
+    "instruction": [],
+    "reference_solution": [],
+    "task_config": [],
+    "task_verifier": []
+  },
+  "benchmark": "MLIP Arena",
+  "classification": "scientific_model_evaluation",
+  "curation_eligible": false,
+  "decision": "not_adaptable_as_faithful_harbor_agent_benchmark",
+  "execution_reason": "No solver task can be generated faithfully from this source. Upstream scientific workflows were not run; the pinned Git checkout contains Git-LFS pointer files for several result/data artifacts.",
+  "execution_status": "not_run",
+  "generated_harbor_task_count": 0,
+  "git_lfs_pointer_count_in_checkout": 117,
+  "git_lfs_pointer_examples": [
+    ".devcontainer/devcontainer.json",
+    "benchmarks/c2db/ALIGNN.parquet",
+    "benchmarks/c2db/CHGNet.parquet",
+    "benchmarks/c2db/M3GNet.parquet",
+    "benchmarks/c2db/MACE-MP(M).parquet",
+    "benchmarks/c2db/MACE-MPA.parquet",
+    "benchmarks/c2db/MatterSim.parquet",
+    "benchmarks/c2db/ORBv2.parquet",
+    "benchmarks/c2db/SevenNet.parquet",
+    "benchmarks/c2db/c2db-confusion_matrices.pdf",
+    "benchmarks/c2db/c2db-f1_bar.pdf",
+    "benchmarks/c2db/c2db.db"
+  ],
+  "harbor_four_part_fidelity": [
+    {
+      "evidence": "Upstream materials describe calculations to run as an MLIP researcher; no solver-agent instruction or response schema is defined.",
+      "part": "Agent instruction and requested submission",
+      "status": "absent"
+    },
+    {
+      "evidence": "The package supplies ASE structures, model/calculator interfaces, and Prefect workflows, but not a fixed per-agent task package.",
+      "part": "Task-scoped solver inputs and tools",
+      "status": "different unit"
+    },
+    {
+      "evidence": "Analysis and leaderboard code evaluates MLIP predictions and physical behavior; it does not grade an agent-authored answer.",
+      "part": "Evaluator for an agent submission",
+      "status": "different target"
+    },
+    {
+      "evidence": "Pretrained MLIPs and benchmark results are evaluated systems/artifacts, not a reference agent response.",
+      "part": "Reference solution for an agent",
+      "status": "absent"
+    }
+  ],
+  "interpretation": "The source evaluates interatomic-potential models by running atomistic workflows and aggregating physical outcomes. It does not define agent instructions, agent submissions, an agent-response evaluator, or reference agent solutions. Generating Harbor tasks would introduce a new task and target.",
+  "native_harbor_agent_task_count": 0,
+  "paper_perspectives": [
+    {
+      "examples": [
+        "equation of state",
+        "diatomic curves"
+      ],
+      "name": "Asymptotic behaviors",
+      "source_paths": [
+        "benchmarks/diatomics",
+        "benchmarks/eos_bulk",
+        "benchmarks/ev"
+      ]
+    },
+    {
+      "examples": [
+        "compression",
+        "heating",
+        "combustion"
+      ],
+      "name": "Stability and reactivity",
+      "source_paths": [
+        "benchmarks/stability",
+        "benchmarks/combustion"
+      ]
+    },
+    {
+      "examples": [
+        "energy conservation",
+        "differential entropy",
+        "force rotational equivariance"
+      ],
+      "name": "Distribution shifts",
+      "source_paths": [
+        "benchmarks/force_equivariance",
+        "mlip_arena/flows/conservation.py"
+      ]
+    },
+    {
+      "examples": [
+        "vacancy migration",
+        "dynamical stability",
+        "phase transition",
+        "gas adsorption"
+      ],
+      "name": "Thermodynamic properties",
+      "source_paths": [
+        "benchmarks/vacancy_migration",
+        "benchmarks/c2db",
+        "benchmarks/mof"
+      ]
+    }
+  ],
+  "production_ready": false,
+  "rosters": {
+    "current_leaderboard_pages": [
+      "Homonuclear diatomics",
+      "Equation of state",
+      "Energy-volume scans",
+      "Stability",
+      "Combustion"
+    ],
+    "model_registry_keys": [
+      "MACE-MP(M)",
+      "CHGNet",
+      "M3GNet",
+      "MatterSim",
+      "ORBv2",
+      "SevenNet",
+      "eqV2(OMat)",
+      "MACE-MPA",
+      "eSEN",
+      "EquiformerV2(OC22)",
+      "EquiformerV2(OC20)",
+      "eSCN(OC20)",
+      "MACE-OFF(M)",
+      "ANI2x",
+      "ALIGNN",
+      "DeepMD",
+      "ORB",
+      "PET-OAM",
+      "PET-MAD",
+      "NequIP-OAM-L",
+      "UMA-S-1P1"
+    ],
+    "native_prefect_task_functions": [
+      "mlip_arena/tasks/elasticity.py::fit_elastic_tensor",
+      "mlip_arena/tasks/elasticity.py::run",
+      "mlip_arena/tasks/eos.py::run",
+      "mlip_arena/tasks/ev.py::run",
+      "mlip_arena/tasks/md.py::run",
+      "mlip_arena/tasks/neb.py::run",
+      "mlip_arena/tasks/neb.py::run_from_endpoints",
+      "mlip_arena/tasks/optimize.py::run",
+      "mlip_arena/tasks/phonon.py::get_phonopy",
+      "mlip_arena/tasks/phonon.py::run"
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+    "commit_matches_pin": true,
+    "expected_commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+    "file_sha256": {
+      "README.md": "30fb4be6a096a58eade8ff2f425c9bcbc0146032d4dc7011b39efc18f2e2c516",
+      "benchmarks/submit.py": "b2c2f0c1e79bccb1bd61f43e7c5ea99afd0cb5951c4a7ba4d9e13e258ffef3c4",
+      "mlip_arena/models/registry.yaml": "25e6432212fa26054c48b9274510c34c02ac09d2d5c6eae99cf164774ce267e5",
+      "mlip_arena/tasks/README.md": "f14a6334da1b5151af138fa0b0dfc5a117d70cf5382367b90d105a0320676ca6",
+      "mlip_arena/tasks/elasticity.py": "5e65aa00158adfeac2681c0b960b43ca1fb0344ff6bb295146411bf7f44995de",
+      "mlip_arena/tasks/eos.py": "10cd7e38ff3f415f7251b588c7f97c6ba72109f62a85710cb5e7044951e8511d",
+      "mlip_arena/tasks/ev.py": "1cccac05be9bf9e59fccf9246115d0853c43d1b58be4f9029a06894fb9c49c78",
+      "mlip_arena/tasks/md.py": "2805d2a71c88baaf41e79fcdf4f0403a60b2eee1acea9914231b8b4ab6bf1226",
+      "mlip_arena/tasks/neb.py": "fff7f392f3604dd40140e5fda4beeeb194116acb0966938dbe3570f0a8754d1e",
+      "mlip_arena/tasks/optimize.py": "a814684dc27c117ff72c881dcd8f61f10604915edf5879589c659a72f5be641f",
+      "mlip_arena/tasks/phonon.py": "cea3a488f845a7d78b06206d64b926d772a075fe5f09a9c0f4ad8e928f2c3199",
+      "mlip_arena/tasks/registry.yaml": "3e315bfb11264caa98597c99cf7a37d972b2ea36165cf3e5991a8f2841c34edf",
+      "pyproject.toml": "7e0ec15106f51738c9fb864cce1fe75b8fc55ca40398dc1560a4c776c07b97fb",
+      "serve/leaderboard.py": "28cb6b28988842ec71495ae553532c851499ddad91c8525a3ff6f2ba7d8d52d8"
+    },
+    "package_version": "0.2.1"
+  }
+}
