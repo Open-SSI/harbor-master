@@ -9,6 +9,29 @@
     "dpi_for_png": 300,
     "raster_dimensions_px": [2130, 1410]
   },
+  "render_environment": {
+    "operating_system": "macOS 26.6.2 arm64",
+    "python": "3.9.6",
+    "matplotlib": "3.9.4",
+    "backend": "agg",
+    "numpy": "2.0.2",
+    "pillow": "11.3.0",
+    "freetype": "2.6.1",
+    "fonts": [
+      {
+        "family": "Arial",
+        "weight": "normal",
+        "path": "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "sha256": "525979822591a3447cfc49d943d6f7683508e25543407871c0ed8fed05fd2bd9"
+      },
+      {
+        "family": "Arial",
+        "weight": "bold",
+        "path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "sha256": "d72db21f9242aedd6b917d8549ad5921766b24d5f8d0becfda2ff4c620b3c2e0"
+      }
+    ]
+  },
   "typography_pt": {
     "font_family_priority": ["Arial", "Liberation Sans", "DejaVu Sans"],
     "panel_letters": 12.5,

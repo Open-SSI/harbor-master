@@ -7,7 +7,10 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import platform
 import re
+import shutil
+import subprocess
 import struct
 import tempfile
 from datetime import datetime, timezone
@@ -20,6 +23,66 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def pixel_digest(path: Path) -> tuple[str, tuple[int, int]]:
+    """Hash decoded RGBA pixels so PNG/PDF container metadata does not matter."""
+    from PIL import Image
+
+    with Image.open(path) as image:
+        rgba = image.convert("RGBA")
+        return hashlib.sha256(rgba.tobytes()).hexdigest(), rgba.size
+
+
+def rasterize_pdf_for_target(pdf_path: Path, output_path: Path, dimensions: tuple[int, int]) -> None:
+    """Rasterize through macOS Quartz, the renderer used for final visual QA."""
+    sips = shutil.which("sips")
+    if sips is None:
+        raise RuntimeError("--deterministic-repeat requires macOS sips for the documented Quartz target-renderer check")
+    width, height = dimensions
+    subprocess.run(
+        [sips, "-s", "format", "png", "-z", str(height), str(width), str(pdf_path), "--out", str(output_path)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+def renderer_environment() -> dict:
+    """Capture runtime and Arial font details relevant to byte-identical output."""
+    import matplotlib
+    import matplotlib.font_manager as font_manager
+    import matplotlib.ft2font as ft2font
+    import numpy
+    import PIL
+    from matplotlib.font_manager import FontProperties
+
+    fonts = []
+    for weight in ("normal", "bold"):
+        font_path = Path(
+            font_manager.findfont(
+                FontProperties(family="Arial", weight=weight),
+                fallback_to_default=False,
+            )
+        )
+        fonts.append(
+            {
+                "family": "Arial",
+                "weight": weight,
+                "path": str(font_path),
+                "sha256": sha256(font_path),
+            }
+        )
+    return {
+        "operating_system": f"macOS {platform.mac_ver()[0]} {platform.machine()}",
+        "python": platform.python_version(),
+        "matplotlib": matplotlib.__version__,
+        "backend": matplotlib.get_backend().lower(),
+        "numpy": numpy.__version__,
+        "pillow": PIL.__version__,
+        "freetype": ft2font.__freetype_version__,
+        "fonts": fonts,
+    }
 
 
 def validate(root: Path, ledger_path: Path, repeat: bool) -> dict:
@@ -112,12 +175,58 @@ def validate(root: Path, ledger_path: Path, repeat: bool) -> dict:
         renderer = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(renderer)
         with tempfile.TemporaryDirectory(prefix="mlip-arena-figure-") as tmp:
-            repeated_png, repeated_pdf = renderer.render(root / "docs/mlip-arena/figure-data.json", Path(tmp))
-            repeated = {"PNG": sha256(repeated_png), "PDF": sha256(repeated_pdf)}
-        expected = {item["format"]: item["sha256"] for item in ledger["artifacts"]}
-        deterministic_pass = repeated == expected
-        record("deterministic repeat render", deterministic_pass, json.dumps(repeated, sort_keys=True))
-        deterministic = {"requested": True, "status": "pass", "repeat_sha256": repeated}
+            tmp_path = Path(tmp)
+            first_dir = tmp_path / "first"
+            second_dir = tmp_path / "second"
+            first_png, first_pdf = renderer.render(root / "docs/mlip-arena/figure-data.json", first_dir)
+            second_png, second_pdf = renderer.render(root / "docs/mlip-arena/figure-data.json", second_dir)
+            first_hashes = {"PNG": sha256(first_png), "PDF": sha256(first_pdf)}
+            second_hashes = {"PNG": sha256(second_png), "PDF": sha256(second_pdf)}
+            first_png_pixels, first_png_size = pixel_digest(first_png)
+            second_png_pixels, second_png_size = pixel_digest(second_png)
+            committed_png = root / "docs/mlip-arena/figures/source-fit.png"
+            committed_png_pixels, committed_png_size = pixel_digest(committed_png)
+            first_pdf_raster = tmp_path / "first-pdf-raster.png"
+            second_pdf_raster = tmp_path / "second-pdf-raster.png"
+            rasterize_pdf_for_target(first_pdf, first_pdf_raster, first_png_size)
+            rasterize_pdf_for_target(second_pdf, second_pdf_raster, second_png_size)
+            first_pdf_pixels, first_pdf_size = pixel_digest(first_pdf_raster)
+            second_pdf_pixels, second_pdf_size = pixel_digest(second_pdf_raster)
+
+        deterministic_checks = {
+            "PNG repeat pixels": first_png_pixels == second_png_pixels and first_png_size == second_png_size,
+            "PNG matches committed pixels": first_png_pixels == committed_png_pixels and first_png_size == committed_png_size,
+            "PDF repeat raster pixels": first_pdf_pixels == second_pdf_pixels and first_pdf_size == second_pdf_size,
+        }
+        for name, passed in deterministic_checks.items():
+            record(name, passed, "exact decoded pixel match" if passed else "rendered pixels differ")
+        pixel_hashes = {
+            "PNG": first_png_pixels,
+            "PDF_Quartz_raster": first_pdf_pixels,
+            "committed_PNG": committed_png_pixels,
+        }
+        deterministic = {
+            "requested": True,
+            "status": "pass" if all(deterministic_checks.values()) else "fail",
+            "comparison": "decoded RGBA pixels; container metadata and PDF object IDs are ignored",
+            "pixel_sha256": pixel_hashes,
+        }
+        observed_environment = renderer_environment()
+        reference_environment = ledger.get("render_environment")
+        environment_matches = observed_environment == reference_environment
+        expected_hashes = {item["format"]: item["sha256"] for item in ledger["artifacts"]}
+        hash_reproduction = "environment_mismatch"
+        if environment_matches:
+            exact_hash_match = first_hashes == expected_hashes and second_hashes == expected_hashes
+            record(
+                "bitwise figure regeneration in reference environment",
+                exact_hash_match,
+                json.dumps({"first": first_hashes, "second": second_hashes}, sort_keys=True),
+            )
+            hash_reproduction = "pass" if exact_hash_match else "fail"
+        deterministic["reference_environment"] = reference_environment
+        deterministic["observed_environment"] = observed_environment
+        deterministic["bitwise_artifact_hash_reproduction"] = hash_reproduction
 
     return {
         "schema_version": "1.0",

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "validator": "docs/mlip-arena/validate_figure.py",
-  "generated_utc": "2026-12-02T04:09:24+00:00",
+  "generated_utc": "2026-12-02T04:19:28+00:00",
   "figure": "Figure 1",
   "status": "pass",
   "artifact_checks": {
@@ -37,10 +37,59 @@
   "deterministic_repeat": {
     "requested": true,
     "status": "pass",
-    "repeat_sha256": {
-      "PNG": "a8684ee5c222bdbd1ace00c909dbe28e607fddaa15a27d4353ab93a289561fef",
-      "PDF": "980359008598ab95d7dd5070a3a28f61433beaf0d78d796b7a97136208464e10"
-    }
+    "comparison": "decoded RGBA pixels; container metadata and PDF object IDs are ignored",
+    "pixel_sha256": {
+      "PNG": "3c4e1fa991d59b3d82cf9dfd02c09582eb698076267bf3a50a8453b97e6f031f",
+      "PDF_Quartz_raster": "2395568a562a8d3c14c744ee7509e8ba7357e5fd43830c1c5a5112268fb1d614",
+      "committed_PNG": "3c4e1fa991d59b3d82cf9dfd02c09582eb698076267bf3a50a8453b97e6f031f"
+    },
+    "reference_environment": {
+      "operating_system": "macOS 26.6.2 arm64",
+      "python": "3.9.6",
+      "matplotlib": "3.9.4",
+      "backend": "agg",
+      "numpy": "2.0.2",
+      "pillow": "11.3.0",
+      "freetype": "2.6.1",
+      "fonts": [
+        {
+          "family": "Arial",
+          "weight": "normal",
+          "path": "/System/Library/Fonts/Supplemental/Arial.ttf",
+          "sha256": "525979822591a3447cfc49d943d6f7683508e25543407871c0ed8fed05fd2bd9"
+        },
+        {
+          "family": "Arial",
+          "weight": "bold",
+          "path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+          "sha256": "d72db21f9242aedd6b917d8549ad5921766b24d5f8d0becfda2ff4c620b3c2e0"
+        }
+      ]
+    },
+    "observed_environment": {
+      "operating_system": "macOS 26.6.2 arm64",
+      "python": "3.9.6",
+      "matplotlib": "3.9.4",
+      "backend": "agg",
+      "numpy": "2.0.2",
+      "pillow": "11.3.0",
+      "freetype": "2.6.1",
+      "fonts": [
+        {
+          "family": "Arial",
+          "weight": "normal",
+          "path": "/System/Library/Fonts/Supplemental/Arial.ttf",
+          "sha256": "525979822591a3447cfc49d943d6f7683508e25543407871c0ed8fed05fd2bd9"
+        },
+        {
+          "family": "Arial",
+          "weight": "bold",
+          "path": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+          "sha256": "d72db21f9242aedd6b917d8549ad5921766b24d5f8d0becfda2ff4c620b3c2e0"
+        }
+      ]
+    },
+    "bitwise_artifact_hash_reproduction": "pass"
   },
   "checks": [
     {
@@ -139,9 +188,24 @@
       "detail": "SVG is absent from the figure inventory and filesystem"
     },
     {
-      "check": "deterministic repeat render",
+      "check": "PNG repeat pixels",
       "status": "pass",
-      "detail": "{\"PDF\": \"980359008598ab95d7dd5070a3a28f61433beaf0d78d796b7a97136208464e10\", \"PNG\": \"a8684ee5c222bdbd1ace00c909dbe28e607fddaa15a27d4353ab93a289561fef\"}"
+      "detail": "exact decoded pixel match"
+    },
+    {
+      "check": "PNG matches committed pixels",
+      "status": "pass",
+      "detail": "exact decoded pixel match"
+    },
+    {
+      "check": "PDF repeat raster pixels",
+      "status": "pass",
+      "detail": "exact decoded pixel match"
+    },
+    {
+      "check": "bitwise figure regeneration in reference environment",
+      "status": "pass",
+      "detail": "{\"first\": {\"PDF\": \"980359008598ab95d7dd5070a3a28f61433beaf0d78d796b7a97136208464e10\", \"PNG\": \"a8684ee5c222bdbd1ace00c909dbe28e607fddaa15a27d4353ab93a289561fef\"}, \"second\": {\"PDF\": \"980359008598ab95d7dd5070a3a28f61433beaf0d78d796b7a97136208464e10\", \"PNG\": \"a8684ee5c222bdbd1ace00c909dbe28e607fddaa15a27d4353ab93a289561fef\"}}"
     }
   ]
 }

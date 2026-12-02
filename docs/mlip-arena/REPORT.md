@@ -69,16 +69,16 @@ Figure 1 is a source-fit schematic rather than a model performance chart. It map
 
 The Plot Atlas catalog and panel registry were inspected. Its `tcell_schematic` entry point and `plot_atlas.schematics.tcell_mechanism` recipe were reviewed along with the illustrated-schematic guide; the biology-specific examples do not match this taxonomy-to-task-contract comparison, so the figure uses a purpose-built two-panel card grammar. It follows the Atlas guidance for a clear workflow, semantic cards, title hierarchy, and a full-size label audit. It is 7.1 × 4.7 in at manuscript width with 12.5 pt panel letters, 11.5 pt panel titles, and 10 pt subtitles. The delivered vector master is PDF 1.4 with embedded fonts and no raster images; the SVG export failed the macOS Quartz rendering check and was removed from the deliverable.
 
-The machine-readable final-size visual audit is figure-qa.json. figure-validation.json records file hashes, PNG resolution and dimensions, PDF page size and vector/font properties, the two-panel visual QA status, and deterministic rerender hashes. The PNG was inspected at original resolution; the PDF was rasterized through macOS `sips` at 2130 × 1410 px and visually compared with the PNG.
+The machine-readable final-size visual audit is figure-qa.json. It records the reference rendering environment, including macOS, Python, Matplotlib, NumPy, Pillow, FreeType, and SHA256 fingerprints for the selected system Arial fonts. In that environment the PNG and PDF regenerate byte-for-byte to their committed hashes. figure-validation.json records committed file hashes, PNG resolution and dimensions, PDF page size and vector/font properties, the two-panel visual QA status, and repeat-render pixel checks. When the runtime or fonts differ, the validator checks decoded pixels and the committed asset hashes instead of claiming cross-environment byte identity. The PNG was inspected at original resolution; the PDF was rasterized through macOS `sips` at 2130 × 1410 px and visually compared with the PNG.
 
 ## Reproduction commands
 
 From the Harbor-Master repository root, with the pinned GitHub checkout available locally:
 
-1. Run the fit audit with Python 3.11 or later: uv run python docs/mlip-arena/fit_audit.py --source-dir /path/to/mlip-arena-at-6239aea --output docs/mlip-arena/fit-audit.json.
+1. Run the fit audit with Python 3.11 or later: `uv run python docs/mlip-arena/fit_audit.py --source-dir /path/to/mlip-arena-at-6239aea --output docs/mlip-arena/fit-audit.json`.
 2. Run focused tests: uv run pytest tests/test_mlip_arena_fit_audit.py.
-3. Render the figure in an environment with Matplotlib 3.9.4: python3 docs/mlip-arena/render_source_fit.py --output-dir docs/mlip-arena/figures.
-4. Validate hashes, final dimensions, PDF structure and embedded fonts, panel QA, rejected SVG exclusion, and deterministic repeat rendering: python3 docs/mlip-arena/validate_figure.py --deterministic-repeat.
+3. For byte-identical regeneration, use the reference macOS environment recorded in figure-qa.json (Python 3.9.6, Matplotlib 3.9.4, NumPy 2.0.2, Pillow 11.3.0, FreeType 2.6.1, and the recorded Arial font hashes): `MPLBACKEND=Agg /usr/bin/python3 docs/mlip-arena/render_source_fit.py --output-dir docs/mlip-arena/figures`.
+4. Validate artifact hashes, final dimensions, PDF structure and embedded fonts, panel QA, rejected SVG exclusion, and repeat rendering: `MPLBACKEND=Agg /usr/bin/python3 docs/mlip-arena/validate_figure.py --deterministic-repeat`.
 5. Recheck the PDF using the macOS Quartz renderer: `sips -s format png -z 1410 2130 docs/mlip-arena/figures/source-fit.pdf --out /tmp/source-fit-pdf-review.png`; inspect that raster at original resolution. `pdfinfo` and `pdffonts` confirm a 7.1 × 4.7 in single-page PDF with embedded Arial faces. The attempted SVG is excluded and recorded as failed in figure-qa.json.
 
 The source checkout used to create this report was kept under the ignored .work directory and is not required in Git.
