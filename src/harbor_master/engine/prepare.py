@@ -132,7 +132,8 @@ async def oracle_problems(out: Path, n: int, jobs: Path, limits: dict | None = N
         caps = dict(limits or {})
         minutes = caps.pop("max_verify_minutes", 0)     # Harbor caps a reference solution's run as the agent's time
         result = await harbor.run(task_dir, jobs, "oracle", max_agent_seconds=minutes * 60, **caps)
-        why = "" if result.passed else (unpullable(result.error, task_dir) or slow_build(result.error, limits))
+        why = result.contract_error or ("" if result.passed else
+                                        (unpullable(result.error, task_dir) or slow_build(result.error, limits)))
         if why.startswith("its verifier did not finish"):
             slow.add(kind)
             notes.append(f"{task_dir.name} ({kind or 'its category'}): {why}, so the screen drops such tasks; its category was not run further")

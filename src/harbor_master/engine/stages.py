@@ -28,7 +28,7 @@ from ..backends.harbor import own_limit
 from ..core.config import SuiteEntry
 from ..curation import difficulty
 from ..tasks import Task
-from ..tasks.model import digest_dir
+from ..tasks.model import digest_dir, score_contract
 from .state import STAGE, STAGE_NO, STAGES, CellState
 
 if TYPE_CHECKING:
@@ -201,7 +201,9 @@ async def trial(s: Session, task: Task, purpose: str, agent: str, model: str, in
                     passed=result.passed, reward=result.reward, tokens_in=result.tokens_in,
                     tokens_out=result.tokens_out, cost=result.cost, container_seconds=round(result.seconds, 1),
                     verifier_seconds=round(result.verifier_seconds, 1), task_checksum=result.checksum,
-                    artifact=result.artifact, error=result.error,
+                    artifact=result.artifact, error=result.error, reward_channels=result.reward_channels,
+                    reward_key=result.reward_key, pass_threshold=result.pass_threshold,
+                    contract_error=result.contract_error,
                     **({"ended": result.ended} if result.ended else {}))
 
 
@@ -364,6 +366,7 @@ async def cheap_solve(s: Session, cell: CellState, task: Task) -> tuple[list[dic
     Returns its trials, and whether every one passed: a task a smaller model solves each time is too easy, and the
     suite's trials are never spent on it. One pass among failures is not enough to say so."""
     d = s.cfg.difficulty
+    contract = score_contract(task.meta)
     if not d.cheap_solve or d.cheap_trials < 1:
         return [], False
     version = next((e.version for e in d.suite if e.agent == d.cheap_agent), "")
@@ -380,7 +383,8 @@ async def cheap_solve(s: Session, cell: CellState, task: Task) -> tuple[list[dic
         score = float(e.get("reward") or 0)
         # One failure settles it: the task is not solved every time. A score between 0 and 1 settles nothing yet: a
         # scored task's mark is the best frontier score, and every try's score is compared with it once that is known
-        if e.get("error") or (not e["passed"] and not 0 < score < 1):
+        if e.get("error") or e.get("contract_error") or (not e["passed"] and
+                                                           (contract is not None or not 0 < score < 1)):
             failed.set()
     stopped = await until_settled([one(i) for i in range(d.cheap_trials)], failed)
     if stopped:
@@ -392,6 +396,16 @@ async def stage_worker(s: Session, cell: CellState, task: Task, rounds: int):
     """The worker agent tries the task, `cheap_trials` times side by side. A task it solves every time is too easy,
     and no frontier trial is ever spent on it. One pass among failures is not enough to say so. Cheap, so it is part
     of the loop: a repaired task is tried again. How it failed is what the audit reads next."""
+    try:
+        score_contract(task.meta)
+    except ValueError as err:
+        t0 = enter(cell, STAGE_NO["worker"], "validating the task's score contract")
+        why = f"invalid Harbor-Master score contract: {err}"
+        s.record(task.benchmark, "decision", task, stage="worker", gate="score_contract", tier="code",
+                 value="invalid score contract", outcome="drop", reason="invalid_score_contract", rationale=why)
+        s.stage_done(task, STAGE_NO["worker"], t0, score_contract_error=why, trials=0)
+        s.board(task)["why"] = why
+        return "drop", "invalid_score_contract"
     prior = s.ledger.decision(task.digest, "worker", "worker_solve", s.protocol)
     if prior is not None:
         if prior.get("reason") == "no_environment":
@@ -411,6 +425,14 @@ async def stage_worker(s: Session, cell: CellState, task: Task, rounds: int):
         s.stage_done(task, STAGE_NO["worker"], t0, cheap_solve="no environment")
         s.board(task)["why"] = why
         return "drop", "no_environment"
+    contract_error = next((e.get("contract_error") for e in solved if e.get("contract_error")), "")
+    if contract_error:
+        why = f"invalid Harbor-Master score result: {contract_error}"
+        s.record(task.benchmark, "decision", task, stage="worker", gate="score_contract", tier="code",
+                 value="invalid score result", outcome="drop", reason="invalid_score_contract", rationale=why)
+        s.stage_done(task, STAGE_NO["worker"], t0, score_contract_error=why, trials=0)
+        s.board(task)["why"] = why
+        return "drop", "invalid_score_contract"
     if not every:
         s.record(task.benchmark, "decision", task, stage="worker", gate="worker_solve", tier="code",
                  value="not solved every time", outcome="pass")
@@ -442,6 +464,7 @@ async def stage_difficulty(s: Session, cell: CellState, task: Task, rounds: int)
         if prior["outcome"] == "pass" and not task.has_solution:
             return await adopt(s, cell, task)
         return ("ok", "") if prior["outcome"] == "pass" else ("drop", prior.get("reason") or "too_easy")
+    contract = score_contract(task.meta)
     need = not task.has_solution        # no reference solution: a frontier pass must show it can be solved
     t0 = enter(cell, STAGE_NO["difficulty"], f"0 of {n_total} trials run")
     passes = fails = 0
@@ -449,21 +472,31 @@ async def stage_difficulty(s: Session, cell: CellState, task: Task, rounds: int)
     broken = ""
     scores: list[float] = []            # each frontier trial's reward: for a scored task, its pass mark is the best
     scored = False
+    contract_error = ""
+    trial_error = ""
     settled = asyncio.Event()
     cell.detail = f"0 of {n_total} trials run · 0 passed"
 
     async def one(entry, r):
         """One trial, counted on the screen and told in the log the moment it ends."""
-        nonlocal passes, fails, result, broken, scored
+        nonlocal passes, fails, result, broken, scored, contract_error, trial_error
         e = await trial(s, task, "difficulty", entry.agent, entry.model, r,
                         lambda: s.backend.run_trial(task, entry, r), version=entry.version, effort=entry.reasoning_effort)
         broken = broken or no_environment(s, task, [e])
         if broken:                      # no agent ran: not a failure, and the task is dropped
             settled.set()
             return
+        if e.get("contract_error"):
+            contract_error = e["contract_error"]
+            settled.set()
+            return
+        if e.get("error"):
+            trial_error = e["error"]
+            settled.set()
+            return
         score = 0.0 if e.get("error") else float(e.get("reward") or 0.0)
         scores.append(score)
-        scored = scored or 0 < score < 1
+        scored = scored or (contract is None and 0 < score < 1)
         passes, fails = passes + bool(e["passed"]), fails + (not e["passed"])
         cell.detail = (f"{passes + fails} of {n_total} trials run · best score {max(scores):.3f}" if scored else
                        f"{passes + fails} of {n_total} trials run · {passes} passed")
@@ -502,12 +535,27 @@ async def stage_difficulty(s: Session, cell: CellState, task: Task, rounds: int)
     if broken:
         s.record(task.benchmark, "decision", task, stage="difficulty", gate="pass_rate", tier="code",
                  value="its environment did not start", outcome="drop", rationale=broken, reason="no_environment")
-        s.stage_done(task, STAGE_NO["difficulty"], t0, passes=passes, trials=passes + fails, stopped_early=True)
+        s.stage_done(task, STAGE_NO["difficulty"], t0, passes=0, trials=0, stopped_early=True)
         s.board(task)["why"] = broken
         return "drop", "no_environment"
+    if contract_error:
+        why = f"invalid Harbor-Master score result: {contract_error}"
+        s.record(task.benchmark, "decision", task, stage="difficulty", gate="score_contract", tier="code",
+                 value="invalid score result", outcome="drop", reason="invalid_score_contract", rationale=why)
+        s.stage_done(task, STAGE_NO["difficulty"], t0, score_contract_error=why, passes=0, trials=0,
+                     stopped_early=True)
+        s.board(task)["why"] = why
+        return "drop", "invalid_score_contract"
+    if trial_error:
+        why = f"a frontier trial did not produce a verifier score after its retry: {trial_error[:300]}"
+        s.record(task.benchmark, "decision", task, stage="difficulty", gate="trial_error", tier="code",
+                 value="no valid score", outcome="drop", reason="trial_error", rationale=why)
+        s.stage_done(task, STAGE_NO["difficulty"], t0, trial_error=why, passes=0, trials=0, stopped_early=True)
+        s.board(task)["why"] = why
+        return "drop", "trial_error"
     cheap = [e for e in s.ledger.events if e["type"] == "trial" and e.get("purpose") == "cheap_solve"
              and e.get("digest") == task.digest]
-    scored = scored or any(0 < float(e.get("reward") or 0) < 1 for e in cheap)
+    scored = scored or (contract is None and any(0 < float(e.get("reward") or 0) < 1 for e in cheap))
     bar = None
     if scored:
         # A score from 0 to 1, not a pass: the mark is the best frontier score, and the trials that reach it pass
@@ -529,8 +577,13 @@ async def stage_difficulty(s: Session, cell: CellState, task: Task, rounds: int)
     s.record(task.benchmark, "decision", task, stage="difficulty", gate="pass_rate", tier="code",
                 value=value, outcome="pass" if result == "keep" else "drop", passes=passes,
                 trials=passes + fails, stopped_early=early, reason=reason,
-                **({"pass_score": round(bar, 6), "scores": [round(sc, 6) for sc in scores]} if scored else {}))
-    s.stage_done(task, STAGE_NO["difficulty"], t0, passes=passes, trials=passes + fails, stopped_early=early)
+                **({"pass_score": round(bar, 6), "scores": [round(sc, 6) for sc in scores]} if scored else {}),
+                **({"score_key": contract.primary_reward, "pass_threshold": contract.pass_threshold,
+                    "score_values": [round(sc, 6) for sc in scores]} if contract else {}))
+    summary = ({"score_contract": f"{contract.primary_reward} >= {contract.pass_threshold:g}",
+                "score_values": [round(sc, 6) for sc in scores]} if contract else {})
+    s.stage_done(task, STAGE_NO["difficulty"], t0, passes=passes, trials=passes + fails, stopped_early=early,
+                 **summary)
     s.board(task)["difficulty"] = value
     if result == "keep":
         return await adopt(s, cell, task) if need else ("ok", "")
@@ -785,9 +838,13 @@ def _earlier(s: Session, task: Task, shown: set[str]) -> list[str]:
                          f", {standing.get('outcome')} ({standing.get('tier')})")
         elif e["type"] == "trial" and "trial" not in shown:
             minutes = (e.get("container_seconds") or 0) / 60
+            channels = e.get("reward_channels") or {}
+            scores = ", ".join(f"{key}={value:g}" for key, value in sorted(channels.items())) if isinstance(channels, dict) else ""
+            rule = (f"; {e['reward_key']} >= {e['pass_threshold']:g}" if e.get("pass_threshold") is not None else "")
             lines.append(f"- **trial** ({e.get('purpose')}, an earlier run): {e.get('agent')} with {e.get('model')}, "
-                         + ("passed" if e.get("passed") else "failed") + (f" after {minutes:.0f} min" if minutes >= 1 else "")
-                         + (f", {str(e.get('error'))[:80]}" if e.get("error") else ""))
+                         + ("passed" if e.get("passed") else "failed") + (f"; rewards {scores}{rule}" if scores else "")
+                         + (f" after {minutes:.0f} min" if minutes >= 1 else "")
+                         + (f", {str(e.get('error') or e.get('contract_error'))[:120]}" if e.get("error") or e.get("contract_error") else ""))
     return lines
 
 

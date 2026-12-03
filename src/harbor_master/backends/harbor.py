@@ -10,6 +10,7 @@ import contextlib
 import hashlib
 import io
 import json
+import math
 import os
 from functools import lru_cache
 import re
@@ -26,6 +27,7 @@ from dataclasses import dataclass
 from typing import Awaitable, Callable
 
 from ..core import keys, prices
+from ..tasks.model import ScoreContract, score_contract
 from .base import TaskDropped, TrialResult
 
 WHY = re.compile(r"error|denied|failed to solve|not found|no such|cannot|could not|unable|missing|undefined|no module|timed? ?out|killed|exit code|return code", re.I)
@@ -72,6 +74,47 @@ def _seconds(span: dict | None) -> float:
         return 0.0
     f = lambda t: datetime.fromisoformat(t.replace("Z", "+00:00"))  # noqa: E731
     return (f(span["finished_at"]) - f(span["started_at"])).total_seconds()
+
+
+def _task_score_contract(task_dir: Path) -> ScoreContract | None:
+    """The optional score rule in the pinned task's metadata, if its task.toml can be read."""
+    try:
+        raw = (task_dir / "task.toml").read_text()
+        meta = tomllib.loads(raw)
+    except (OSError, tomllib.TOMLDecodeError):
+        return None              # Harbor itself reports a missing or malformed task.toml
+    return score_contract(meta)
+
+
+def scored_rewards(verifier_result: dict, contract: ScoreContract | None = None) -> tuple[dict[str, float], str, float, float | None, bool, str]:
+    """Extract Harbor's full reward map and derive the task's pass result, if it has a score contract."""
+    key = contract.primary_reward if contract else "reward"
+    threshold = contract.pass_threshold if contract else None
+    if not isinstance(verifier_result, dict):
+        return {}, key, 0.0, threshold, False, "Harbor verifier result must be a map"
+    raw = verifier_result.get("rewards")
+    if raw is None:
+        raw = {}
+    if not isinstance(raw, dict):
+        return {}, key, 0.0, threshold, False, "Harbor verifier rewards must be a map of named numeric channels"
+    channels: dict[str, float] = {}
+    for name, value in raw.items():
+        if not isinstance(name, str) or not name:
+            return {}, key, 0.0, threshold, False, "Harbor verifier reward channel names must be non-empty strings"
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return {}, key, 0.0, threshold, False, f"Harbor reward channel {name!r} is not a finite number"
+        try:
+            value = float(value)
+        except (OverflowError, TypeError, ValueError):
+            return {}, key, 0.0, threshold, False, f"Harbor reward channel {name!r} is not a finite number"
+        if not math.isfinite(value):
+            return {}, key, 0.0, threshold, False, f"Harbor reward channel {name!r} is not a finite number"
+        channels[name] = value
+    if contract and key not in channels:
+        return channels, key, 0.0, threshold, False, f"Harbor verifier did not emit configured reward channel {key!r}"
+    reward = channels.get(key, 0.0)
+    limit = threshold if threshold is not None else 1.0
+    return channels, key, reward, threshold, reward >= limit - 1e-9, ""
 
 
 def own_limit(task_dir: Path, section: str, key: str = "timeout_sec", default: float = 0.0) -> float:
@@ -640,13 +683,19 @@ async def run(task_dir: Path, jobs_dir: Path, agent: str, model: str = "", agent
     fails, with Harbor's timeout as the error. With `watch`, a trial whose logs stop moving is judged, and a hung one is
     stopped, its containers removed, and run again or its task dropped, as `watch.judge` says. The task's image is built
     once beforehand (prebuild), so `max_build_seconds` holds each trial's build, not the first build of a shared image."""
+    try:
+        contract = _task_score_contract(task_dir)
+    except ValueError as err:
+        return TrialResult(False, 0.0, 0, 0, 0.0, 0.0,
+                           contract_error=f"invalid Harbor-Master score contract: {err}")
     image, _ = await prebuild(task_dir)
     scratch = jobs_dir / ".from-image" / uuid.uuid4().hex[:8] if image else None
     target = await asyncio.to_thread(_from_image, task_dir, image, scratch) if scratch else task_dir
     try:
         while True:
             result = await _run_once(target, jobs_dir, agent, model, agent_kwargs, with_keys, timeout, max_agent_seconds,
-                                     agent_env, max_build_seconds, max_verifier_seconds, watch, agent_setup_seconds, mounts)
+                                     agent_env, max_build_seconds, max_verifier_seconds, watch, agent_setup_seconds, mounts,
+                                     contract)
             if result is not None:
                 return result
     finally:
@@ -703,7 +752,8 @@ HARBOR_AGENT_SETUP = 360.0          # what Harbor allows for installing an agent
 
 
 async def _run_once(task_dir, jobs_dir, agent, model, agent_kwargs, with_keys, timeout, max_agent_seconds, agent_env,
-                    max_build_seconds, max_verifier_seconds, watch, agent_setup_seconds=0, mounts=None) -> TrialResult | None:
+                    max_build_seconds, max_verifier_seconds, watch, agent_setup_seconds=0, mounts=None,
+                    contract: ScoreContract | None = None) -> TrialResult | None:
     """One try. None when it hung and is to be run again."""
     name = f"{agent}-{uuid.uuid4().hex[:8]}"
     jobs_dir.mkdir(parents=True, exist_ok=True)
@@ -813,7 +863,7 @@ async def _run_once(task_dir, jobs_dir, agent, model, agent_kwargs, with_keys, t
         exit_code = int(said.read_text().strip()) if said.is_file() else None
     except ValueError:
         exit_code = None
-    reward = float(((r.get("verifier_result") or {}).get("rewards") or {}).get("reward") or 0.0)
+    channels, reward_key, reward, threshold, passed, contract_error = scored_rewards(r.get("verifier_result") or {}, contract)
     usage = r.get("agent_result") or {}
     err = r.get("exception_info")
     tokens_in, cached = int(usage.get("n_input_tokens") or 0), int(usage.get("n_cache_tokens") or 0)
@@ -822,13 +872,14 @@ async def _run_once(task_dir, jobs_dir, agent, model, agent_kwargs, with_keys, t
         cost = prices.estimate(model, tokens_in - min(cached, tokens_in), min(cached, tokens_in), 0,
                                int(usage.get("n_output_tokens") or 0)) or 0.0
     return TrialResult(
-        passed=reward >= 1 - 1e-9, reward=reward,     # a score short of 1 is not a pass on its own: see stage_difficulty
+        passed=passed, reward=reward,
         tokens_in=tokens_in, tokens_out=int(usage.get("n_output_tokens") or 0),
         cost=cost, seconds=_seconds(r.get("agent_execution")),
         agent_version=str((r.get("agent_info") or {}).get("version") or ""),
         verifier_seconds=_seconds(r.get("verifier")), checksum=str(r.get("task_checksum") or ""),
         artifact=str(results[0].parent), error="" if graded(err) else explain(err),
-        ended=explain(err) if graded(err) else "", job=str(job), exit_code=exit_code)
+        ended=explain(err) if graded(err) else "", job=str(job), exit_code=exit_code,
+        reward_channels=channels, reward_key=reward_key, pass_threshold=threshold, contract_error=contract_error)
 
 
 def with_solution(task_dir: Path, files: dict[str, str], scratch: Path) -> Path:
