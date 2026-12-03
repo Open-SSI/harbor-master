@@ -1,6 +1,6 @@
 # Harbor for computational materials & chemistry
 
-A 27-slide, English Slidev demo for Yi Cao's materials/chemistry domain-owner perspective. All slide copy, controls, accessibility labels and presenter notes are in English. The main talk has 23 slides, followed by 4 technical/source appendices. Expected presentation time: 20–25 minutes including interaction.
+A 22-slide, English Slidev demo for Yi Cao's materials/chemistry domain-owner perspective. All slide copy, controls, accessibility labels and presenter notes are in English. The main talk has 18 slides including the cover, followed by 4 technical/source appendices.
 
 ## Open the demo
 
@@ -19,17 +19,16 @@ The development server binds localhost. The demo has no runtime API keys, paid a
 
 | Page | Interaction | Suggested explanation |
 | --- | --- | --- |
-| 5 | Switch CHIPS-FF / MLIP Arena | Original sources score MLIPs, with zero native agent tasks; the new tasks explicitly change the estimand to a bounded workflow reproduction. |
-| 8 | Choose benchmark, actor and stage; Next / Previous / Reset | Follow the complete task contract, artifact handoff and independent verifier. This is a step-by-step replay, not a live container. The human path is proposed. |
-| 9–10 | Read retained scientific figures | Explain force/stress errors relative to DFT versus curve consistency relative to a fixed model. |
-| 11 | Switch benchmark and oracle / nop / malformed; move the tolerance slider | Recorded positive/negative controls show binary reward. The slider is an explicitly simulated single-gate what-if, not a new experiment. |
-| 12 | Read the frozen athlete configuration | See the Qwen 3.5 4B Harbor command, concurrency 1, no retries and task timeouts. The Luna cells have no valid score because the current workspace-managed policy configuration blocked the runner. |
-| 14 | Click any actor × task result | Inspect one pass, three Qwen verifier rejects, and the two unscored Luna cells. Runtime, tokens, artifact completeness and the CHIPS scientific metrics stay separate. |
-| 15–16 | AutoMat evidence update | Selected real AutoMat agent results, then the latest long-run TIMEOUT / HOLD outcome. |
-| 20 | Switch material / task / failure / budget axes | All generalization matrix cells are planned, not measured. Existing single-case controls are shown separately. |
-| 21–23 | Contribution, roadmap and discussion | Review the domain-owner contribution, dependency roadmap, Luna access and difficulty / human-baseline next steps. |
+| 4 | Switch CHIPS-FF / MLIP Arena | Compare each source with its bounded derived workflow. |
+| 6 | Choose benchmark, actor and stage; Next / Previous / Reset | Trace the contract, artifact handoff and independent verifier. This is a recorded replay, not a live container. The human path is proposed. |
+| 7 | Compare the two scientific outputs | CHIPS-FF reports force/stress error against DFT. MLIP Arena checks a fixed-model curve without DFT. |
+| 8 | Switch benchmark and Oracle / no-op / malformed controls | Inspect binary reward and rejection reasons. The tolerance slider is a simulated what-if. |
+| 9–10 | Read the Qwen run configuration and pilot matrix | Review the task setup, one pass, three verifier rejects and Luna's unscored infrastructure attempts. |
+| 11 | AutoMat evidence | Compare selected single-attempt results with the incomplete long run and RMSE hold. |
+| 15 | Switch material / task / failure / budget axes | These generalization cells are proposals, not measured results. |
+| 16–18 | Contribution, roadmap and discussion | Review domain-owner scope, milestones and the next qualification decision. |
 
-The original JHU masthead expands each section into per-slide substeps, with a top progress line and previous/next pager. Its JHU wordmark is the source asset. The chapter rail and agenda links navigate directly. Arrow keys change slides. Controls handle their own keyboard focus. `P` opens presenter view. Speaker notes contain English explanations, transitions and per-slide source details. The short route is pages 1, 2, 5, 8, 11, 14, 20, 22, 23.
+The original JHU masthead expands each section into per-slide substeps, with a top progress line and previous/next pager. Its JHU wordmark is the source asset. The chapter rail navigates sections. Arrow keys change slides. Controls handle their own keyboard focus. `P` opens presenter view. Speaker notes contain English explanations and sources. The short route is pages 1, 2, 4, 6, 8, 10, 11, 15, 17, 18.
 
 ## Build and share
 
@@ -51,7 +50,7 @@ Then open <http://127.0.0.1:3058/#/1>. Serve over HTTP; opening `dist/index.html
 - `layouts/default.vue`, `style.css`, `styles/content.css`: JHU shell and editable layouts, using the original briefing geometry.
 - `components/ProgressTrack.vue`: the original JHU logo masthead, expanding section/substep rail, progress and pager.
 - `styles/jhu-reference.css`: unchanged original JHU stylesheet, with Harbor-specific extensions kept separately.
-- `components/TrackTabs.vue`, `RoadmapTrack.vue`, `JhuStepExplorer.vue`, `CoverLattice.vue`: reused/adapted original JHU components.
+- `components/RoadmapTrack.vue`, `JhuStepExplorer.vue`, `CoverLattice.vue`: reused/adapted original JHU components.
 - `data/progress.ts`, `data/actors.ts`, `data/deck.ts`: Harbor-specific content for those reusable components.
 - `components/HarborCover.vue`: cover layout and decorative lattice reused from the JHU briefing.
 - `ContractCompare.vue`: source-to-derived task comparison.
@@ -86,7 +85,9 @@ npm run qa
 
 An existing Chromium installation can be selected with `CHROMIUM_PATH=/absolute/path/to/chromium`. To verify the production build, serve `dist` and set `DEMO_URL=http://127.0.0.1:3058/#`.
 
-The QA script checks all 27 pages, local figures, footer-reserve fit, all 24 pipeline combinations, 6 recorded score combinations, 6 athlete pilot cells, tolerance-slider behavior, coverage tabs, agenda links and presenter-route loading. It writes qa/report.json and ignored screenshots. Presentation checks do not validate scientific reproduction or formal human acceptance.
+The QA script checks all 22 pages, local figures, footer-reserve fit, all 24 pipeline combinations, 6 recorded score combinations, 6 athlete pilot cells, tolerance-slider behavior, coverage tabs and presenter-route loading. It writes qa/report.json and ignored screenshots. Presentation checks do not validate scientific reproduction or formal human acceptance.
+
+`qa/report-27-slide-baseline.json` preserves the pre-edit 27-slide QA snapshot. The current 22-slide revision was built and visually reviewed; browser QA was not rerun. A fresh `npm run qa` writes the current `qa/report.json`.
 
 JARVIS MLearn v2 attribution: the Ge-169 reference originates from the [JARVIS MLearn data release, Figshare article 22721047 v2](https://doi.org/10.6084/m9.figshare.22721047.v2), CC BY 4.0. The diagram is the adaptation's retained derived-workflow figure. Its full caption and model/source pins remain in the repository's figure folder. `public/evidence/manifest.json` records every shipped evidence copy and SHA256, including the six verifier outputs and the two solver instructions.
 
@@ -98,4 +99,4 @@ The supplied PDF's editable source is `yicao-elina/RSI-Diagnosis-Tool`, `slides/
 
 ## English static PDF
 
-`releases/Harbor-Materials-Chemistry-EN.pdf` is the 27-page static companion. It retains the JHU masthead and the default state of each interactive component; use Slidev for the full case explorer. Regenerate with `npx slidev export --output releases/Harbor-Materials-Chemistry-EN.pdf --with-toc`; pass `--executable-path` when selecting an existing Chromium installation. The browser exporter is also available at `/export/` in development mode.
+`releases/Harbor-Materials-Chemistry-EN.pdf` is the 22-page static companion. It retains the JHU masthead and the default state of each interactive component; use Slidev for the full case explorer. Regenerate with `npx slidev export --output releases/Harbor-Materials-Chemistry-EN.pdf --with-toc`; pass `--executable-path` when selecting an existing Chromium installation. The browser exporter is also available at `/export/` in development mode.

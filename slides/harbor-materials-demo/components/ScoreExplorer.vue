@@ -42,7 +42,7 @@ const hypotheticalError = computed(() => (toleranceRatio.value * (chips.value ? 
       <input aria-label="Simulated error as a multiple of the tolerance" data-testid="score-tolerance" type="range" min="0" max="2" step="0.05" v-model.number="toleranceRatio" />
       <div class="simulation-value">|Δ| = {{ hypotheticalError }} {{ chips?'GPa':'eV' }}<strong :class="{outside:toleranceRatio>1}">{{ toleranceRatio<=1?'≤ 1e−4: gate pass':'> 1e−4: gate fail' }}</strong></div>
     </div>
-    <p class="boundary">{{ chips?'Scientific MAE measures model error against DFT; Harbor reward checks reproduction of a fixed workflow.':'Errors here are against fixed MACE predictions, without DFT; reward does not measure physical accuracy.' }} Control results do not establish agent success rates.</p>
+    <p class="boundary">{{ chips?'MAE compares model output with DFT. Reward checks fixed-workflow reproduction.':'Errors are against fixed MACE predictions, without DFT. Reward checks workflow reproduction.' }} Oracle, no-op and malformed controls check integration.</p>
   </section>
 </template>
 

@@ -7,7 +7,7 @@ const page = await browser.newPage({ viewport: { width:1280, height:720 }, devic
 const failures=[], consoleErrors=[], slides=[]
 page.on('pageerror', e=>consoleErrors.push(e.message))
 await fs.mkdir('qa/screenshots',{recursive:true})
-const count = 27
+const count = 22
 for(let n=1;n<=count;n++){
   await page.goto(`${base}/${n}`,{waitUntil:'networkidle'})
   await page.locator('.slidev-page-active .harbor-deck').waitFor()
@@ -30,10 +30,9 @@ for(let n=1;n<=count;n++){
 const checks=[]
 async function go(n){await page.goto(`${base}/${n}`,{waitUntil:'networkidle'})}
 async function click(id){await page.getByTestId(id).click();await page.waitForTimeout(220)}
-await go(7);for(const role of ['agent','calculator','controls']){await click(`actor-${role}`);assert.equal(await page.getByTestId(`actor-${role}`).getAttribute('aria-pressed'),'true')}checks.push('JHU reusable TrackTabs: 3 actor views');
-await go(22);for(let i=0;i<7;i++){await click(`roadmap-M${i}`);assert.equal(await page.getByTestId(`roadmap-M${i}`).getAttribute('aria-pressed'),'true')}checks.push('JHU reusable RoadmapTrack: 7 gates');
-await go(5);await click('contract-mlip');await page.getByTestId('contract-mlip').getAttribute('aria-pressed').then(v=>assert.equal(v,'true'));checks.push('before-after benchmark switch')
-await go(8)
+await go(17);for(let i=0;i<7;i++){await click(`roadmap-M${i}`);assert.equal(await page.getByTestId(`roadmap-M${i}`).getAttribute('aria-pressed'),'true')}checks.push('JHU reusable RoadmapTrack: 7 gates');
+await go(4);await click('contract-mlip');await page.getByTestId('contract-mlip').getAttribute('aria-pressed').then(v=>assert.equal(v,'true'));checks.push('before-after benchmark switch')
+await go(6)
 for(const b of ['chipsff','mlip']){
   await click(`pipeline-${b}`)
   for(const actor of ['agent','human']){
@@ -49,7 +48,7 @@ for(const b of ['chipsff','mlip']){
   }
 }
 checks.push('24 pipeline states: 2 benchmarks × 2 actors × 6 steps')
-await go(11)
+await go(8)
 for(const b of ['chipsff','mlip']){
   await click(`score-${b}`)
   for(const c of ['oracle','nop','malformed']){
@@ -61,7 +60,7 @@ for(const b of ['chipsff','mlip']){
 await page.getByTestId('score-tolerance').fill('1.5');assert.match(await page.locator('.simulation-value').innerText(),/fail/i)
 await page.getByTestId('score-tolerance').fill('0.5');assert.match(await page.locator('.simulation-value').innerText(),/pass/i);await page.getByTestId('score-tolerance').fill('1');assert.match(await page.locator('.simulation-value').innerText(),/pass/i)
 checks.push('6 scoring controls and simulated tolerance boundary')
-await go(14)
+await go(10)
 for(const actor of ['qwen35-4b','qwen3-8b','gpt6-luna']){
   for(const task of ['chipsff-ge169','mlip-arena-cu2']){
     const id='pilot-cell-'+actor+'-'+task
@@ -73,11 +72,10 @@ for(const actor of ['qwen35-4b','qwen3-8b','gpt6-luna']){
   }
 }
 checks.push('6 athlete pilot result cells with explicit pass, reject and no-score states')
-await go(20)
+await go(15)
 for(const axis of ['materials','tasks','failures','budget']){await click(`coverage-${axis}`);assert.equal(await page.getByTestId(`coverage-${axis}`).getAttribute('aria-pressed'),'true');await page.screenshot({path:`qa/screenshots/coverage-${axis}.png`});const cells=await page.locator('.slidev-page-active tbody td').allTextContents();assert.ok(cells.every(x=>x==='Planned'))}
 checks.push('4 proposed coverage axes')
-await go(3);const firstLink=page.locator('.agenda-list a').first();await firstLink.click();await page.waitForTimeout(150);assert.match(page.url(),/\/4$/);checks.push('agenda links')
-await page.goto(`${base}/presenter/8`,{waitUntil:'networkidle'});checks.push('presenter route loads')
+await page.goto(`${base}/presenter/6`,{waitUntil:'networkidle'});checks.push('presenter route loads')
 if(consoleErrors.length) failures.push({reason:'browser errors',consoleErrors})
 checks.push('JHU logo and original masthead on every slide; English page copy');
 const report={language:'en',design:'JHU original Slidev reusable components',created:new Date().toISOString(),base,slideCount:count,slides,checks,failures}

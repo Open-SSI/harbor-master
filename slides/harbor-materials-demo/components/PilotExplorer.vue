@@ -71,7 +71,7 @@ const chipsMetrics = computed(() => selected.value.verifier ?? {})
         </div>
         <div v-else class="boundary">
           <b>{{ selected.state.startsWith('blocked_') ? 'Infrastructure is outside the athlete score.' : 'No accepted scientific output was scored.' }}</b>
-          <span>{{ selected.state.startsWith('blocked_') ? `${selected.infrastructure_attempts} preserved infrastructure attempt${selected.infrastructure_attempts === 1 ? '' : 's'}; no valid model response.` : 'Reward checks reproduction of the fixed workflow. It does not rank interatomic potentials or establish physical accuracy.' }}</span>
+          <span>{{ selected.state.startsWith('blocked_') ? `${selected.infrastructure_attempts} preserved infrastructure attempt${selected.infrastructure_attempts === 1 ? '' : 's'}. No valid model response.` : 'Reward 1 means workflow reproduction. Physical accuracy remains a separate measure.' }}</span>
         </div>
       </article>
     </div>
