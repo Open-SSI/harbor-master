@@ -2,9 +2,51 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+
+
+@dataclass(frozen=True)
+class ScoreContract:
+    """A task-authored success rule for a continuous Harbor reward channel."""
+
+    primary_reward: str
+    pass_threshold: float
+
+
+def score_contract(meta: dict) -> ScoreContract | None:
+    """Read and validate the opt-in Harbor-Master score rule from task.toml metadata.
+
+    Tasks without this table keep the existing binary/full-reward and best-frontier-score behavior.
+    """
+    metadata = meta.get("metadata", {})
+    if not isinstance(metadata, dict):
+        raise ValueError("task metadata must be a table")
+    if "harbor_master" not in metadata:
+        return None
+    raw = metadata["harbor_master"]
+    if not isinstance(raw, dict):
+        raise ValueError("metadata.harbor_master must be a table")
+    unknown = set(raw) - {"primary_reward", "pass_threshold"}
+    if unknown:
+        raise ValueError("metadata.harbor_master has unknown field(s): " + ", ".join(sorted(unknown)))
+    if "pass_threshold" not in raw:
+        raise ValueError("metadata.harbor_master.pass_threshold is required")
+    key = raw.get("primary_reward", "reward")
+    if not isinstance(key, str) or not key or key != key.strip():
+        raise ValueError("metadata.harbor_master.primary_reward must be a non-empty reward channel name")
+    threshold = raw["pass_threshold"]
+    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
+        raise ValueError("metadata.harbor_master.pass_threshold must be a finite number")
+    try:
+        threshold = float(threshold)
+    except (OverflowError, TypeError, ValueError):
+        raise ValueError("metadata.harbor_master.pass_threshold must be a finite number") from None
+    if not math.isfinite(threshold):
+        raise ValueError("metadata.harbor_master.pass_threshold must be a finite number")
+    return ScoreContract(key, threshold)
 
 @dataclass
 class Task:

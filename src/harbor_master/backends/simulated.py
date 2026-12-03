@@ -12,6 +12,7 @@ import random
 
 from ..core.config import Config, SuiteEntry
 from ..tasks import Task
+from ..tasks.model import score_contract
 from .base import CHECKS, Backend, Decision, TaskDropped, TrialResult, Usage
 
 
@@ -237,6 +238,11 @@ class SimulatedBackend(Backend):
         seconds = r.uniform(240, 1500)
         await self._step(TRIAL + r.uniform(0.0, 4.0))
         price_in, price_out = (0.4e-6, 2e-6) if cheap else (2.0e-6, 10e-6)
-        return TrialResult(passed, float(passed), tokens_in, tokens_out,
+        value = float(passed)
+        contract = score_contract(task.meta)
+        reward_key = contract.primary_reward if contract else "reward"
+        passed = value >= contract.pass_threshold - 1e-9 if contract else passed
+        return TrialResult(passed, value, tokens_in, tokens_out,
                            round(tokens_in * price_in + tokens_out * price_out, 2), seconds,
-                           agent_version=entry.version)      # a simulation runs the version it was asked for
+                           agent_version=entry.version, reward_channels={reward_key: value}, reward_key=reward_key,
+                           pass_threshold=contract.pass_threshold if contract else None)

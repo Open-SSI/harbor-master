@@ -6,7 +6,7 @@ either returns one typed record or one trial result, and reports its cost throug
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Awaitable, Callable
 
@@ -53,6 +53,10 @@ class TrialResult:
     ended: str = ""            # how the agent ended when Harbor still graded its work, such as its time limit: not an error
     job: str = ""              # Harbor's working folder for this run. Not recorded: it is packed or removed
     exit_code: int | None = None   # how the solution script or agent itself ended, as Harbor wrote it; None when unknown
+    reward_channels: dict[str, float] = field(default_factory=dict)  # every numeric Harbor verifier reward
+    reward_key: str = "reward"     # the channel represented by `reward`
+    pass_threshold: float | None = None  # only set for an explicit task-authored score contract
+    contract_error: str = ""      # invalid score contract/result; distinct from infrastructure and scientific failure
 
 
 Usage = Callable[[str, float, int], None]  # (tier, cost, tokens)

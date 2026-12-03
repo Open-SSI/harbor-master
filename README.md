@@ -103,6 +103,16 @@ A fast **decision** model takes every gate, a **worker** agent builds, audits an
 6. **Difficulty**: two frontier agents try three times each, and a task is kept if at most 3 of the 6 pass. A task with no reference solution is kept only if at least one passes, and that trial's work is written as its reference solution, which is audited as in step 4; with no pass it is dropped. The count is checked after every trial, and the run stops once the outcome is settled.
 7. **Report**: you accept or reject each kept task. An accepted task goes to the task store as a complete Harbor task.
 
+Tasks with continuous Harbor rewards can pin their own success rule in `task.toml`:
+
+```toml
+[metadata.harbor_master]
+primary_reward = "scientific_score"
+pass_threshold = 0.8
+```
+
+Harbor-Master retains every numeric reward channel in the signed trial ledger and derives the difficulty pass rate from the selected channel and threshold. The report shows that rule and its observed scores. Tasks without this table retain the existing behavior: binary rewards use full reward as a pass, while partial-score tasks use the best score observed in the frontier run.
+
 A benchmark that is rejected, or of which no task is accepted, is dropped after you confirm; anyone may curate it again.
 
 ## An index
