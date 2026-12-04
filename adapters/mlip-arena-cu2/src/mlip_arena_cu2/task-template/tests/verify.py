@@ -115,9 +115,47 @@ def _source_metrics(rows: list[dict]) -> dict:
 def _fail(report_path: Path, report: dict, message: str) -> int:
     report["status"] = "fail"
     report["failures"].append(message)
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    _write_report(report_path, report)
     return 1
+
+
+def _json_safe(value):
+    """Keep verifier diagnostics valid JSON even when an input contains NaN/Inf."""
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float) and not math.isfinite(value):
+        if math.isnan(value):
+            return "NaN"
+        return "Infinity" if value > 0 else "-Infinity"
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
+def _write_report(report_path: Path, report: dict) -> None:
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(_json_safe(report), indent=2, allow_nan=False) + "\n")
+
+
+def _non_finite_paths(value, prefix="") -> list[str]:
+    """Return dotted paths to non-finite numeric leaves in nested JSON data."""
+    if isinstance(value, dict):
+        paths = []
+        for key, item in value.items():
+            child = f"{prefix}.{key}" if prefix else str(key)
+            paths.extend(_non_finite_paths(item, child))
+        return paths
+    if isinstance(value, list):
+        paths = []
+        for index, item in enumerate(value):
+            paths.extend(_non_finite_paths(item, f"{prefix}[{index}]"))
+        return paths
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if not math.isfinite(float(value)):
+            return [prefix or "value"]
+    return []
 
 
 def main() -> int:
@@ -147,11 +185,24 @@ def main() -> int:
         return _fail(args.report, report, "required CuCu.extxyz and/or metrics.json is missing")
     try:
         reference, expected_metrics = predict_reference(json.loads(args.spec.read_text()), args.model)
+    except Exception as exc:  # preserve diagnostic details for infrastructure/debugging
+        report["exception"] = {"type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()}
+        return _fail(args.report, report, "could not recompute the fixed-model reference curve")
+
+    non_finite_reference = _non_finite_paths(expected_metrics)
+    if non_finite_reference:
+        report["checks"]["reference_metrics"] = {"non_finite_fields": non_finite_reference, "pass": False}
+        return _fail(args.report, report, "the fixed-model reference produced non-finite source metrics")
+
+    try:
         submitted = read(curve_path, index=":")
         submitted_metrics = json.loads(metrics_path.read_text())
     except Exception as exc:  # preserve diagnostic details for infrastructure/debugging
         report["exception"] = {"type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()}
-        return _fail(args.report, report, "could not parse or recompute the submitted curve")
+        return _fail(args.report, report, "could not parse the submitted curve or metrics")
+
+    if not isinstance(submitted_metrics, dict):
+        return _fail(args.report, report, "metrics.json must contain one JSON object")
 
     if len(submitted) != len(reference):
         return _fail(args.report, report, f"frame count mismatch: expected {len(reference)}, received {len(submitted)}")
@@ -159,6 +210,7 @@ def main() -> int:
     energy_diffs = []
     force_diffs = []
     geometry_diffs = []
+    submitted_rows = []
     for i, (actual, expected) in enumerate(zip(submitted, reference, strict=True)):
         if actual.get_chemical_symbols() != ["Cu", "Cu"]:
             return _fail(args.report, report, f"frame {i} species mismatch")
@@ -166,15 +218,37 @@ def main() -> int:
             return _fail(args.report, report, f"frame {i} atomic numbers mismatch")
         if not np.array_equal(np.asarray(actual.pbc, dtype=bool), expected["pbc"]):
             return _fail(args.report, report, f"frame {i} periodic boundary flags mismatch")
+        try:
+            positions = np.asarray(actual.positions, dtype=float)
+            cell = np.asarray(actual.cell.array, dtype=float)
+            energy = float(actual.get_potential_energy())
+            forces = np.asarray(actual.get_forces(), dtype=float)
+        except Exception as exc:
+            report["exception"] = {"type": type(exc).__name__, "message": str(exc)}
+            return _fail(args.report, report, f"frame {i} is missing usable geometry, energy, or forces")
+        if not np.all(np.isfinite(positions)) or not np.all(np.isfinite(cell)):
+            return _fail(args.report, report, f"frame {i} contains non-finite positions or cell values")
+        if not math.isfinite(energy):
+            return _fail(args.report, report, f"frame {i} contains a non-finite energy")
+        if not np.all(np.isfinite(forces)):
+            return _fail(args.report, report, f"frame {i} contains non-finite force values")
+        if (
+            positions.shape != expected["positions"].shape
+            or cell.shape != expected["cell"].shape
+            or forces.shape != expected["forces"].shape
+        ):
+            return _fail(args.report, report, f"frame {i} geometry/force array shape mismatch")
+        radius = float(np.linalg.norm(positions[1] - positions[0]))
         geometry_diffs.append(
             max(
-                float(np.max(np.abs(actual.positions - expected["positions"]))),
-                float(np.max(np.abs(actual.cell.array - expected["cell"]))),
-                abs(float(np.linalg.norm(actual.positions[1] - actual.positions[0])) - expected["radius"]),
+                float(np.max(np.abs(positions - expected["positions"]))),
+                float(np.max(np.abs(cell - expected["cell"]))),
+                abs(radius - expected["radius"]),
             )
         )
-        energy_diffs.append(abs(float(actual.get_potential_energy()) - expected["energy"]))
-        force_diffs.append(float(np.max(np.abs(np.asarray(actual.get_forces(), dtype=float) - expected["forces"]))))
+        energy_diffs.append(abs(energy - expected["energy"]))
+        force_diffs.append(float(np.max(np.abs(forces - expected["forces"]))))
+        submitted_rows.append({"radius": radius, "positions": positions, "forces": forces, "energy": energy})
 
     report["checks"]["frame_count"] = {"expected": len(reference), "actual": len(submitted), "pass": True}
     report["checks"]["geometry"] = {"max_abs_error_angstrom": max(geometry_diffs), "pass": max(geometry_diffs) <= GEOMETRY_ATOL}
@@ -188,17 +262,11 @@ def main() -> int:
     if not report["checks"]["forces"]["pass"]:
         report["failures"].append("one or more force components differ from the pinned model reference")
 
-    calculated_metrics = _source_metrics(
-        [
-            {
-                "radius": float(np.linalg.norm(frame.positions[1] - frame.positions[0])),
-                "positions": frame.positions,
-                "forces": frame.get_forces(),
-                "energy": frame.get_potential_energy(),
-            }
-            for frame in submitted
-        ]
-    )
+    calculated_metrics = _source_metrics(submitted_rows)
+    non_finite_calculated = _non_finite_paths(calculated_metrics)
+    if non_finite_calculated:
+        report["checks"]["source_metrics"] = {"non_finite_fields": non_finite_calculated, "pass": False}
+        return _fail(args.report, report, "submitted curve produced non-finite source metrics")
     metric_keys = set(expected_metrics)
     if set(submitted_metrics) != metric_keys:
         report["failures"].append("metrics.json fields do not match the declared source analyzer output")
@@ -206,18 +274,30 @@ def main() -> int:
     for key in sorted(metric_keys & set(submitted_metrics)):
         expected = calculated_metrics[key]
         actual = submitted_metrics[key]
-        if isinstance(expected, (int, str)):
+        if isinstance(expected, str):
             equal = actual == expected
             error = 0.0 if equal else None
+        elif isinstance(expected, int):
+            equal = isinstance(actual, int) and not isinstance(actual, bool) and actual == expected
+            error = 0.0 if equal else None
         else:
-            try:
-                error = abs(float(actual) - float(expected))
-                equal = math.isfinite(float(actual)) and error <= max(1e-6, 1e-6 * abs(float(expected)))
-            except (TypeError, ValueError):
+            if not isinstance(actual, (int, float)) or isinstance(actual, bool) or not math.isfinite(float(actual)):
                 error, equal = None, False
+            else:
+                error = abs(float(actual) - float(expected))
+                equal = error <= max(1e-6, 1e-6 * abs(float(expected)))
         metric_errors[key] = {"abs_error": error, "pass": equal}
+        if expected is not None and isinstance(expected, (float, int)) and not isinstance(expected, bool) and (
+            not isinstance(actual, (int, float)) or isinstance(actual, bool) or not math.isfinite(float(actual))
+        ):
+            metric_errors[key]["reason"] = "expected a finite JSON number"
         if not equal:
-            report["failures"].append(f"source metric mismatch: {key}")
+            failure = (
+                f"source metric is non-finite or not numeric: {key}"
+                if "reason" in metric_errors[key]
+                else f"source metric mismatch: {key}"
+            )
+            report["failures"].append(failure)
     report["checks"]["source_metrics"] = {
         "fields": metric_errors,
         "match_recomputed_submission": all(item["pass"] for item in metric_errors.values()) and set(submitted_metrics) == metric_keys,
@@ -230,8 +310,7 @@ def main() -> int:
     else:
         report["status"] = "pass"
         status = 0
-    args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    _write_report(args.report, report)
     return status
 
 

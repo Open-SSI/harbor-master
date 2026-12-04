@@ -35,13 +35,38 @@ analyzer metrics listed below, computed from your output curve:
 `spearman-descending-force`, `spearman-ascending-force`,
 `spearman-repulsion-energy`, and `spearman-attraction-energy`.
 
-Use the exact conventions from the pinned source analyzer: sort distances in
-descending order; shift energy by the value at the largest distance for metric
-calculation; project the force on atom 2 along the bond direction; zero radial
-forces below 0.01 eV/Å for force-flip counting; zero adjacent energy changes
-below 0.001 eV for energy-jump counting; and use the source's Spearman subsets.
-Include `name="CuCu"`, `method="MACE-MP(M)"`, and `npoints=618` in
-`metrics.json`.
+## Exact source-analyzer metric contract
+
+Implement the pinned `mlip_arena/flows/diatomics.py::analyze` formulas below;
+“use the source conventions” alone is not a sufficient specification. Let
+`r[i]` be each interatomic distance, `E[i]` the total energy, and
+`F[i] = dot((position[1] - position[0]) / r[i], force[1])` the force on atom 2
+projected onto the bond direction. First sort all samples by descending `r`,
+then define `E0[i] = E[i] - E[0]`, where `E[0]` is the energy at the largest
+distance. Compute every metric below on those ordered arrays. Use NumPy and
+SciPy conventions (`numpy.gradient`, `numpy.diff`, `numpy.sign`, and
+`scipy.stats.spearmanr(...).statistic`) from the pinned runtime.
+
+| JSON field | Exact definition |
+|---|---|
+| `force-flip-times` | Copy `F`; replace values with absolute magnitude below `0.01` eV/Å by zero; remove zero entries; count adjacent sign changes in the remaining values. |
+| `force-total-variation` | `sum(abs(diff(F)))`. |
+| `force-jump` | Form `dF = diff(F)`, remove zero entries from `dF` and their signs, find adjacent sign changes in that filtered sequence, and sum `abs(dF[j]) + abs(dF[j+1])` for every sign change. |
+| `energy-diff-flip-times` | Form `dE = diff(E0)`; set values with absolute magnitude below `0.001` eV to zero; remove zeros; count adjacent sign changes in the remaining values. |
+| `energy-grad-norm-max` | `max(abs(numpy.gradient(E0, r)))`. The `r` array is descending, exactly as in the source analyzer. |
+| `energy-jump` | Use the thresholded `dE` values from `energy-diff-flip-times`, remove zeros, then sum `abs(dE[j]) + abs(dE[j+1])` for every adjacent sign change. |
+| `energy-total-variation` | `sum(abs(diff(E0)))`, before the 0.001 eV sign-count threshold is applied. |
+| `tortuosity` | `energy-total-variation / (abs(E0[0] - min(E0)) + (E0[-1] - min(E0)))`. |
+| `conservation-deviation` | `mean(abs(F + numpy.gradient(E0, r)))`. |
+| `spearman-descending-force` | Spearman statistic for `r[iminf:]` versus `F[iminf:]`, where `iminf = argmin(F)`. |
+| `spearman-ascending-force` | Spearman statistic for `r[:iminf]` versus `F[:iminf]`; the `iminf` sample is excluded. |
+| `spearman-repulsion-energy` | Spearman statistic for `r[imine:]` versus `E0[imine:]`, where `imine = argmin(E0)`. |
+| `spearman-attraction-energy` | Spearman statistic for `r[:imine]` versus `E0[:imine]`; the `imine` sample is excluded. |
+
+Also include `name="CuCu"`, `method="MACE-MP(M)"`, and integer
+`npoints=618` in `metrics.json`. Every numeric field must be a finite JSON
+number. Do not emit `NaN` or `Infinity`; the fixed 618-point input has defined,
+finite source metrics, and non-finite values indicate an implementation error.
 
 The verifier recomputes the fixed-model curve and source metrics. It accepts
 only a complete, finite curve whose per-frame energies and forces match the

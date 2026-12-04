@@ -15,7 +15,6 @@ import os
 import secrets
 import shutil
 import subprocess
-import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -157,24 +156,56 @@ def agent_runs(agent: str, model: str, version: str) -> str:
     word = f"hm-check-{secrets.token_hex(4)}"
     ask = f"Run this shell command with your shell tool: echo {word} > /root/hm-check . Then reply done."
     env = {k: v for k, v in keys.agent_env(agent).items() if k != "CODEX_AUTH_JSON_PATH"}
-    cmd = ["docker", "run", "--rm", *(a for k in env for a in ("-e", k))]       # the values come from the environment, never the command line
-    for m in mounted:
-        cmd += ["-v", f"{m['source']}:{m['target']}:ro"]
-    with tempfile.TemporaryDirectory() as home:
-        signin = keys.codex_sign_in() if agent == "codex" else None
-        if signin is not None and signin.is_file():         # a copy: Codex rewrites its sign-in when it refreshes it
-            Path(home, "auth.json").write_bytes(signin.read_bytes())
-            cmd += ["-v", f"{home}/auth.json:/root/.codex/auth.json"]       # only the file: what else it writes stays inside
-        if agent == "claude-code":
-            run = f"claude -p {_quote(ask)} --model {_quote(model)} --allowedTools Bash"
+    signin = keys.codex_sign_in() if agent == "codex" else None
+    if agent == "claude-code":
+        run = f"claude -p {_quote(ask)} --model {_quote(model)} --allowedTools Bash"
+    else:
+        run = (f"codex exec --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox -m {_quote(model)} "
+               f"-c model_reasoning_effort=low {_quote(ask)}")
+    script = f"cd /root && timeout 170 {run} 2>&1 | tail -n 20; echo; echo \"HM_FILE=$(cat /root/hm-check 2>/dev/null)\""
+    docker_env = [a for key in env for a in ("-e", key)]  # values travel via environment, never argv
+    volumes = [a for m in mounted for a in ("-v", f"{m['source']}:{m['target']}:ro")]
+    process_env = {**os.environ, **env}
+
+    try:
+        if signin is not None and signin.is_file():
+            # Match Harbor's auth setup: copy the sign-in into an isolated
+            # container, then point CODEX_HOME at it. Bind mounts from the Mac
+            # temporary directory are not reliable with Colima's VM daemon.
+            env.update({
+                "CODEX_HOME": "/installed-agent/codex-home",
+                "CODEX_FORCE_AUTH_JSON": "true",
+                "CODEX_API_KEY": "",
+                "OPENAI_API_KEY": "",
+            })
+            docker_env = [a for key in env for a in ("-e", key)]
+            process_env = {**os.environ, **env}
+            name = f"hm-access-{secrets.token_hex(5)}"
+            create = ["docker", "create", "--name", name, *docker_env, *volumes, IMAGE, "sleep", "600"]
+            created = subprocess.run(create, capture_output=True, text=True, timeout=TIMEOUT, env=process_env)
+            if created.returncode:
+                return f"{agent} with {model} could not start a container: {keys.scrub((created.stderr or created.stdout).strip())[:300]}"
+            try:
+                copied = subprocess.run(["docker", "cp", str(signin), f"{name}:/root/hm-auth.json"],
+                                        capture_output=True, text=True, timeout=TIMEOUT, env=process_env)
+                if copied.returncode:
+                    return f"{agent} with {model} could not stage the sign-in file in its container"
+                started = subprocess.run(["docker", "start", name], capture_output=True, text=True,
+                                          timeout=TIMEOUT, env=process_env)
+                if started.returncode:
+                    return f"{agent} with {model} could not start its container"
+                command = ('mkdir -p "$CODEX_HOME" && cp /root/hm-auth.json "$CODEX_HOME/auth.json" && '
+                           'chmod 600 "$CODEX_HOME/auth.json" && ' + script)
+                r = subprocess.run(["docker", "exec", name, "bash", "-c", command],
+                                  capture_output=True, text=True, timeout=400, env=process_env)
+            finally:
+                subprocess.run(["docker", "rm", "-f", name], capture_output=True, text=True,
+                               timeout=TIMEOUT, env=process_env)
         else:
-            run = (f"codex exec --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox -m {_quote(model)} "
-                   f"-c model_reasoning_effort=low {_quote(ask)}")
-        cmd += [IMAGE, "bash", "-c", f"cd /root && timeout 170 {run} 2>&1 | tail -n 20; echo; echo \"HM_FILE=$(cat /root/hm-check 2>/dev/null)\""]
-        try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=400, env={**os.environ, **env})
-        except subprocess.TimeoutExpired:
-            return f"{agent} did not finish one shell command in a container within a few minutes"
+            cmd = ["docker", "run", "--rm", *docker_env, *volumes, IMAGE, "bash", "-c", script]
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=400, env=process_env)
+    except subprocess.TimeoutExpired:
+        return f"{agent} did not finish one shell command in a container within a few minutes"
     out = r.stdout + r.stderr
     if f"HM_FILE={word}" in out:
         return ""
