@@ -2,6 +2,8 @@
 
 **Disposition:** the pinned CHIPS-FF source has **0 native agent tasks** and no source-scored agent evaluator, so native Harbor parity is unavailable. A separately labeled, source-grounded derived workflow now has **1 Harbor task** for one MLearn v2 Ge-169 record. Its Harbor schema, adapter check, Oracle run, no-op control, and figure pipeline passed the recorded checks. This is a single-record workflow result, not the CHIPS-FF benchmark, its 104-material paper study, or a population-level claim.
 
+For a proposed path from this one-record smoke task to a verifiable agent workflow suite, see the [agent-benchmark design](agent-benchmark-design.md). It treats the upstream MLearn pipeline as a workflow specification and reference implementation, while keeping the derived task's changed estimand explicit.
+
 ## Fit boundary and scientific estimand
 
 The pinned CHIPS-FF repository evaluates pretrained machine-learning interatomic potentials (MLIPs). It supplies property workflows, input configurations, scientific references, and software tests, but not agent-facing task instructions, agent submissions, or a task scorer. The source-fit contract therefore remains `native_agent_task_count = 0`, `source_parity = false`, and `registry_eligible = false`; see [adaptation_contract.json](adaptation_contract.json) and the source-only [validation.json](validation.json).

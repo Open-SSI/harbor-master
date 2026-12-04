@@ -16,6 +16,10 @@ oracle run. The oracle earned reward 1 with zero exceptions; independent
 verification accepted all 618 frames and all 16 source-derived metric fields.
 No-op and malformed-output controls each earned reward 0 for the expected
 verifier reasons. These outcomes validate the task and verifier path only.
+The separate request to include GPT-6 Luna in the formal target-index agent
+panel, and its checksum-specific pilot interpretation, are in
+[`luna-panel-request.md`](luna-panel-request.md); those pilot cohorts are not
+formal difficulty results.
 
 ## Source card and task mapping
 
