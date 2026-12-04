@@ -35,6 +35,31 @@ analyzer metrics listed below, computed from your output curve:
 `spearman-descending-force`, `spearman-ascending-force`,
 `spearman-repulsion-energy`, and `spearman-attraction-energy`.
 
+## Preserve each frame when writing the curve
+
+Keep the 618 frames in the same order as the `numpy.linspace` input. Do not
+sort or reverse the frames in `CuCu.extxyz`; descending-distance sorting is
+only for the analyzer calculations below. For every distance, construct an
+independent two-Cu `Atoms` object from that exact distance and the cell/PBC in
+`curve-spec.json`. Do not wrap, center, round, or otherwise alter its positions
+or cell.
+
+Save each calculation's scalar energy and a copy of its `(2, 3)` force array
+while that frame is current. Before writing the extended XYZ, store the energy
+as the frame's `energy` info value and forces as its `forces` array, then detach
+the calculator from that frame. Do not attach the same mutable calculator or
+reuse the same mutable `Atoms` object across the saved frames: doing so can
+write one frame's final calculator results onto other frames. Write all 618
+frames with the `extxyz` format. Read `CuCu.extxyz` back from disk and compute
+the metrics from those serialized positions, cells, energies, and forces. This
+ensures the reported curve is the curve that the verifier will inspect.
+
+Before writing `metrics.json`, check the re-read file has exactly 618 frames in
+input order, each with two Cu atoms, the declared cell and PBC, and a distance
+matching its corresponding `numpy.linspace` value. Check every energy and
+force is finite. If any check fails, fix the written curve before calculating
+metrics.
+
 ## Exact source-analyzer metric contract
 
 Implement the pinned `mlip_arena/flows/diatomics.py::analyze` formulas below;
