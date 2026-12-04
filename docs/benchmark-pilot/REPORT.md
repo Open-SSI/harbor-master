@@ -49,6 +49,18 @@ empty submission with reward 0; the run remains classified as infrastructure,
 not an athlete result, because the workspace-managed policy bundle prevented
 the model from acting.
 
+### Later repaired Luna engineering cohorts
+
+After the original six-cell pilot, two checksum-frozen Luna cohorts were run
+on separate MLIP Arena task versions. V2 passed 2/3 trials, with one
+geometry-grid/cell rejection; v3 passed 3/3 after clarifying per-frame
+extended-XYZ serialization and recomputing metrics from the written file.
+Both cohorts had zero runner exceptions and retries. Their full task
+checksums and sanitized receipt/manifest hashes are in
+[`luna-repaired-results.json`](luna-repaired-results.json), with the
+interpretation boundary in [`REPAIRED_LUNA_PILOT.md`](REPAIRED_LUNA_PILOT.md).
+These later runs do not alter the original pilot registry or its denominator.
+
 Token cost was unavailable for all local runs. Qwen token counts are runner
 reports and include cached-input counts. They are operational observations,
 not a normalized cost comparison. Model generations differ between the Qwen
@@ -119,12 +131,12 @@ looking at final-holdout results.
 
 ## Roadmap and next steps
 
-1. **Resolve the approved Luna runner configuration.** The local Codex
-   auth.json path reached the service, but Codex could not load its
-   workspace-managed policy bundle. Do not bypass the managed policy. The
-   next run requires an approved provider/configuration path; after that, run
-   one Luna trial on each task with the frozen contract and record any setup
-   attempt separately.
+1. **Request formal Luna panel inclusion.** The approved Codex path now
+   produced valid, checksum-frozen v2 and v3 MLIP Arena pilots. Ask the target
+   index owner to decide whether Luna is a new arm or replaces an existing
+   arm, and version the roster, trial budget, and pass threshold before any
+   formal panel run. Keep the original infrastructure attempts and the v2/v3
+   task checksums separate; do not pool them.
 2. **Complete difficulty qualification.** Apply Harbor-Master's worker and
    frontier procedure to eligible tasks with multiple valid trials, frozen
    budgets and explicit infrastructure exclusions. Decide whether each task
