@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "artifact": "derived-cu2/curve.csv",
+  "extraction": "two-atom extxyz; distance=norm(pos_2-pos_1); radial_force=dot(unit_bond, force_on_atom_2)",
+  "source_harbor_artifact": "CuCu.extxyz",
+  "source_harbor_artifact_sha256": "50ee295d7c83ff598405c647a27992d1647934c349a842ea94bd1ff3fd76f195",
+  "source_model": "MACE-MP(M)",
+  "checkpoint_sha256": "01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845",
+  "npoints": 618,
+  "distance_min_angstrom": 1.1880000000000024,
+  "distance_max_angstrom": 7.378,
+  "energy_min_eV": -3.129687786102295,
+  "energy_max_eV": 5.949522972106934,
+  "radial_force_min_eV_per_angstrom": -1.02148318,
+  "radial_force_max_eV_per_angstrom": 33.85914612,
+  "curve_csv_sha256": "dd329c0daeb998002773cb7948686cc6c82c1ad1f7abdd77a1521c1e526f800f"
+}

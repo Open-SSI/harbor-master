@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "c16b54a9-9cf7-4a74-9023-0ace4850b784",
+    "started_at": "2026-12-01T20:56:22.465590",
+    "updated_at": "2026-12-01T20:59:33.820505",
+    "finished_at": "2026-12-01T20:59:33.820505",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "mlip-arena-homonuclear-cu2-mace__rg4FHeH"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

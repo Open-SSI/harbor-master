@@ -1,0 +1,10 @@
+2026-12-02 05:12:19,482 - INFO - Filtered dataset to 1 entries containing element 'Ge'
+2026-12-02 05:12:19,660 - INFO - Processed 1/1 structures.
+2026-12-02 05:12:19,661 - INFO - Saved force comparison data to '/app/artifacts/AI-MLFF-forces-mlearn_Ge-test-multimae.csv'
+2026-12-02 05:12:19,662 - INFO - Saved stress comparison data to '/app/artifacts/AI-MLFF-stresses-mlearn_Ge-test-multimae.csv'
+2026-12-02 05:12:19,662 - INFO - Zipped data to '/app/artifacts/AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip'
+2026-12-02 05:12:19,662 - INFO - Zipped data to '/app/artifacts/AI-MLFF-stresses-mlearn_Ge-test-multimae.csv.zip'
+2026-12-02 05:12:19,663 - INFO - Forces MAE for element 'Ge': 0.085283 eV/Å
+2026-12-02 05:12:19,663 - INFO - Stresses MAE for element 'Ge': 0.557793 GPa
+2026-12-02 05:12:19,886 - INFO - Saved parity plot for Forces as '/app/artifacts/forces_parity_plot_Ge.png'
+2026-12-02 05:12:20,078 - INFO - Saved parity plot for Stresses as '/app/artifacts/stresses_parity_plot_Ge.png'

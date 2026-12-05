@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "figure": "Figure 2",
+  "classification": "single-model derived workflow output; not an MLIP Arena leaderboard result",
+  "status": "pass_with_excluded_svg",
+  "intended_placement": {
+    "width_inches": 8.5,
+    "height_inches": 6.2,
+    "dpi_for_png": 300,
+    "raster_dimensions_px": [2550, 1860]
+  },
+  "typography_pt": {
+    "font_family_priority": ["Arial", "Liberation Sans", "DejaVu Sans"],
+    "panel_letters": 12.5,
+    "axis_titles": 11.5,
+    "tick_labels": 10.5,
+    "legend": 10.5,
+    "axis_spines": 1.15
+  },
+  "render_environment": "figures/render-environment.json",
+  "panel_checks": [
+    {
+      "panel": "A",
+      "grammar": "Plot Atlas timecourse; ordered x-y curve; markers disabled; no uncertainty band",
+      "checks": {
+        "panel_letter_not_clipped_or_overlapping": "pass",
+        "y_title_separated_from_y_ticks": "pass",
+        "shared_x_axis_has_no_duplicate_top_labels": "pass",
+        "curve_within_panel_bounds": "pass",
+        "legend_overlap": "not_applicable_single_series_legend_omitted",
+        "annotation_overlap": "not_applicable_no_annotation",
+        "inter_panel_gutter": "pass",
+        "decorative_grid": "absent"
+      }
+    },
+    {
+      "panel": "B",
+      "grammar": "Plot Atlas timecourse; ordered x-y curve; markers disabled; no uncertainty band",
+      "checks": {
+        "panel_letter_not_clipped_or_overlapping": "pass",
+        "y_title_separated_from_y_ticks": "pass",
+        "x_title_separated_from_x_ticks": "pass",
+        "radial_force_zero_baseline_is_labeled_by_caption_sign_convention": "pass",
+        "curve_and_baseline_within_panel_bounds": "pass",
+        "legend_overlap": "not_applicable_single_series_legend_omitted",
+        "annotation_overlap": "not_applicable_no_annotation",
+        "decorative_grid": "absent"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "figures/cu2-mace-curve.png",
+      "format": "PNG",
+      "sha256": "e8d1eb9a0b24a47ea9fdb209f5c5fbade2a2eda86281998116ea2f6f764d3e84",
+      "pixels": [2550, 1860],
+      "physical_size_inches_at_300_dpi": [8.5, 6.2],
+      "visual_inspection": {
+        "method": "Direct original-resolution image inspection",
+        "renderer": "Matplotlib 3.9.4 Agg",
+        "result": "pass"
+      }
+    },
+    {
+      "path": "figures/cu2-mace-curve.pdf",
+      "format": "PDF",
+      "sha256": "e1e6c24980a5d516489690ef20af60736c84c5bda7a716172a16ef33aa41eddb",
+      "page_size_points": [612.0, 446.4],
+      "physical_size_inches": [8.5, 6.2],
+      "embedded_fonts": ["ArialMT", "Arial-BoldMT"],
+      "embedded_raster_images": false,
+      "rasterized_for_visual_inspection_px": [2550, 1860],
+      "visual_inspection": {
+        "method": "macOS sips/Quartz rasterization at intended placement dimensions; reviewed against PNG",
+        "renderer": "macOS 26.6.2 sips / Quartz; PDF 1.4",
+        "result": "pass"
+      }
+    }
+  ],
+  "excluded_artifacts": [
+    {
+      "path": "figures/cu2-mace-curve.svg",
+      "format": "SVG",
+      "status": "failed_and_removed",
+      "final_size_rasterization_px": [2550, 1860],
+      "renderer": "macOS 26.6.2 sips / Quartz",
+      "reason": "The final-size SVG rendered without clipping, but Quartz substituted serif glyphs for the Arial typography used by the PNG/PDF. It therefore fails the publication-font contract; the SVG was deleted and is not in the deliverable inventory."
+    }
+  ],
+  "repeatability": {
+    "same_environment_two_render_hash_match": true,
+    "png_sha256": "e8d1eb9a0b24a47ea9fdb209f5c5fbade2a2eda86281998116ea2f6f764d3e84",
+    "pdf_sha256": "e1e6c24980a5d516489690ef20af60736c84c5bda7a716172a16ef33aa41eddb",
+    "environment_fingerprint": "figures/render-environment.json",
+    "cross_environment_exact_hash_identity_claimed": false,
+    "reason": "Matplotlib, Python, system fonts, and the renderer can change bytes across environments. PDF timestamps were removed so identical local rerenders are byte-stable."
+  },
+  "provenance": {
+    "data": "curve.csv",
+    "data_sha256": "dd329c0daeb998002773cb7948686cc6c82c1ad1f7abdd77a1521c1e526f800f",
+    "render_script": "render_curve.py",
+    "caption": "figure-caption.md",
+    "source_revision": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+    "model_checkpoint_sha256": "01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845",
+    "measured_from_reference_run": true,
+    "synthetic_data": false,
+    "claims_full_benchmark_result": false
+  }
+}

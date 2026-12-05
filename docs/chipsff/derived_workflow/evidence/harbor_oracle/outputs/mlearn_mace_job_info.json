@@ -1,0 +1,8 @@
+{
+    "calculator_type": "mace",
+    "mlearn_elements": [
+        "Ge"
+    ],
+    "forces_mae_Ge": 0.08528315489999999,
+    "stresses_mae_Ge": 0.5577934199111111
+}

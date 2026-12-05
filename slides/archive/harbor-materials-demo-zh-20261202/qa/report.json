@@ -1,0 +1,242 @@
+{
+  "created": "2026-12-02T18:49:28.386Z",
+  "base": "http://127.0.0.1:3058/#",
+  "slideCount": 27,
+  "slides": [
+    {
+      "slide": 1,
+      "title": "让材料与化学评测\n进入同一个 Harbor",
+      "headerHeight": 111.34375,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 2,
+      "title": "怎样让材料计算成为可信的 agent eval？",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 3,
+      "title": "用两个案例，把整个过程讲清楚",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 4,
+      "title": "Harbor 执行任务，Harbor-Master 决定收录",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 5,
+      "title": "接入增加了 agent 契约，也改变了测量对象",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 6,
+      "title": "每项任务都要回答同样的六个问题",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 7,
+      "title": "运动员是 agent 配置，MACE 是固定计算器",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 8,
+      "title": "跟随一项任务，走完输入到验收",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 9,
+      "title": "Ge-169：复现一个结构的力和应力计算",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3058/evidence/chipsff-workflow.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 10,
+      "title": "Cu₂：交付完整曲线，再验证源分析指标",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": [
+        {
+          "src": "http://127.0.0.1:3058/evidence/mlip-cu2.png",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "slide": 11,
+      "title": "Reward 验工作流，科学指标描述计算结果",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 12,
+      "title": "换入真实运动员，需要固定配置后重新运行",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 13,
+      "title": "跑通之后，还要证明任务值得被收录",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 14,
+      "title": "已有两项可验收的派生 workflow",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 15,
+      "title": "AutoMat 已有选定任务的真实 agent 可行性证据",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 16,
+      "title": "长任务超时，科学验收继续保持 HOLD",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 17,
+      "title": "把这次踩到的坑，变成下一次的检查项",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 18,
+      "title": "收录先过硬门槛，再比较评测价值",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 19,
+      "title": "统一运行与证据接口，保留科学指标的原义",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 20,
+      "title": "泛化需要留出的任务分布，以及新的有效试验",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 21,
+      "title": "贡献可以落在三个可检验的交付物上",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 22,
+      "title": "先冻结契约，再扩大运动员与科学覆盖",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 23,
+      "title": "下一步，先决定我们要收录哪一类能力",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 24,
+      "title": "CHIPS-FF 的通过规则是复现固定预测",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 25,
+      "title": "MLIP Arena 同时检查曲线与分析结果",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 26,
+      "title": "真实 E2E 运行前，冻结环境与信息条件",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    },
+    {
+      "slide": 27,
+      "title": "每项结果都能回到原始契约与证据",
+      "headerHeight": 42.46875,
+      "overflow": [],
+      "bodyHeight": 720,
+      "images": []
+    }
+  ],
+  "checks": [
+    "before-after benchmark switch",
+    "24 pipeline states: 2 benchmarks × 2 actors × 6 steps",
+    "6 scoring controls and simulated tolerance boundary",
+    "4 proposed coverage axes",
+    "agenda links",
+    "presenter route loads"
+  ],
+  "failures": []
+}

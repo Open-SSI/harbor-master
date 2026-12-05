@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "suite": "tests/test_chipsff_workflow.py",
+  "python": "3.12",
+  "pytest": "project virtual environment",
+  "runs": [
+    {
+      "command": "python -m pytest -q tests/test_chipsff_workflow.py",
+      "cwd": "CHIPS adaptation worktree",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "command": "python -m pytest -q /Users/yicao/Documents/JHU/harbor-master/.work/adaptation-worktrees/chipsff/tests/test_chipsff_workflow.py",
+      "cwd": "Harbor-Master root worktree",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0
+    }
+  ],
+  "test_cases": [
+    "test_adapter_is_deterministic_and_keeps_parity_boundary",
+    "test_adapter_rejects_modified_pinned_source",
+    "test_verifier_accepts_pinned_source_outputs_and_rejects_noop",
+    "test_verifier_rejects_a_wrong_prediction",
+    "test_verifier_rejects_a_malformed_zip",
+    "test_verifier_tolerance_boundary_is_inclusive"
+  ],
+  "note": "Both runs passed. Pytest emitted an unrelated pytest-asyncio default fixture loop-scope deprecation warning."
+}

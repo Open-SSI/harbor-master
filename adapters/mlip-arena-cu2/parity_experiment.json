@@ -1,0 +1,12 @@
+{
+  "upstream_parity_established": false,
+  "native_agent_task_count": 0,
+  "generated_task_count": 1,
+  "estimand_change": "The source benchmark compares model-level predictions and rankings across model families and many structures/elements. This derived task grades whether one agent reproduces one pinned MACE-MP(M) Cu2 curve and source-derived curve diagnostics.",
+  "source_evaluator_component_preserved": "Homonuclear-diatomics curve generation and per-curve metrics from the pinned MLIP Arena analyzer.",
+  "source_evaluator_components_not_preserved": [
+    "The multi-element mean aggregation and model-to-model rank ordering.",
+    "Other MLIP model families, DFT comparison, other benchmark perspectives, and leaderboard UI selection behavior."
+  ],
+  "reference": "Verifier recomputes the fixed model curve from the SHA256-pinned MACE-MP(M) checkpoint in the task image; this is a workflow reproducibility oracle, not an independent physical reference or MLIP accuracy score."
+}

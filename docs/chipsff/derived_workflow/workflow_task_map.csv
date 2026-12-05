@@ -1,0 +1,2 @@
+task_id,task_type,source_unit,input,output,evaluator,source_native_task,source_parity,scope
+mlearn-ge169-mace,derived single-record workflow,MLearn/MACE force and stress calculation,Ge-169 12-atom record from Figshare 22721047 v2,CHIPS-FF MLearn force and stress CSV archives,CHIPS-FF MLearn source analyzer plus pinned reference/tolerance verifier,false,false,36 force components and 9 full-tensor stress entries on one structure

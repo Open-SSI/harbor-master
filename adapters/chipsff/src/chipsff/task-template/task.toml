@@ -1,0 +1,27 @@
+schema_version = "1.4"
+artifacts = ["/app/artifacts"]
+
+[task]
+name = "chipsff/__TASK_NAME__"
+
+[metadata]
+field = "materials"
+source_native_task = false
+source_parity = false
+curation_eligible = false
+workflow_variant = "single-record MLearn v2 Ge-169 / CHIPS-FF MACE-MP-0 medium force and stress inference"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 8192
+storage_mb = 20480
+gpus = 0
+network_mode = "no-network"

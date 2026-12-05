@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "data": "/Users/yicao/Documents/JHU/harbor-master/.work/adaptation-worktrees/mlip-arena/docs/mlip-arena/derived-cu2/curve.csv",
+  "data_sha256": "dd329c0daeb998002773cb7948686cc6c82c1ad1f7abdd77a1521c1e526f800f",
+  "render_environment": {
+    "python": "3.9.6",
+    "executable": "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "macos_version": "26.6.2",
+    "backend": "Agg",
+    "packages": {
+      "matplotlib": "3.9.4",
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "Pillow": "11.3.0"
+    },
+    "font": "Arial (macOS Supplemental Arial.ttf; fallback Liberation Sans, DejaVu Sans)",
+    "atlas_checkout": "/Users/yicao/.codex/.chatgpt-projects/g-p-6aa88e35293481918a7b8159df39d546/plot_library",
+    "atlas_panel": "timecourse",
+    "atlas_palette_role": "nature_steered_dynamics / ml_global"
+  },
+  "render_artifacts": {
+    "png": {
+      "path": "cu2-mace-curve.png",
+      "sha256": "e8d1eb9a0b24a47ea9fdb209f5c5fbade2a2eda86281998116ea2f6f764d3e84",
+      "bytes": 119761
+    },
+    "pdf": {
+      "path": "cu2-mace-curve.pdf",
+      "sha256": "e1e6c24980a5d516489690ef20af60736c84c5bda7a716172a16ef33aa41eddb",
+      "bytes": 31047
+    }
+  },
+  "render_settings": {
+    "canvas_inches": [
+      8.5,
+      6.2
+    ],
+    "png_dpi": 300,
+    "markers": false,
+    "uncertainty_band": false,
+    "panel_letters_pt": 12.5,
+    "axis_titles_pt": 11.5,
+    "tick_and_legend_pt": 10.5,
+    "spine_width_pt": 1.15,
+    "decorative_grid": false
+  }
+}

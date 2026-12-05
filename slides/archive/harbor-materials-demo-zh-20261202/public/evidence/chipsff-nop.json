@@ -1,0 +1,5 @@
+{
+  "failure_class": "invalid_or_incomplete_submission",
+  "reason": "Missing required output: AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+  "status": "fail"
+}

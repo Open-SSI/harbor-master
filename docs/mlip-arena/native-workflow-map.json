@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "source_commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+  "definition": "The upstream task README defines one Prefect task as one operation on one input structure producing one sample. These are workflow operations for evaluating an MLIP, not Harbor solver-agent tasks.",
+  "rows": [
+    {
+      "public_name": "OPT",
+      "source": "mlip_arena/tasks/optimize.py::run",
+      "input": "ASE Atoms and an MLIP/ASE calculator with relaxation settings",
+      "output": "Relaxed atoms, optimizer steps, convergence flag",
+      "harbor_agent_task": false
+    },
+    {
+      "public_name": "EOS",
+      "source": "mlip_arena/tasks/eos.py::run",
+      "input": "ASE Atoms, calculator, strain sampling and optimizer settings",
+      "output": "Energy-volume samples and fitted equation-of-state parameters",
+      "harbor_agent_task": false
+    },
+    {
+      "public_name": "E-V scan",
+      "source": "mlip_arena/tasks/ev.py::run",
+      "input": "ASE Atoms with WBM identity metadata, calculator, strain and sample count",
+      "output": "A model-labeled energy-volume curve",
+      "harbor_agent_task": false,
+      "note": "Module is used in benchmark flows but is not in tasks/__init__.py __all__."
+    },
+    {
+      "public_name": "MD",
+      "source": "mlip_arena/tasks/md.py::run",
+      "input": "ASE Atoms, calculator, ensemble/dynamics, time step and schedules",
+      "output": "Molecular-dynamics trajectory and derived observations",
+      "harbor_agent_task": false
+    },
+    {
+      "public_name": "PHONON",
+      "source": "mlip_arena/tasks/phonon.py::run",
+      "input": "ASE Atoms, calculator, supercell/displacement and temperature settings",
+      "output": "Force constants, phonon quantities and optional thermal properties",
+      "harbor_agent_task": false
+    },
+    {
+      "public_name": "NEB",
+      "source": "mlip_arena/tasks/neb.py::run",
+      "input": "Images along a path, calculator, interpolation and optimizer settings",
+      "output": "Barrier, images and fitted force curve",
+      "harbor_agent_task": false
+    },
+    {
+      "public_name": "NEB from endpoints",
+      "source": "mlip_arena/tasks/neb.py::run_from_endpoints",
+      "input": "Start/end structures, number of images, calculator and interpolation settings",
+      "output": "Endpoint-interpolated nudged-elastic-band result",
+      "harbor_agent_task": false
+    },
+    {
+      "public_name": "ELASTICITY",
+      "source": "mlip_arena/tasks/elasticity.py::run",
+      "input": "ASE Atoms, calculator, strain sets and relaxation settings",
+      "output": "Elastic tensor and residual summary",
+      "harbor_agent_task": false
+    }
+  ]
+}

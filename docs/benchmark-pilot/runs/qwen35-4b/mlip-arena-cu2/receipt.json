@@ -1,0 +1,83 @@
+{
+  "cell_id": "qwen35-4b__mlip-arena-cu2",
+  "role": "athlete_trial",
+  "actor_id": "qwen35-4b",
+  "actor_label": "Qwen 3.5 4.7B Q4_K_M + Harbor qwen-coder 0.29.2",
+  "model_digest": "96f38c742e0a10e194b237d2ffb8b55925ebfeed9d27df72688f565e773569e7",
+  "effective_context_tokens": 32768,
+  "runner": "qwen-coder",
+  "runner_version": "0.29.2",
+  "task_id": "mlip-arena-cu2",
+  "task_name": "MLIP Arena Cu₂",
+  "source_task": "mlip-arena/homonuclear-cu2-mace-mp",
+  "source_tree_sha256": "02648941dcca58b5eb69f95be9b7d067422eed84ca784904579f1856645312b7",
+  "runner_overlay_tree_sha256": "5dec313dd5c177645c503d5d07ae2b57cc32b295c8fed9346bd9a54d5124f8df",
+  "task_checksum": "b7bbf6a8d20abb896dc49fe442a88a5ea4cb3868c312c690874d58c307e11ac6",
+  "task_agent_timeout_s": 1200,
+  "job_id": "09b85ede-6b3d-4770-bc0d-f755f448de00",
+  "trial_id": "5e7ba44b-9898-4827-9ff1-635332880b65",
+  "job_path_local": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-qwen35-4b-mlip-cu2",
+  "trial_path_local": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-qwen35-4b-mlip-cu2/mlip-arena-cu2__NKRZPbY",
+  "trial_name": "mlip-arena-cu2__NKRZPbY",
+  "trial_uuid": "5e7ba44b-9898-4827-9ff1-635332880b65",
+  "started_at": "2026-12-02T20:14:05.808583Z",
+  "finished_at": "2026-12-02T20:30:29.497119Z",
+  "agent_execution_seconds": 860.487,
+  "tokens": {
+    "input": 1394198,
+    "cached_input": 1366441,
+    "output": 13981,
+    "cost_usd": null
+  },
+  "state": "verified_rejection_or_incomplete_submission",
+  "reward": 0.0,
+  "exception_type": "UnknownApiError",
+  "failure_class": "agent_execution_failure_with_rejected_submission",
+  "verifier": {
+    "status": "fail",
+    "reason": "required CuCu.extxyz and/or metrics.json is missing",
+    "metrics": {
+      "schema_version": 1,
+      "status": "fail",
+      "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+      "tolerances": {
+        "energy_eV_abs": 0.0001,
+        "force_eV_per_angstrom_abs": 0.0002,
+        "geometry_angstrom_abs": 2e-06
+      },
+      "checks": {},
+      "failures": [
+        "required CuCu.extxyz and/or metrics.json is missing"
+      ]
+    }
+  },
+  "artifact_contract": {
+    "required": [
+      "CuCu.extxyz",
+      "metrics.json"
+    ],
+    "present": [
+      "CuCu.extxyz"
+    ],
+    "complete": false,
+    "artifacts": [
+      {
+        "name": "CuCu.extxyz",
+        "bytes": 59364,
+        "sha256": "8487658f93afb1bc1f4463e8134166a62e65758a2c1920b8facf59bff043d98f",
+        "archive_path": "docs/benchmark-pilot/runs/qwen35-4b/mlip-arena-cu2/submitted/CuCu.extxyz"
+      }
+    ]
+  },
+  "raw_job_evidence_sha256": {
+    "trial_result": "51c1a8a644a38aacc18fee5218f467bb23aa5d4970a2e0af12255a30a1f6d27e",
+    "job_result": "680628bed9350a153af451bbc860c007789f63785f257694e151068d8c2f1ec7",
+    "job_log": "92509297cd9d257432fb6dc077a5ebafcbbcbd25a838596bb4d012f3899bed5d"
+  },
+  "curve_output_probe": {
+    "extxyz_present": true,
+    "metrics_json_present": false,
+    "first_line_is_atom_count": false,
+    "parser_status": "invalid_xyz_frame_header"
+  }
+}

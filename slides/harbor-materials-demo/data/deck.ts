@@ -1,0 +1,10 @@
+// Harbor-specific content supplied to the JHU RoadmapTrack reusable component.
+export const roadmap = [
+ {id:'M0',name:'Evidence',when:'Feasibility evidence',what:'Two derived workflows, Oracle and negative controls, plus four scored Qwen trials with one pass and three rejects.',gate:'Every measured claim traces to a receipt. Luna infrastructure blocks and all formal acceptance gates stay explicit.'},
+ {id:'M1',name:'Contract v1',when:'Next proposal',what:'Shared result envelope, failure taxonomy, intake checklist and adapter conformance checks.',gate:'The common contract preserves each task’s native quantities, units, provenance and verifier semantics.'},
+ {id:'M2',name:'Qualification',when:'After provider access',what:'Complete the valid Luna cells, match a human protocol, and run Harbor-Master worker/frontier difficulty trials.',gate:'Approved provider path, multiple valid trials, frozen budgets, explicit denominators and separate infrastructure outcomes.'},
+ {id:'M3',name:'Coverage',when:'After qualification',what:'Add structures, element pairs, properties and another calculator family. Audit scientific lineage and near duplicates.',gate:'Predeclared groups and independent scientific review before expanding the claims.'},
+ {id:'M4',name:'Holdout study',when:'After M3',what:'Compare multiple athletes, seeds and budgets on held-out material and source-workflow families.',gate:'Preregistered protocol, frozen test sets, uncertainty and cost reporting. No leakage from final tests.'},
+ {id:'M5',name:'Admission',when:'Review gates',what:'Prepare rights/release, difficulty, human and scientific-review evidence for the target index.',gate:'Required human verdicts, signed membership, task-store authorization and index-owner acceptance.'},
+ {id:'M6',name:'Maintenance',when:'After admission',what:'Version evidence and adapters. Monitor dependency/data drift and trigger explicit requalification.',gate:'Named maintainers and a documented update policy. Preserve prior results and incomplete attempts.'},
+]

@@ -1,0 +1,39 @@
+{
+  "adapter_schema": 1,
+  "curation_eligible": false,
+  "data": {
+    "archive_sha256": "885473d1c3ec03cf6f08303a3072b204813ca7532f850cae1a53f7094ca0775d",
+    "article_file_id": 40424156,
+    "attribution": "JARVIS MLearn dataset, Figshare article 22721047 version 2; see task environment/data/ATTRIBUTION.md.",
+    "doi": "10.6084/m9.figshare.22721047.v2",
+    "license": "CC BY 4.0",
+    "record_id": "Ge-169",
+    "record_sha256": "2bed7c2f109a4ee59d627e77404d0ec042169e5c31f9a341b2c80ea84e753b6c",
+    "task_input_zip_sha256": "68132d7307562fa446af712c6b16188dd80f241de796f16917c24dfed7a565e5"
+  },
+  "model": {
+    "checkpoint_license": "MIT",
+    "checkpoint_sha256": "01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845",
+    "name": "MACE-MP-0 medium",
+    "version": "mace-torch==0.3.14"
+  },
+  "source_native_task": false,
+  "source_parity": false,
+  "source_patch": {
+    "behavior": "Accept 3x3 kbar stress tensors and retain the existing Voigt-6 path; convert both by the existing 0.1 kbar-to-GPa factor.",
+    "file": "chipsff/mlearn_db_analyzer.py",
+    "id": "chipsff-mlearn-v2-full-stress-kbar-shape-acceptance-v1",
+    "patched_file_sha256": "f931f8c00d033059320f7b151e59e7dd585637414011c4559da80613a1a9ca07",
+    "reason": "Pinned source accepts only Voigt-6 DFT stress, while current Figshare MLearn v2 records provide a full 3x3 stress tensor in kbar."
+  },
+  "task_id": "mlearn-ge169-mace",
+  "upstream_commit": "60a378c4c486138004f5e7a338b8310170c349c6",
+  "upstream_file_sha256": {
+    "LICENSE.rst": "83c519e315a2da6c78aa822989e896358a870ebb51246b3049f671eb84b6f16e",
+    "README.md": "69bd7f94aa0445e07b3fc1b2a723238d45577bdb6ccee1575f0174ab61ccc461",
+    "chipsff/__init__.py": "51ef0ccf3b9370548d52065a79e0f566c57427647b2aca52b7424a17b7aaae71",
+    "chipsff/calcs.py": "7a3671e0d22940680dca07d6a284d0addce764a6f97195c6b7373f3c2864b45e",
+    "chipsff/mlearn_db_analyzer.py": "0728c2f6423d6bb476d4255527cc529e50610d5c9a429f724f6ae30249703971"
+  },
+  "workflow_variant": "single-record MLearn v2 Ge-169 / CHIPS-FF MACE-MP-0 medium force and stress inference"
+}

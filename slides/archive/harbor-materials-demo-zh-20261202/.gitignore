@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.slidev/
+qa/screenshots/
+qa/contact-sheet*.png
+qa/*.png
+qa/npm-audit.json
+releases/

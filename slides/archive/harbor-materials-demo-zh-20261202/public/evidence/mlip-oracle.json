@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+  "tolerances": {
+    "energy_eV_abs": 0.0001,
+    "force_eV_per_angstrom_abs": 0.0002,
+    "geometry_angstrom_abs": 2e-06
+  },
+  "checks": {
+    "frame_count": {
+      "expected": 618,
+      "actual": 618,
+      "pass": true
+    },
+    "geometry": {
+      "max_abs_error_angstrom": 9.983793347601022e-09,
+      "pass": true
+    },
+    "energy": {
+      "max_abs_error_eV": 0.0,
+      "pass": true
+    },
+    "forces": {
+      "max_abs_error_eV_per_angstrom": 4.997711133825078e-09,
+      "pass": true
+    },
+    "source_metrics": {
+      "fields": {
+        "conservation-deviation": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "energy-diff-flip-times": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "energy-grad-norm-max": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "energy-jump": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "energy-total-variation": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "force-flip-times": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "force-jump": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "force-total-variation": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "method": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "name": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "npoints": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "spearman-ascending-force": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "spearman-attraction-energy": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "spearman-descending-force": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "spearman-repulsion-energy": {
+          "abs_error": 0.0,
+          "pass": true
+        },
+        "tortuosity": {
+          "abs_error": 0.0,
+          "pass": true
+        }
+      },
+      "match_recomputed_submission": true,
+      "expected_reference_metrics": {
+        "name": "CuCu",
+        "method": "MACE-MP(M)",
+        "npoints": 618,
+        "force-flip-times": 1,
+        "force-total-variation": 36.40956974029547,
+        "force-jump": 0.07101011276245317,
+        "energy-diff-flip-times": 1,
+        "energy-grad-norm-max": 32.9180842262476,
+        "energy-jump": 0.002847909927368164,
+        "energy-total-variation": 10.351790428161621,
+        "tortuosity": 1.0,
+        "conservation-deviation": 0.0035772673127737603,
+        "spearman-descending-force": -0.9987152632313924,
+        "spearman-ascending-force": 0.9867026203515533,
+        "spearman-repulsion-energy": -1.0,
+        "spearman-attraction-energy": 0.9895023495854894
+      }
+    }
+  },
+  "failures": []
+}

@@ -1,0 +1,62 @@
+{
+  "source_repository": "https://github.com/yicao-elina/RSI-Diagnosis-Tool",
+  "source_checkout_head": "d3b7ee54e0c6ba85aca91b0081f3e112aa9f36f6",
+  "source_path": "slides/mof-pfas-mlip-briefing",
+  "reference_pdf": {
+    "filename": "MOF-PFAS-MLIP-briefing-static.pdf",
+    "sha256": "2956b8bc5979455d0a9494d097cfb4d51f0cb96575dbcae2ab450d060fb71ffc",
+    "pages": 27,
+    "role": "Design reference; historical scientific content is not imported"
+  },
+  "reused_files": [
+    {
+      "source": "components/ProgressTrack.vue",
+      "destination": "components/ProgressTrack.vue",
+      "source_sha256": "168b38e569b75c942ea6e4ccc0bac52a66a833f7cffcb10dd9ae9dbebac1d207",
+      "destination_sha256": "1715c7ec2cb1ae81941fd162baa24926958176826f7d7ce5895331d0c3fdbcca",
+      "byte_identical": false
+    },
+    {
+      "source": "components/RoadmapTrack.vue",
+      "destination": "components/RoadmapTrack.vue",
+      "source_sha256": "be0f4ccd0cc4f27cbbdc4d927cf33442e077fada8c46fad5d596e50d2cd631e8",
+      "destination_sha256": "86d0cd74d4f04ca65864391511e329b9004d8ecf28fd73da4ca767249f668c85",
+      "byte_identical": false
+    },
+    {
+      "source": "components/TrackTabs.vue",
+      "destination": "components/TrackTabs.vue",
+      "source_sha256": "c4769411d653263b5bfc91d54ec862e14f51cc5595bee9d9a0e1cb6a92528cc9",
+      "destination_sha256": "4383eadac1bf6eadb6100d213c6e3da26ba2d271f609adb474cfdc0760b09966",
+      "byte_identical": false
+    },
+    {
+      "source": "components/StepExplorer.vue",
+      "destination": "components/JhuStepExplorer.vue",
+      "source_sha256": "27c861593a48aed1567d48f3ba447bcf54f48eae2c7eb6816c70943720690964",
+      "destination_sha256": "6d631de3bee326c62231301b541e49100fca1be0b95a7da3325aabeb53cf1763",
+      "byte_identical": false
+    },
+    {
+      "source": "components/CoverLattice.vue",
+      "destination": "components/CoverLattice.vue",
+      "source_sha256": "eddc2e1006e9d9354cd9496d493f9a99223922fbdb0d3a89a57453895af2a91b",
+      "destination_sha256": "eddc2e1006e9d9354cd9496d493f9a99223922fbdb0d3a89a57453895af2a91b",
+      "byte_identical": true
+    },
+    {
+      "source": "style.css",
+      "destination": "styles/jhu-reference.css",
+      "source_sha256": "1c47db1fd618864d7f443dbc63286a389966bbbef978427374d0e70f4a0e5c02",
+      "destination_sha256": "1c47db1fd618864d7f443dbc63286a389966bbbef978427374d0e70f4a0e5c02",
+      "byte_identical": true
+    },
+    {
+      "source": "public/brand/jhu-logo-horizontal-white.png",
+      "destination": "public/brand/jhu-logo-horizontal-white.png",
+      "source_sha256": "4b58632f9be738cb29e4df9f276570174bdf4b2ac66bfb5c034db962deb8db3f",
+      "destination_sha256": "4b58632f9be738cb29e4df9f276570174bdf4b2ac66bfb5c034db962deb8db3f",
+      "byte_identical": true
+    }
+  ]
+}

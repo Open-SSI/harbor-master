@@ -1,0 +1,3 @@
+# Preserve the pinned upstream README byte-for-byte in the derived task image.
+# Its trailing blanks are present in the source commit and are not task edits.
+tasks/chipsff/mlearn-ge169-mace/environment/source/README.md whitespace=-blank-at-eol

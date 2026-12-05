@@ -1,0 +1,106 @@
+{
+  "calculator": "CHIPS-FF setup_calculator(\"mace\", {}) => mace-torch 0.3.14 mace_mp(model=\"medium\")",
+  "comparison_tolerance": {
+    "forces_absolute": 1e-05,
+    "forces_relative": 1e-05,
+    "metric_absolute": 1e-07,
+    "stress_absolute_GPa": 0.0001
+  },
+  "dataset_archive_sha256": "885473d1c3ec03cf6f08303a3072b204813ca7532f850cae1a53f7094ca0775d",
+  "dataset_doi": "10.6084/m9.figshare.22721047.v2",
+  "dataset_file_id": 40424156,
+  "dataset_record_id": "Ge-169",
+  "dataset_record_sha256": "2bed7c2f109a4ee59d627e77404d0ec042169e5c31f9a341b2c80ea84e753b6c",
+  "forces_prediction_eV_per_A": [
+    [
+      0.012305716,
+      -0.12851518,
+      -0.1272208
+    ],
+    [
+      0.0018460648,
+      -0.18300298,
+      -0.019149892
+    ],
+    [
+      0.019033324,
+      0.019981405,
+      -0.1969071
+    ],
+    [
+      -0.030688055,
+      -0.037635073,
+      0.31746006
+    ],
+    [
+      0.009786879,
+      0.10903549,
+      -0.10118214
+    ],
+    [
+      0.014466211,
+      0.14727832,
+      -0.14967538
+    ],
+    [
+      0.030687189,
+      0.037647508,
+      -0.31746408
+    ],
+    [
+      -0.014467488,
+      -0.14723639,
+      0.14968945
+    ],
+    [
+      -0.009786092,
+      -0.10906887,
+      0.1011776
+    ],
+    [
+      -0.012305224,
+      0.12852535,
+      0.12721188
+    ],
+    [
+      -0.019032478,
+      -0.020034121,
+      0.19690448
+    ],
+    [
+      -0.0018460676,
+      0.18302447,
+      0.019155927
+    ]
+  ],
+  "model_checkpoint": "2023-12-03-mace-128-L1_epoch-199.model",
+  "model_sha256": "01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845",
+  "model_url": "https://github.com/ACEsuit/mace-mp/releases/download/mace_mp_0/2023-12-03-mace-128-L1_epoch-199.model",
+  "reference_run_environment": {
+    "ase": "3.26.0",
+    "jarvis-tools": "2024.10.30",
+    "mace-torch": "0.3.14",
+    "numpy": "2.0.2",
+    "python": "3.9",
+    "scikit-learn": "1.6.1",
+    "torch": "2.8.0"
+  },
+  "schema_version": "1.0",
+  "source_metrics": {
+    "forces_mae_eV_per_A": 0.0852831809,
+    "stress_mae_GPa": 0.5577934839333333
+  },
+  "stress_prediction_gpa_flat_row_major": [
+    1.6482339,
+    -0.0044527613,
+    0.13856348,
+    -0.0044527613,
+    1.3661712,
+    0.046074595,
+    0.13856348,
+    0.046074595,
+    0.22848533
+  ],
+  "task_id": "mlearn-ge169-mace",
+  "upstream_commit": "60a378c4c486138004f5e7a338b8310170c349c6"
+}

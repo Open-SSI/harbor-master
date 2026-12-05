@@ -1,0 +1,32 @@
+{
+  "adapter_regeneration": {
+    "compared_task_directory": "generated/mlearn-ge169-mace",
+    "generated_tree_sha256": "5704711a1354963b9cd6b8254bcb7d8719a2839137ad85f1346adfed1b0c37f8",
+    "tracked_task_matches_generated_output": true
+  },
+  "file_count": 18,
+  "files": {
+    "adaptation.json": "4acb6fa0e0382b21c50b8f56cd60568b30df847699411b49cf5c837b73463a47",
+    "environment/Dockerfile": "5f64f88858ef6409c33693a971fe599c7de700018a8ec064aae6575b6f1ed58e",
+    "environment/MACE_LICENSE.txt": "31ea0ccf7bc19797081bff51c7eff3a3927c8cb6c1d7a726dec3d157b436da1c",
+    "environment/data/ATTRIBUTION.md": "a90e2d20af770404b5260068ce45a792fdc8f38168e29adb074d0e692ffaadb6",
+    "environment/data/mlearn.json.zip": "68132d7307562fa446af712c6b16188dd80f241de796f16917c24dfed7a565e5",
+    "environment/requirements.lock": "8edac0d35a9dc40441f1c5d014cd8b7250684d592a7aa82aa23d384c0d0ce67e",
+    "environment/source/LICENSE.rst": "83c519e315a2da6c78aa822989e896358a870ebb51246b3049f671eb84b6f16e",
+    "environment/source/README.md": "69bd7f94aa0445e07b3fc1b2a723238d45577bdb6ccee1575f0174ab61ccc461",
+    "environment/source/chipsff/__init__.py": "51ef0ccf3b9370548d52065a79e0f566c57427647b2aca52b7424a17b7aaae71",
+    "environment/source/chipsff/calcs.py": "7a3671e0d22940680dca07d6a284d0addce764a6f97195c6b7373f3c2864b45e",
+    "environment/source/chipsff/mlearn_db_analyzer.py": "f931f8c00d033059320f7b151e59e7dd585637414011c4559da80613a1a9ca07",
+    "environment/workflow/run_mlearn.py": "de6cab5dd0a04635968337519d3952be1623b19972b5ed4017e88e6f8d029257",
+    "instruction.md": "6be77304e6d9992cb316183fac7a91056a12afd08963efda60a5a5196fc9e8e2",
+    "solution/solve.sh": "9a5781db151799c931cd8736c22c214ce7cf7cc047b9f1abd6cfdbf3b06dbb83",
+    "task.toml": "293e3c7de5058dd495852d8c71b9b52181c62ddb367623b315a5b344e7faf208",
+    "tests/reference_predictions.json": "9be3b46943d50001e0a01f45ebaf33620961b1f20f2b46fde874b305680c767c",
+    "tests/test.sh": "baac4ed6d935c2b35d097e36224fa55e300e256655d1fdc496d356f1fb9b4677",
+    "tests/verify_submission.py": "b8826bbd6d803c30e239a3b11ff63317ec21c81a63e67080769e91a98dfb6bf0"
+  },
+  "schema_version": "1.0",
+  "task_directory": "tasks/chipsff/mlearn-ge169-mace",
+  "task_id": "mlearn-ge169-mace",
+  "tree_sha256": "5704711a1354963b9cd6b8254bcb7d8719a2839137ad85f1346adfed1b0c37f8"
+}

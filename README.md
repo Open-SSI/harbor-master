@@ -142,6 +142,10 @@ uv tool install --editable .     # hm from this checkout
 
 [DESIGN.md](DESIGN.md) has the design, the costs, and what is built.
 
+## Scientific benchmark workflow variants (development)
+
+Follow the [benchmark adaptation SOP](docs/benchmark-adaptation-sop.md) for future ports. Pinned-source audits found that [CHIPS-FF](docs/chipsff/REPORT.md) and [MLIP Arena](docs/mlip-arena/REPORT.md) score scientific models, not agent submissions, so each has zero native Harbor agent tasks. Under the explicit request for Harbor workflows, this branch packages one separately named, bounded derived task per source. Neither task claims source or leaderboard parity, full benchmark coverage, production readiness, or curation acceptance. The [CHIPS-FF agent-benchmark design](docs/chipsff/agent-benchmark-design.md) describes how its MLearn pipeline could become a larger, independently verifiable agent workflow; the [Luna panel request](docs/mlip-arena/luna-panel-request.md) asks the target-index owner to consider Luna for formal difficulty evaluation. See the [CHIPS-FF friction log](docs/chipsff/FRICTION_LOG.md), [MLIP Arena friction log](docs/mlip-arena/friction-log.md), and shared [derived workflow guide](src/harbor_master/skills/guides/adapt/derive-scientific-workflow.md).
+
 ## Citation
 
 ```bibtex

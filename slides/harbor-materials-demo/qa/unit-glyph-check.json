@@ -1,0 +1,25 @@
+{
+  "states": [
+    {
+      "benchmark": "chipsff",
+      "step": 5,
+      "angstromUnit": true
+    },
+    {
+      "benchmark": "mlip",
+      "step": 0,
+      "angstromUnit": true
+    },
+    {
+      "benchmark": "mlip",
+      "step": 4,
+      "angstromUnit": true
+    },
+    {
+      "benchmark": "mlip",
+      "step": 5,
+      "angstromUnit": true
+    }
+  ],
+  "pass": true
+}

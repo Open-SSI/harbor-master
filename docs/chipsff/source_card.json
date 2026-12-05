@@ -1,0 +1,53 @@
+{
+  "benchmark": "CHIPS-FF",
+  "upstream_repository": "https://github.com/usnistgov/chipsff",
+  "upstream_ref": "main",
+  "upstream_commit": "60a378c4c486138004f5e7a338b8310170c349c6",
+  "upstream_commit_date": "2025-02-06T16:18:44-05:00",
+  "setup_py_version": "2024.11.30",
+  "tag_v2024.11.30_commit": "7cae8a2f716f9942f55c807eaa61ce19b289522a",
+  "source_code_license": "LICENSE.rst contains NIST Terms of Use; setup.py separately declares an MIT license classifier, so the package-level license description is inconsistent and unresolved",
+  "paper": {
+    "title": "CHIPS-FF: Evaluating Universal Machine Learning Force Fields for Material Properties",
+    "doi": "10.1021/acsmaterialslett.5c00093",
+    "url": "https://doi.org/10.1021/acsmaterialslett.5c00093",
+    "license": "CC-BY 4.0",
+    "published_online": "2025-05-05",
+    "published_in_issue": "2025-06-02"
+  },
+  "benchmark_unit": "machine-learning interatomic potential evaluations over material structures and property datasets",
+  "native_agent_task_count": 0,
+  "native_agent_instruction_count": 0,
+  "native_agent_evaluator_count": 0,
+  "native_agent_reference_solution_count": 0,
+  "paper_reported_scope": {
+    "materials": 104,
+    "models": 16,
+    "force_prediction_structures_approximately": 2000000
+  },
+  "harbor_adaptation": {
+    "status": "not_adapted_fit_gate_failed",
+    "generated_task_count": 0,
+    "evaluator_parity": "not_evaluated",
+    "scientific_acceptance": "not_evaluated",
+    "reason": "The pinned source defines MLIP model evaluations and software tests, but supplies no source-scored agent-task setting with task-level agent instructions, reference submissions, and a corresponding agent evaluator. Converting these units would change the evaluated system and estimand."
+  },
+  "source_file_sha256": {
+    "README.md": "69bd7f94aa0445e07b3fc1b2a723238d45577bdb6ccee1575f0174ab61ccc461",
+    "LICENSE.rst": "83c519e315a2da6c78aa822989e896358a870ebb51246b3049f671eb84b6f16e",
+    "tests/test_run_chipsff.py": "432f5fc5e0f298fe360cf1526068ffd914962425bc1ed37bc44adb8466b7aca5",
+    "chipsff/run_chipsff.py": "b88cb6050f84a2a72e64e2563af3457d76c7cac94f0ce80aa48b1d869b314413",
+    "chipsff/general_material_analyzer.py": "a91b1b5a0d39e2896e13c93a2e7e9b1e9dd39fd34c98d010efbf4fe7b926b92f",
+    "chipsff/error_metrics.py": "d31ed54f5f4c1d881c1b8c0c106f4ea83e3923697d3bc13fa2f61464912a8844",
+    "chipsff/example_inputs/input_optim.json": "fc465d2f3ee311a3ebd758fc2b58db7c1ef92a5da357cfe398800e5f819274a0",
+    "chipsff/example_inputs/input_phonon.json": "2ada6444606f3cead170ae9ac5f1f37d826ce79ce4d43a71ea6bc70e6811e7d2",
+    "chipsff/example_inputs/input_defect.json": "63dad0ae024c0abca9fc748deeaa59f1f5a3f560a599f702bc54f30c5fe5224f",
+    "chipsff/example_inputs/input_defects_from_db.json": "56ca3de926d70e3d08d774a70111c1a0b8bb0df29c5652d6d324358f9eb8bacf",
+    "chipsff/example_inputs/input_surface.json": "7318b1321a2517db1468471c5839e489431cc6eb163e87fac3841e4082fadb65",
+    "chipsff/example_inputs/input_interface.json": "2d671baf7a52dbc70c4195201c57abc867a57d5f21141ff10c69445d0ae56b9c",
+    "chipsff/example_inputs/input_md_melt_quench.json": "bff331409ee4ce6c320a0649c31fc43644aec6c0c0cd8ca669a3d5a0bdcd8391",
+    "chipsff/example_inputs/input_mlearn.json": "d0eda0234e75f43cf31b47e466bb959c577d04a984e9d5f5a397105a20592474",
+    "chipsff/example_inputs/input_scaling.json": "0637b2fc6f1668d4e03c736df21fb3ea6adee9138149e26523a0593700995a97"
+  },
+  "evidence_boundary": "The hash inventory establishes which source files were reviewed. It does not establish data/model redistribution rights, runtime reproducibility, model parity, or scientific acceptance."
+}

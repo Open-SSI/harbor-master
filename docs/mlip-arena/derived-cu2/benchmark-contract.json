@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "benchmark": "MLIP Arena",
+  "source_revision": {
+    "repository": "https://github.com/atomind-ai/mlip-arena",
+    "commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+    "code_license": "Apache-2.0"
+  },
+  "native_fit": {
+    "source_scored_entity": "interatomic-potential model predictions and model-level benchmark summaries/ranks",
+    "native_agent_task_count": 0,
+    "source_workflow_units_are_agent_tasks": false,
+    "source_agent_interface": null,
+    "source_agent_submission_evaluator": null,
+    "source_agent_reference_solution": null
+  },
+  "derived_variant": {
+    "status": "bounded-derived-workflow-variant",
+    "harbor_task_name": "mlip-arena/homonuclear-cu2-mace-mp",
+    "generated_task_count": 1,
+    "upstream_parity_established": false,
+    "production_ready": false,
+    "curation_eligible": false,
+    "changed_estimand": "one agent reproduces one pinned MACE-MP(M) Cu2 calculation and source-defined per-curve diagnostics",
+    "source_workflow": "mlip_arena/flows/diatomics.py::homonuclear_diatomic",
+    "source_analysis": "mlip_arena/flows/diatomics.py::analyze",
+    "source_model_ranker": "serve/ranks/homonuclear-diatomics.py::get_table",
+    "model": {
+      "name": "MACE-MP(M)",
+      "checkpoint_filename": "2023-12-03-mace-128-L1_epoch-199.model",
+      "checkpoint_sha256": "01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845",
+      "license": "MIT per pinned MLIP Arena model registry",
+      "download_url": "https://github.com/ACEsuit/mace-foundations/releases/download/mace_mp_0/2023-12-03-mace-128-L1_epoch-199.model"
+    },
+    "calculation": {
+      "element": "Cu",
+      "atomic_number": 29,
+      "atoms_per_frame": 2,
+      "covalent_radius_angstrom": 1.32,
+      "vdw_alvarez_radius_angstrom": 2.38,
+      "distance_min_angstrom": 1.1880000000000002,
+      "distance_max_angstrom": 7.378,
+      "npoints": 618,
+      "grid": "numpy.linspace(distance_min_angstrom, distance_max_angstrom, 618)",
+      "cell_angstrom": [36.89, 36.891, 36.892],
+      "periodic_boundary_conditions": [false, false, false],
+      "calculator": "ASE MACECalculator; CPU; float32; dispersion disabled"
+    },
+    "solver_outputs": {
+      "trajectory": "CuCu.extxyz",
+      "source_metrics": "metrics.json",
+      "source_metric_field_count": 16,
+      "numeric_metric_count": 13,
+      "identity_metric_count": 3,
+      "required_source_metric_fields": [
+        "name", "method", "npoints", "force-flip-times", "force-total-variation", "force-jump",
+        "energy-diff-flip-times", "energy-grad-norm-max", "energy-jump", "energy-total-variation",
+        "tortuosity", "conservation-deviation", "spearman-descending-force", "spearman-ascending-force",
+        "spearman-repulsion-energy", "spearman-attraction-energy"
+      ]
+    },
+    "verifier": {
+      "mode": "separate Harbor verifier",
+      "independently_recomputes_pinned_model": true,
+      "geometry_absolute_tolerance_angstrom": 0.000002,
+      "energy_absolute_tolerance_eV": 0.0001,
+      "force_component_absolute_tolerance_eV_per_angstrom": 0.0002,
+      "source_metrics_recomputed_from_submission": true
+    },
+    "runtime": {
+      "base_image": "python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+      "torch": "2.6.0",
+      "ase": "3.28.0",
+      "mace_torch": "0.3.9",
+      "solver_runtime_network": "no-network",
+      "checkpoint_download_phase": "build-time with SHA256 verification"
+    },
+    "preserved": [
+      "Homonuclear diatomic distance-range and sample-count recipe for the selected element",
+      "Source-defined per-curve diagnostics recomputed from the submitted trajectory"
+    ],
+    "not_preserved": [
+      "multiple elements and models",
+      "cross-model ranking and mean aggregation",
+      "the other MLIP Arena perspectives and leaderboard selection behavior",
+      "model-to-DFT accuracy or a physical-reference claim"
+    ]
+  }
+}

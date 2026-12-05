@@ -1,0 +1,56 @@
+{
+  "source_commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+  "paper_categories": [
+    {
+      "name": "Asymptotic behaviors",
+      "examples": "Equation of state; diatomic curves",
+      "display_examples": "Equation of state; diatomic curves"
+    },
+    {
+      "name": "Stability and reactivity",
+      "examples": "Compression; heating; combustion",
+      "display_examples": "Compression; heating; combustion"
+    },
+    {
+      "name": "Distribution shifts",
+      "examples": "Energy conservation; differential entropy; force rotational equivariance",
+      "display_examples": "Energy conservation; differential entropy;\nforce rotational equivariance"
+    },
+    {
+      "name": "Thermodynamic properties",
+      "examples": "Vacancy migration; dynamical stability; phase transition; gas adsorption",
+      "display_examples": "Vacancy migration; dynamical stability;\nphase transition; gas adsorption"
+    }
+  ],
+  "harbor_fit_parts": [
+    {
+      "name": "Agent instruction and requested submission",
+      "short_name": "Agent instruction",
+      "display_evidence": "No agent prompt or output schema.",
+      "status": "Absent",
+      "evidence": "Source describes scientific computations; no solver-agent instruction or response schema."
+    },
+    {
+      "name": "Task-scoped solver inputs and tools",
+      "short_name": "Task inputs / tools",
+      "display_evidence": "Workflow inputs are for MLIP models.",
+      "status": "Different unit",
+      "evidence": "Structures, MLIP calculators and Prefect workflows are provided, not a fixed agent task package."
+    },
+    {
+      "name": "Evaluator for an agent submission",
+      "short_name": "Agent submission grader",
+      "display_evidence": "Grades model physics, not agent output.",
+      "status": "Different target",
+      "evidence": "The evaluator measures MLIP predictions and physical behavior."
+    },
+    {
+      "name": "Reference solution for an agent",
+      "short_name": "Reference agent answer",
+      "display_evidence": "No reference agent response.",
+      "status": "Absent",
+      "evidence": "MLIPs and benchmark results are evaluated systems, not reference agent responses."
+    }
+  ],
+  "conclusion": "No faithful Harbor agent task can be emitted from the pinned source without changing the evaluated target."
+}

@@ -1,0 +1,68 @@
+{
+  "cell_id": "qwen3-8b__mlip-arena-cu2",
+  "role": "athlete_trial",
+  "actor_id": "qwen3-8b",
+  "actor_label": "Qwen 3 8.2B Q4_K_M + Harbor qwen-coder 0.29.2",
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "effective_context_tokens": 32768,
+  "runner": "qwen-coder",
+  "runner_version": "0.29.2",
+  "task_id": "mlip-arena-cu2",
+  "task_name": "MLIP Arena Cu₂",
+  "source_task": "mlip-arena/homonuclear-cu2-mace-mp",
+  "source_tree_sha256": "02648941dcca58b5eb69f95be9b7d067422eed84ca784904579f1856645312b7",
+  "runner_overlay_tree_sha256": "5dec313dd5c177645c503d5d07ae2b57cc32b295c8fed9346bd9a54d5124f8df",
+  "task_checksum": "b7bbf6a8d20abb896dc49fe442a88a5ea4cb3868c312c690874d58c307e11ac6",
+  "task_agent_timeout_s": 1200,
+  "job_id": "054a5f25-5b63-4bf9-941b-36ca75a3190d",
+  "trial_id": "b10b1065-007c-411a-b4d7-c29ab26a11af",
+  "job_path_local": ".work/benchmark-pilot/jobs/qwen3-8b/pilot-qwen3-8b-mlip-cu2",
+  "trial_path_local": ".work/benchmark-pilot/jobs/qwen3-8b/pilot-qwen3-8b-mlip-cu2/mlip-arena-cu2__7Z2gVLW",
+  "trial_name": "mlip-arena-cu2__7Z2gVLW",
+  "trial_uuid": "b10b1065-007c-411a-b4d7-c29ab26a11af",
+  "started_at": "2026-12-02T20:48:49.774022Z",
+  "finished_at": "2026-12-02T21:09:54.818244Z",
+  "agent_execution_seconds": 1204.553,
+  "tokens": {
+    "input": 1741125,
+    "cached_input": 1730451,
+    "output": 16688,
+    "cost_usd": null
+  },
+  "state": "verified_rejection_or_incomplete_submission",
+  "reward": 0.0,
+  "exception_type": "AgentTimeoutError",
+  "failure_class": "agent_execution_failure_with_rejected_submission",
+  "verifier": {
+    "status": "fail",
+    "reason": "submission directory is missing",
+    "metrics": {
+      "schema_version": 1,
+      "status": "fail",
+      "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+      "tolerances": {
+        "energy_eV_abs": 0.0001,
+        "force_eV_per_angstrom_abs": 0.0002,
+        "geometry_angstrom_abs": 2e-06
+      },
+      "checks": {},
+      "failures": [
+        "submission directory is missing"
+      ]
+    }
+  },
+  "artifact_contract": {
+    "required": [
+      "CuCu.extxyz",
+      "metrics.json"
+    ],
+    "present": [],
+    "complete": false,
+    "artifacts": []
+  },
+  "raw_job_evidence_sha256": {
+    "trial_result": "dbbd78cee42d3b8b9ded5fcd8fd4e48f4a7069520d6cf91fc0db2b624d9ff828",
+    "job_result": "96d519f43f3b09101374fe4434208117c80ac8e38af50baec165968799dcaa56",
+    "job_log": "4835245a43f25f1fce0d98878068ff12a88d8ddfc4777094bf89c53d81e3a640"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "evidence_type": "sanitized_summary_of_checksum_frozen_luna_pilots",
+  "observed_local_date": "2026-12-03",
+  "timezone": "America/Los_Angeles",
+  "agent": "gpt-6-luna",
+  "runner": "Harbor Codex 0.163.0",
+  "cohorts_are_independent_task_versions": true,
+  "do_not_pool_across_task_checksums": true,
+  "cohorts": [
+    {
+      "version": "v2",
+      "task_checksum": "ef86aa95954293b9550e0e3ddc66e3d4897ca1424fa02d39536241fb5949319d",
+      "manifest_sha256": "9a85d6330fc132b26d5dd0b09e4dd6ee94966ebecc57c91edeb95caaf07231b3",
+      "source_receipt_sha256": "4b2f8c64544b00d742baddb197ba17418ad654e22cc6527e8bcd7a335abd27fe",
+      "source_manifest_sha256_recomputed": "9a85d6330fc132b26d5dd0b09e4dd6ee94966ebecc57c91edeb95caaf07231b3",
+      "source_checksum_audit_sha256": "b995f72e86a7fc9ca17090e8b5c0ad40250143f89d485ca10c1e33986bc31438",
+      "all_trial_result_checksums_match": true,
+      "checksum_audit_status": "Pre/post and result metadata checks for all three trial directories and the final task snapshot equal the expected checksum. The separate initial-premature-finish monitor log is retained as audit-tool friction; the active monitor completed successfully.",
+      "runner_exceptions": 0,
+      "retries": 0,
+      "trials": [
+        {
+          "trial_id_short": "3uJRDFq",
+          "duration_seconds": 340.919,
+          "reward": 1.0,
+          "public_verifier_status": "pass",
+          "rejection_categories": [],
+          "runner_exception": false,
+          "task_checksum": "ef86aa95954293b9550e0e3ddc66e3d4897ca1424fa02d39536241fb5949319d"
+        },
+        {
+          "trial_id_short": "QxJVgnN",
+          "duration_seconds": 473.571,
+          "reward": 1.0,
+          "public_verifier_status": "pass",
+          "rejection_categories": [],
+          "runner_exception": false,
+          "task_checksum": "ef86aa95954293b9550e0e3ddc66e3d4897ca1424fa02d39536241fb5949319d"
+        },
+        {
+          "trial_id_short": "rqsbCxp",
+          "duration_seconds": 361.531,
+          "reward": 0.0,
+          "public_verifier_status": "fail",
+          "rejection_categories": [
+            "geometry does not reproduce the source distance grid/cell"
+          ],
+          "runner_exception": false,
+          "task_checksum": "ef86aa95954293b9550e0e3ddc66e3d4897ca1424fa02d39536241fb5949319d"
+        }
+      ],
+      "usage": {
+        "input_tokens": 692185,
+        "cache_tokens": 588544,
+        "output_tokens": 9999,
+        "cost_usd": 0.021249039999999997
+      },
+      "harbor_summary": {
+        "completed_trials": 3,
+        "errored_trials": 0,
+        "running_trials": 0,
+        "pending_trials": 0,
+        "retry_count": 0,
+        "mean_reward": 0.6666666666666666,
+        "pass_rate": 0.6666666666666666,
+        "infrastructure_trial_errors": 0
+      }
+    },
+    {
+      "version": "v3",
+      "task_checksum": "c03177e164244f2cadd46780de23b3b918ff37a09038af82884056036753e955",
+      "manifest_sha256": "88abd50adca12bcc0438a423540f7fe2c47bf8ddc47a3a10254fde1deb7a6d96",
+      "source_receipt_sha256": "4177a5639327843f62c69fc51011472ce20ddf28d661eade601f18a0ecef920e",
+      "source_manifest_sha256_recomputed": "88abd50adca12bcc0438a423540f7fe2c47bf8ddc47a3a10254fde1deb7a6d96",
+      "source_checksum_audit_sha256": "c427d42c7474811df6369d660b28d2b5a42759695c0e8e04604a9eb475516fce",
+      "all_trial_result_checksums_match": true,
+      "checksum_audit_status": "The runner recorded the expected checksum pre-job, before and after each of the three trials, in each result.json, and post-job. All matched.",
+      "runner_exceptions": 0,
+      "retries": 0,
+      "trials": [
+        {
+          "trial_id_short": "7kStrGz",
+          "duration_seconds": 401.463,
+          "reward": 1.0,
+          "public_verifier_status": "pass",
+          "rejection_categories": [],
+          "runner_exception": false,
+          "task_checksum": "c03177e164244f2cadd46780de23b3b918ff37a09038af82884056036753e955"
+        },
+        {
+          "trial_id_short": "LZQ7tGs",
+          "duration_seconds": 667.72,
+          "reward": 1.0,
+          "public_verifier_status": "pass",
+          "rejection_categories": [],
+          "runner_exception": false,
+          "task_checksum": "c03177e164244f2cadd46780de23b3b918ff37a09038af82884056036753e955"
+        },
+        {
+          "trial_id_short": "PBaAMuT",
+          "duration_seconds": 398.336,
+          "reward": 1.0,
+          "public_verifier_status": "pass",
+          "rejection_categories": [],
+          "runner_exception": false,
+          "task_checksum": "c03177e164244f2cadd46780de23b3b918ff37a09038af82884056036753e955"
+        }
+      ],
+      "usage": {
+        "input_tokens": 1201144,
+        "cache_tokens": 1132800,
+        "output_tokens": 15969,
+        "cost_usd": 0.0261469
+      },
+      "harbor_summary": {
+        "completed_trials": 3,
+        "errored_trials": 0,
+        "running_trials": 0,
+        "pending_trials": 0,
+        "retry_count": 0,
+        "mean_reward": 1.0,
+        "pass_rate": 1.0,
+        "infrastructure_trial_errors": 0
+      }
+    }
+  ],
+  "formal_panel": false
+}

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlip-arena-cu2-adapter"
+version = "0.1.0"
+description = "Offline adapter for one derived MLIP Arena workflow task"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+mlip-arena-cu2-adapt = "mlip_arena_cu2.main:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mlip_arena_cu2 = ["task-template/**/*"]

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "purpose": "Runner setup diagnostics only. These attempts are excluded from the six-cell athlete comparison.",
+  "attempts": [
+    {
+      "attempt_id": "qwen35-4b-source-image-setup",
+      "job_id": "9f505b35-660f-4c31-90fb-96fcd52f47e6",
+      "trial_id": "mlearn-ge169-mace__dTSBqq7",
+      "job_path": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-qwen35-4b-chipsff",
+      "task_id": "chipsff/mlearn-ge169-mace",
+      "runner": "qwen-coder 0.29.2",
+      "outcome": "infrastructure_setup_failure",
+      "exception_type": "NonZeroAgentExitCodeError",
+      "cause": "Harbor attempted apt-get install curl inside the task image. The no-network task blocked Debian package access before model inference.",
+      "model_inference_started": false,
+      "verifier_ran": false,
+      "scored_as_athlete": false,
+      "result_sha256": "204ea4457b16be852d60556f932c8b4ef675b39c8a894fcb0c78d4c92207fb54"
+    },
+    {
+      "attempt_id": "qwen35-4b-runner-overlay-v1",
+      "job_id": "adf6a51b-6918-4652-bdf5-618aaa2e7ca1",
+      "trial_id": "chipsff-ge169__e2W5TAH",
+      "job_path": ".work/benchmark-pilot/jobs/qwen35-4b/pilot-v2-qwen35-4b-chipsff",
+      "task_id": "chipsff/mlearn-ge169-mace",
+      "runner": "qwen-coder 0.29.2",
+      "outcome": "infrastructure_setup_failure",
+      "exception_type": "NonZeroAgentExitCodeError",
+      "cause": "The v1 image copied npm's qwen executable shim without its relative module target; Node could not resolve /usr/local/bin/cli.js.",
+      "model_inference_started": false,
+      "verifier_ran": true,
+      "scored_as_athlete": false,
+      "result_sha256": "d31ae69f1cf2c1519391af3285ac5976cae48efd0851318ec0fc7714a1181a2b"
+    },
+    {
+      "attempt_id": "qwen35-4b-install-only-check",
+      "job_id": "3f7429ff-acd9-4034-a41b-6f3403e3e72c",
+      "trial_id": "chipsff-ge169__6EX3gNv",
+      "job_path": ".work/benchmark-pilot/preflight/qwen/preflight-qwen-runner",
+      "task_id": "chipsff/mlearn-ge169-mace",
+      "runner": "qwen-coder 0.29.2",
+      "outcome": "install_only_no_scored_run",
+      "model_inference_started": false,
+      "verifier_ran": false,
+      "scored_as_athlete": false,
+      "result_sha256": "76aaea1a0efaa20e4a5b81d31bf03f0c1b4017248869d94f1cf9a0fca36fa1da"
+    }
+  ]
+}

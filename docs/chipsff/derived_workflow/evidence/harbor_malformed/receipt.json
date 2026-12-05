@@ -1,0 +1,40 @@
+{
+  "agent": "oracle",
+  "docker_compose": "5.8.1",
+  "docker_host": "unix:///Users/yicao/.colima/automat/docker.sock",
+  "docker_server": "29.5.2 linux/arm64",
+  "environment": "Docker via Colima",
+  "exception_info": null,
+  "finished_at": "2026-12-02T05:48:06.585181Z",
+  "harbor_version": "0.26.0",
+  "hashes_sha256": {
+    "artifact-manifest.json": "e442a92acac4b81379081bb29b8e169749ec2a84f52693470757f97cb2b6995c",
+    "job-config.json": "33c6433c5f41a01da6e493af0ac159d6a30509b6279de269c8f2dcdc57caa746",
+    "job-result.json": "023e2e9858ca616fcd618d4e8f2b5c945e3882031e1ad777e67ff2d06e86b0d7",
+    "trial-config.json": "7eff3af05737e08d56e90a9d43ec6e182b75abe220b88e7ab683cf3199c7cee2",
+    "trial-lock.json": "98012ff47a1ba931515c428a112e4da01b0bc1d8604ab8df36f920275888980b",
+    "trial-result.json": "587aa91e09a396da4ef53f390440ab236aea212cb3edb6fad99708ec8cb82b99",
+    "trial.log": "e82d3c62240b30b1e1b861a17a994a60a279dbc5041b41189e995815dc3ec369",
+    "verifier-evaluation.json": "1a4549a49bbce1a7716b8f79635a2584f37643c725ecb15e287369556a14af93",
+    "verifier-reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "verifier-test-stdout.txt": "09f7d8db8a9848c480cc4f8a814e4fd6a7f487bf23ebeebe942826bf97a13dc9"
+  },
+  "job_id": "58cef525-2f00-4f24-9463-6f1dc793b795",
+  "receipt_schema": "1.0",
+  "reward": 0.0,
+  "reward_valid": true,
+  "run_label": "harbor_malformed",
+  "started_at": "2026-12-02T05:47:33.912169Z",
+  "task_checksum": "cfeb687a049d786e4d9eb72069144bed51f3b4033e8987baa9905993f571c8fc",
+  "task_directory": ".work/chipsff-malformed-control",
+  "task_name": "chipsff/mlearn-ge169-mace-malformed-control",
+  "task_schema": "1.4",
+  "trial_id": "b38f14ee-7af0-40d0-9ccf-f1e946726078",
+  "trial_name": "chipsff-malformed-control__ycqpWWf",
+  "verifier_environment_mode": "separate",
+  "verifier_evaluation": {
+    "failure_class": "invalid_or_incomplete_submission",
+    "reason": "Cannot read AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip: File is not a zip file",
+    "status": "fail"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "adaptation_status": "not_adapted_fit_gate_failed",
+  "evaluator_parity": "not_evaluated",
+  "evidence_validation": "pass",
+  "figure_validation": {
+    "output_count": 9,
+    "outputs": [
+      {
+        "bytes": 791386,
+        "dimensions_px": [
+          4089,
+          4755
+        ],
+        "dpi": 600,
+        "file": "figures/chipsff_table3_panelA.png",
+        "format": "png",
+        "panel": "A",
+        "sha256": "38474eb5b5f07a8e4f3dcbf324e0b45173301885a93823905360a1f5b8c21f14",
+        "visual_status": "pass"
+      },
+      {
+        "bytes": 56197,
+        "file": "figures/chipsff_table3_panelA.pdf",
+        "format": "pdf",
+        "page_size_points": [
+          490.728,
+          571.701
+        ],
+        "pages": 1,
+        "panel": "A",
+        "sha256": "19f9b33bbeda271ffa9c29f958046c7978bf27c03f6db41049a3a3d022d4fe21",
+        "visual_status": "pass"
+      },
+      {
+        "bytes": 84089,
+        "file": "figures/chipsff_table3_panelA.svg",
+        "format": "svg",
+        "height": "570.722391pt",
+        "panel": "A",
+        "sha256": "607b1f6b15b8ece3a5e3e1c0319bcb838cc931fae10883e955e130656be5fee5",
+        "viewBox": "0 0 490.77182 570.722391",
+        "visual_status": "pass",
+        "width": "490.77182pt"
+      },
+      {
+        "bytes": 281384,
+        "dimensions_px": [
+          2807,
+          4893
+        ],
+        "dpi": 600,
+        "file": "figures/chipsff_table3_panelB.png",
+        "format": "png",
+        "panel": "B",
+        "sha256": "2f432a62576a4abb961b94b748ac1babe761dead2f304e2f6d5242576ef9f655",
+        "visual_status": "pass"
+      },
+      {
+        "bytes": 34004,
+        "file": "figures/chipsff_table3_panelB.pdf",
+        "format": "pdf",
+        "page_size_points": [
+          336.857,
+          587.214
+        ],
+        "pages": 1,
+        "panel": "B",
+        "sha256": "ee15dfe7fc242919b7e3eeac2d10390353bbc504741adce3393f1a8bd9570fef",
+        "visual_status": "pass"
+      },
+      {
+        "bytes": 16337,
+        "file": "figures/chipsff_table3_panelB.svg",
+        "format": "svg",
+        "height": "587.214336pt",
+        "panel": "B",
+        "sha256": "ce53323a5a73edffb47f1b39dce0b15f7202e03ea80767b82ffab253591742ff",
+        "viewBox": "0 0 336.897672 587.214336",
+        "visual_status": "pass",
+        "width": "336.897672pt"
+      },
+      {
+        "bytes": 831964,
+        "dimensions_px": [
+          4409,
+          4865
+        ],
+        "dpi": 600,
+        "file": "figures/chipsff_table3_figure1.png",
+        "format": "png",
+        "panel": "composite",
+        "sha256": "fefbae5a122819c9c57f1b55a95178c48d08a6d28aa3d01e5e14eaa5f0af39fb",
+        "visual_status": "pass"
+      },
+      {
+        "bytes": 57108,
+        "file": "figures/chipsff_table3_figure1.pdf",
+        "format": "pdf",
+        "page_size_points": [
+          529.032,
+          584.89
+        ],
+        "pages": 1,
+        "panel": "composite",
+        "sha256": "13da68febcad0c3a2ba5b08cd660299ab7d6d23ed7079e5ab6a84269338fc1c9",
+        "visual_status": "pass"
+      },
+      {
+        "bytes": 92057,
+        "file": "figures/chipsff_table3_figure1.svg",
+        "format": "svg",
+        "height": "583.911351pt",
+        "panel": "composite",
+        "sha256": "d9973eca1aa6ad490ca1306e5aa8081463246518000397d29736d637e764cdc5",
+        "viewBox": "0 0 529.07582 583.911351",
+        "visual_status": "pass",
+        "width": "529.07582pt"
+      }
+    ],
+    "panel_checks": {}
+  },
+  "harbor_task_count": 0,
+  "problems": [],
+  "schema_version": "1.0",
+  "scientific_acceptance": "not_evaluated",
+  "scope_note": "This validates the pinned source inventory, fail-closed fit decision and figure artifacts. It is not a CHIPS-FF scientific rerun or Harbor task-evaluation result.",
+  "source_commit": "60a378c4c486138004f5e7a338b8310170c349c6",
+  "source_counts": {
+    "example_workflow_configs": 9,
+    "leaderboard_url_slugs": 10,
+    "paper_materials": 104,
+    "paper_models": 16,
+    "source_unit_inventory_rows": 14,
+    "upstream_pytest_functions": 14
+  },
+  "source_file_sha256_checks": {
+    "LICENSE.rst": "pass",
+    "README.md": "pass",
+    "chipsff/error_metrics.py": "pass",
+    "chipsff/example_inputs/input_defect.json": "pass",
+    "chipsff/example_inputs/input_defects_from_db.json": "pass",
+    "chipsff/example_inputs/input_interface.json": "pass",
+    "chipsff/example_inputs/input_md_melt_quench.json": "pass",
+    "chipsff/example_inputs/input_mlearn.json": "pass",
+    "chipsff/example_inputs/input_optim.json": "pass",
+    "chipsff/example_inputs/input_phonon.json": "pass",
+    "chipsff/example_inputs/input_scaling.json": "pass",
+    "chipsff/example_inputs/input_surface.json": "pass",
+    "chipsff/general_material_analyzer.py": "pass",
+    "chipsff/run_chipsff.py": "pass",
+    "tests/test_run_chipsff.py": "pass"
+  },
+  "tag_v2024.11.30_commit": "7cae8a2f716f9942f55c807eaa61ce19b289522a"
+}

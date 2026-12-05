@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "benchmark": "CHIPS-FF",
+  "source_commit": "60a378c4c486138004f5e7a338b8310170c349c6",
+  "contract_status": "fit_gate_failed",
+  "primary_question": "Can the pinned CHIPS-FF release be represented faithfully as Harbor-Master agent tasks without changing its evaluated system or metric?",
+  "native_estimand": "Accuracy, convergence, and computational cost of pretrained universal machine-learning force fields on materials-property calculations against JARVIS-DFT references; separate JARVIS-Leaderboard prediction datasets use their own model-evaluation protocol.",
+  "harbor_agent_estimand": null,
+  "native_unit_of_observation": "material-structure by force-field model by calculated property, with additional force-dataset prediction rows in the MPtrj/Mlearn workflows",
+  "native_agent_task_count": 0,
+  "candidate_source_units": {
+    "paper_materials": 104,
+    "paper_models": 16,
+    "leaderboard_property_datasets": 10,
+    "example_workflow_configs": 9,
+    "upstream_software_tests": 14
+  },
+  "four_part_mapping": {
+    "solver_instruction": {
+      "status": "absent",
+      "evidence": "README and example JSON define package configuration and scientific property workflows, not task-level instructions for an agent solver."
+    },
+    "solver_visible_inputs_and_tools": {
+      "status": "partial_and_not_frozen",
+      "evidence": "Example configs identify JARVIS IDs and workflow settings; structures, DFT references, calculator checkpoints, model licenses, and model-specific dependency/runtime requirements are separate assets and are not pinned as a complete task environment."
+    },
+    "task_evaluator": {
+      "status": "not_an_agent_evaluator",
+      "evidence": "The paper compares MLIP-computed physical properties with JARVIS-DFT values and reports property metrics. The repository tests are package unit tests with weak presence/type assertions; they do not score an agent submission on the benchmark estimand."
+    },
+    "agent_reference_solution": {
+      "status": "absent",
+      "evidence": "The paper's MLIP prediction tables and model predictions are not agent-authored reference submissions."
+    }
+  },
+  "decision": {
+    "generate_harbor_tasks": false,
+    "task_count": 0,
+    "parity_claim": false,
+    "scientific_acceptance_claim": false,
+    "rationale": "A task derived from a CHIPS-FF calculation would measure an agent's ability to execute or reimplement a materials workflow, rather than the source benchmark's evaluation of MLIP predictions. The benchmark adaptation SOP requires native instructions, inputs, evaluator, and reference work; inventing them would alter the target and difficulty."
+  },
+  "freeze_before_any_future_agent_study": [
+    "an explicitly authorized agent-facing scientific question and task roster",
+    "a rights-cleared, versioned structure/reference/model asset bundle or pinned public access contract",
+    "frozen calculator/model versions and calculation parameters",
+    "an executable evaluator and checked reference output for every task",
+    "numerical tolerances and artifact completeness rules",
+    "measured walltime, memory, disk, and accelerator envelope",
+    "a statement that such a study is a new agent-workflow benchmark and not CHIPS-FF model-performance parity"
+  ]
+}

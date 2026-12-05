@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "task_id": "mlip-arena-homonuclear-cu2-mace-mp",
+  "task_name": "mlip-arena/homonuclear-cu2-mace-mp",
+  "evaluation_status": "bounded-derived-workflow-variant",
+  "production_ready": false,
+  "curation_eligible": false,
+  "upstream_parity_established": false,
+  "estimand_change": "single-agent reproduction of one pinned Cu2 curve, not MLIP model ranking or model-to-DFT accuracy",
+  "source": {
+    "url": "https://github.com/atomind-ai/mlip-arena",
+    "commit": "6239aea513c494aeab237fc96ef133b9b1cc204f",
+    "sha256": {
+      "mlip_arena/flows/diatomics.py": "5d988166dded541015085539704f5254921b288d0d79ae4d704d99ae672707aa",
+      "mlip_arena/models/registry.yaml": "25e6432212fa26054c48b9274510c34c02ac09d2d5c6eae99cf164774ce267e5",
+      "mlip_arena/models/externals/mace-mp.py": "7e40d2bef402e81ab891828565f55218c260b3727747ff510910ac8d4de45a0d",
+      "serve/ranks/homonuclear-diatomics.py": "b126549a3c7ec5e5689777a220ea31ca07d5905c3aa9ae4a6c39960aa8896684",
+      "pyproject.toml": "7e0ec15106f51738c9fb864cce1fe75b8fc55ca40398dc1560a4c776c07b97fb",
+      "requirements.txt": "1e83bccb319debeba94fffe5765b2d9dec04baedd917fdccc6cd9572f1da1738"
+    },
+    "code_license": "Apache-2.0"
+  },
+  "model": {
+    "name": "MACE-MP(M)",
+    "checkpoint_url": "https://github.com/ACEsuit/mace-foundations/releases/download/mace_mp_0/2023-12-03-mace-128-L1_epoch-199.model",
+    "checkpoint_sha256": "01bfe22100139f424713cf921144e5509cbe353d67aa9fa1be9c6e1e0ed35845",
+    "license": "MIT per pinned MLIP Arena model registry"
+  },
+  "native_output": [
+    "CuCu.extxyz",
+    "metrics.json"
+  ],
+  "runtime_references": {
+    "workflow": "mlip_arena/flows/diatomics.py::homonuclear_diatomic",
+    "curve_metrics": "mlip_arena/flows/diatomics.py::analyze",
+    "rank_aggregation": "serve/ranks/homonuclear-diatomics.py::get_table"
+  }
+}

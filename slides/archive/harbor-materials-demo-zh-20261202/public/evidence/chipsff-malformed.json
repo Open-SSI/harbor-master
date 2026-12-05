@@ -1,0 +1,5 @@
+{
+  "failure_class": "invalid_or_incomplete_submission",
+  "reason": "Cannot read AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip: File is not a zip file",
+  "status": "fail"
+}

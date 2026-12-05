@@ -1,0 +1,36 @@
+{
+  "agent_packages": [
+    "@qwen-code/qwen-code@0.29.2",
+    "@openai/codex@0.163.0"
+  ],
+  "generated_at": "2026-12-02T20:08:48.400849+00:00",
+  "node_image": "node:22-slim@sha256:dbfc182a6fa77abdfded8170166d26879e4ed30401683c2e46f1acd5ba55805d",
+  "overlay_version": "v2",
+  "runtime_network_mode": "unchanged from source task.toml",
+  "schema_version": 1,
+  "source_revision": "f518acc7290c894a4a0be6dddad2562494b4b3d0",
+  "task_copies": [
+    {
+      "non_docker_file_count": 17,
+      "non_docker_files_byte_identical": true,
+      "overlay_dockerfile_sha256": "bb188e9806fc63660f22dde452d1ac8f61dd9928e8aac76dd6a4e3dc4b8927ca",
+      "overlay_path": ".work/benchmark-pilot/runner-tasks-v2/chipsff-ge169",
+      "overlay_tree_sha256": "86a22641e6c65f44b98577bce36ba9c4015bd45ca5e5a9af2c3a7c1a1afec26d",
+      "source_dockerfile_sha256": "5f64f88858ef6409c33693a971fe599c7de700018a8ec064aae6575b6f1ed58e",
+      "source_path": "tasks/chipsff/mlearn-ge169-mace",
+      "source_tree_sha256": "c4c4888dc5dcb01cdcf3d7c56acc33590bcd7c31e13d3273bb323ba76cb4dd0c",
+      "task_id": "chipsff-ge169"
+    },
+    {
+      "non_docker_file_count": 10,
+      "non_docker_files_byte_identical": true,
+      "overlay_dockerfile_sha256": "e720378b9c1579ef2d69eb49d40f6dd8096524a2397991166616cad828f3aec7",
+      "overlay_path": ".work/benchmark-pilot/runner-tasks-v2/mlip-arena-cu2",
+      "overlay_tree_sha256": "5dec313dd5c177645c503d5d07ae2b57cc32b295c8fed9346bd9a54d5124f8df",
+      "source_dockerfile_sha256": "829a9521d9f4208b93b556f39b85f95a46c11d3289ee948dbac9fb3efcb678fe",
+      "source_path": "tasks/mlip-arena/homonuclear-cu2-mace-mp",
+      "source_tree_sha256": "02648941dcca58b5eb69f95be9b7d067422eed84ca784904579f1856645312b7",
+      "task_id": "mlip-arena-cu2"
+    }
+  ]
+}

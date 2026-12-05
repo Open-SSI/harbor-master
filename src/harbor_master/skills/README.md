@@ -3,7 +3,7 @@
 What each agent is told. One file per job, grouped by stage. Code holds the rules
 (which answers pass, what a stage does with a result); these files hold the wording.
 
-The curation skills (`adapt/`, `triage/`, `rank/`, `verify/`, `probe/`, `audit/`) decide what gets into an index.
+The curation skills (`adapt/`, `triage/`, `rank/`, `verify/`, `probe/`, `audit/`) decide what gets into an index. The automatic `hm curate` path uses the faithful source-adaptation skill and source-fit gate.
 Each index has its own copies under `skills/` in its repository: `hm new` writes them,
 and they are locked with the index's protocol. The files here are the templates those copies
 start from. An index may change any wording. It may not change what the code reads: the keys
@@ -31,6 +31,10 @@ so they are the same for every index and are not part of any protocol.
 
 A `.md` skill has a `## System` and a `## Prompt` section, with `$name` placeholders that
 the code fills in. A `.toml` skill is data for a decision model: questions and criteria.
+
+## Development-only authoring guides
+
+Guides under `guides/` are tool-owned and are not copied into, hashed by, or required from every index. The [derived scientific-workflow guide](guides/adapt/derive-scientific-workflow.md) is for manual use after an explicit user request to create a new agent task from a scientific workflow. It preserves the default source-fit gate and does not change the automatic `hm curate` route.
 
 **Versions.** A skill's version is a short hash of its file. Every ledger record made
 with a skill names it and its version, for example `triage/gates@3f2a91c0d4`. So for any
