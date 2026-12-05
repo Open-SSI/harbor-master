@@ -37,16 +37,16 @@ source: Harbor-Master README / adaptation reports
 
 # What makes a materials task a trustworthy agent eval?
 
-<p class="lede">My goal: define scientific task boundaries so benchmarks can share infrastructure for execution, review, and maintenance.</p>
+<p class="lede">My role: preserve scientific meaning while making tasks executable and reviewable.</p>
 
 <div class="owner-equation">
-  <div><span>Scientific meaning</span><strong>What to measure</strong><p>Quantities, units, data scope<br>and supported conclusions</p></div>
+  <div><span>Scientific scope</span><strong>What to measure</strong><p>Quantities, units<br>and claims</p></div>
   <i>+</i>
-  <div><span>Executable contract</span><strong>How to deliver</strong><p>Inputs, tools, files, budgets<br>and an independent verifier</p></div>
+  <div><span>Task contract</span><strong>How to run it</strong><p>Inputs, tools, outputs<br>and an independent verifier</p></div>
   <i>+</i>
-  <div><span>Evaluation evidence</span><strong>Why to admit it</strong><p>Controls, real agent trials<br>and domain / owner review</p></div>
+  <div><span>Admission evidence</span><strong>Why to include it</strong><p>Controls, athlete trials<br>and human review</p></div>
 </div>
-<div class="callout">Yi's contribution: domain task contracts, adaptation methods, and evidence standards that carry over to the next benchmark.</div>
+<div class="callout">Yi's scope: domain contracts, adapters and evidence standards.</div>
 
 <!--
 The contribution extends beyond two adapters: the next benchmark should reuse the admission and qualification process. This is my intended domain-owner scope, not a claim of formal index-owner appointment.
@@ -54,25 +54,6 @@ Discussion prompt: Are we testing reliable workflow execution or open-ended scie
 Sources: README.md, How curation works; docs/benchmark-adaptation-sop.md.
 -->
 
----
-section: Vision
----
-
-<div class="kicker">Vision / Steps / News</div>
-
-# Two cases explain the path from source to evaluation
-
-<div class="agenda-list">
-  <router-link to="/4"><b>01</b><div><strong>Vision</strong><span>What should be shared, and what stays scientific?</span></div><small>Tasks and responsibilities</small></router-link>
-  <router-link to="/5"><b>02</b><div><strong>Steps</strong><span>How does an athlete enter, submit, and receive a score?</span></div><small>Interactive cases</small></router-link>
-  <router-link to="/14"><b>03</b><div><strong>News & roadmap</strong><span>What does the evidence support, and what comes next?</span></div><small>Results and decisions</small></router-link>
-</div>
-<p class="mini" style="margin-top:24px">20–25 minute demo. Click blue controls, use arrow keys to navigate, and press P for presenter view.</p>
-
-<!--
-Establish the contract with small cases before discussing generalization. The audience does not need to know Harbor commands in advance.
-Short route: 1, 2, 5, 8, 11, 14, 19, 21, 23. Technical detail is in the appendix.
--->
 
 ---
 section: Vision
@@ -81,7 +62,7 @@ source: Harbor-Master README / docs/benchmark-adaptation-sop.md
 
 <div class="kicker">Two connected pipelines</div>
 
-# Harbor runs tasks; Harbor-Master curates the index
+# Harbor runs tasks. Harbor-Master curates the index
 
 <div class="two-col" style="margin-top:22px">
   <div class="panel">
@@ -95,8 +76,6 @@ source: Harbor-Master README / docs/benchmark-adaptation-sop.md
     <div class="stage-stack"><span>Create a frozen environment and visible inputs</span><span>Let the agent use tools and produce files</span><span>Transfer files to a separate verifier</span><span>Record reward, raw metrics, and run status</span></div>
   </div>
 </div>
-<p class="mini" style="margin-top:17px">Both adaptations have recorded execution controls. Formal admission still requires scientific, difficulty, and human review.</p>
-
 <!--
 A successful harbor run is distinct from a final hm curate acceptance. Scientific tasks also need a defined estimand, access conditions, independent verification, and appropriate difficulty.
 Sources: README.md, How curation works and An index; docs/chipsff/REPORT.md, Review boundary; docs/mlip-arena/REPORT.md, Acceptance boundary.
@@ -111,7 +90,7 @@ source: CHIPS-FF / MLIP Arena adaptation reports
 
 # Adding an agent contract changes what is measured
 
-<p class="lede">Choose a source to compare its scientific workflow with the delivered derived task.</p>
+<p class="lede">Select a source to see what the derived task measures.</p>
 
 <ContractCompare />
 
@@ -131,12 +110,12 @@ source: task.toml / instruction.md / separate verifier implementations
 # Every task must answer the same six questions
 
 <div class="contract-grid">
-<div><b>01</b><h2>Goal</h2><p>What is the objective?<br>Fixed reproduction or open search</p></div>
-<div><b>02</b><h2>Inputs</h2><p>Which structures, data, models?<br>Versions, hashes, visibility</p></div>
-<div><b>03</b><h2>Environment</h2><p>Which tools and resources?<br>CPU, memory, network, time</p></div>
-<div><b>04</b><h2>Submission</h2><p>Which files must be delivered?<br>Paths, formats, precision</p></div>
-<div><b>05</b><h2>Verifier</h2><p>How is correctness checked?<br>Trusted reference, tolerances</p></div>
-<div><b>06</b><h2>Claim scope</h2><p>What can the result establish?<br>Records, species, eval level</p></div>
+<div><b>01</b><h2>Goal</h2><p>Fixed workflow<br>or open search</p></div>
+<div><b>02</b><h2>Inputs</h2><p>Data and models<br>versions, visibility</p></div>
+<div><b>03</b><h2>Runtime</h2><p>Tools and resources<br>CPU, network, time</p></div>
+<div><b>04</b><h2>Artifacts</h2><p>Paths and formats<br>required precision</p></div>
+<div><b>05</b><h2>Verifier</h2><p>Reference and metrics<br>acceptance tolerances</p></div>
+<div><b>06</b><h2>Claim</h2><p>Data coverage<br>evaluation level</p></div>
 </div>
 
 <!--
@@ -145,34 +124,17 @@ CHIPS uses /app/artifacts; MLIP uses /app/output. Both declare task-level artifa
 Sources: tasks/chipsff/mlearn-ge169-mace/task.toml and instruction.md; corresponding files under tasks/mlip-arena/homonuclear-cu2-mace-mp/.
 -->
 
----
-section: Steps
-source: Harbor task instructions / local Harbor CLI help
----
-
-<div class="kicker">Who is the athlete?</div>
-
-# The agent is the athlete; MACE is a fixed calculator
-
-<TrackTabs />
-
-<!--
-Switch roles to explain the tested agent, reference Oracle, proposed human operator, and trusted evaluator. The reusable role interaction is adapted from the JHU reference deck.
-Freeze the scientific calculator, checkpoint, and inputs when changing agents; otherwise scientific model differences and agent execution differences become confounded.
-The two derived tasks currently have positive and negative controls, not competitive agent scores. Oracle reward 1 is not a Codex success rate. The human protocol is proposed and has no executed baseline here.
-Sources: task instructions and reference solutions; docs/presentations/harbor-materials-demo/EVIDENCE.md, runner review.
--->
 
 ---
 section: Steps
 source: Task instructions / recorded Harbor receipts
 ---
 
-<div class="kicker">End-to-end case / interactive replay</div>
+<div class="kicker">End-to-end / recorded replay</div>
 
-# Follow one task from inputs to a verified submission
+# Hold the task fixed as the athlete changes
 
-<p class="lede">Switch task and actor, then inspect the contract, actions, artifact handoff, and scoring.</p>
+<p class="lede">Switch task or actor, then trace inputs, artifacts and independent verification.</p>
 
 <BenchmarkPipeline />
 
@@ -184,44 +146,34 @@ Sources: both task instruction.md files; adaptation reports and recorded verifie
 
 ---
 section: Steps
-source: JARVIS MLearn v2 (CC BY 4.0) / CHIPS-FF derived Ge-169 Oracle / workflow caption
+source: CHIPS-FF Ge-169 and MLIP Arena Cu2 recorded outputs / figure captions
 ---
 
-<div class="kicker">CHIPS-FF / observed output</div>
+<div class="kicker">Two derived workflows / recorded outputs</div>
 
-# Ge-169 reproduces one structure's forces and stresses
+# Each adapter preserves its scientific measure
 
-<div class="evidence-split">
- <img src="/evidence/chipsff-workflow.png" alt="Ge-169 force component parity and six unique stress components from recorded Harbor oracle" />
- <div class="result-rail"><span class="status">Measured / one structure</span><h2>12 atoms</h2><p>Fixed MACE-MP-0 medium<br>36 force and 9 stress entries</p><strong>0.085283</strong><small>Force MAE / eV Å⁻¹</small><strong>0.557793</strong><small>Stress MAE / GPa</small><p class="mini">Plot shows 6 unique stress terms.<br>The source metric scores all 9.</p></div>
+<div class="two-col science-cases" style="margin-top:22px">
+ <div class="panel">
+  <div class="section-label">CHIPS-FF / Ge-169</div>
+  <img src="/evidence/chipsff-workflow.png" alt="Ge-169 force parity and stress components from one recorded Harbor Oracle" />
+  <p><b>12 atoms</b> / fixed MACE-MP-0 medium<br>36 forces + 9 stress entries</p>
+  <div class="case-metrics"><span><strong>0.0853</strong><small>Force MAE / eV Å⁻¹</small></span><span><strong>0.5578</strong><small>Stress MAE / GPa</small></span></div>
+ </div>
+ <div class="panel">
+  <div class="section-label">MLIP Arena / Cu₂</div>
+  <img src="/evidence/mlip-cu2.png" alt="Cu2 energy and radial force over 618 distance samples from the recorded reference run" />
+  <p><b>618 distances</b> / 1.188–7.378 Å<br>Fixed MACE-MP(M), CPU float32</p>
+  <div class="case-metrics"><span><strong>16 fields</strong><small>13 numeric + 3 identity</small></span><span><strong>−3.1297 eV</strong><small>Sampled minimum / 2.2414 Å</small></span></div>
+ </div>
 </div>
-<div class="callout">One recorded Oracle output supports a workflow check, not model rankings, population error, or agent generalization.</div>
+<div class="callout">CHIPS-FF compares predictions with DFT. MLIP Arena checks a fixed-model curve and has no DFT comparison.</div>
 
 <!--
-Nonzero MAE and reward 1 can coexist: scientific error is measured against DFT; workflow reproduction is checked against trusted fixed-model predictions. Six stress terms avoid visual duplication, while the metric uses all nine row-major entries.
-The existing QA-reviewed scientific figure is reused without modifying data. Actual Oracle force MAE: 0.0852831549; stress MAE: 0.5577934199111112.
-Sources: docs/chipsff/derived_workflow/evidence/harbor_oracle/verifier-evaluation.json; docs/chipsff/figures/workflow/caption.md; REPORT.md.
--->
-
----
-section: Steps
-source: MLIP Arena derived-cu2 reference run / curve figure caption
----
-
-<div class="kicker">MLIP Arena / observed output</div>
-
-# Cu₂ requires the full curve and source analyzer metrics
-
-<div class="evidence-split">
- <img src="/evidence/mlip-cu2.png" alt="Recorded Cu2 MACE potential energy and radial force versus distance, 618 samples" />
- <div class="result-rail"><span class="status">Measured / one element pair</span><h2>618 frames</h2><p>Cu–Cu distance: 1.188–7.378 Å<br>Fixed MACE-MP(M), CPU float32</p><strong>16 fields</strong><small>13 numeric + 3 identity fields</small><strong>−3.129688</strong><small>Sampled minimum energy / eV</small><p class="mini">Sampled minimum at 2.241404 Å<br>No DFT comparison or uncertainty</p></div>
-</div>
-<div class="callout">The verifier recomputes the fixed-model output and checks geometry, energy, forces, and analyzer metrics.</div>
-
-<!--
-This curve is a recorded calculation, not validation of the physical Cu2 potential. There is no DFT comparison or multi-model ranking.
-Radial force is the projection along the direction from atom 1 to atom 2; positive values push atom 2 away. The energy minimum is a sampled minimum, not an optimized equilibrium-bond-length claim.
-Sources: docs/mlip-arena/REPORT.md; derived-cu2/reference-run/verification.json; derived-cu2/figure-caption.md.
+CHIPS Oracle result: 12 Ge atoms, 36 force and 9 row-major stress entries, force MAE 0.0852831549 eV/Å and stress MAE 0.5577934199111112 GPa. The plot shows six unique stress terms; the metric counts all nine, including duplicated off-diagonals.
+MLIP Arena result: 618 Cu-Cu distances, fixed MACE-MP(M), CPU float32. The source reports 16 analyzer fields, 13 numeric and 3 identity. Sampled energy minimum is -3.1296878 eV at 2.24140356 Å. It is not an optimized bond length or a DFT comparison.
+The evidence figures are source-grounded recorded outputs, not broad material-level evaluations or model rankings. The two tasks use different scientific estimands and units.
+Sources: docs/chipsff/derived_workflow/evidence/harbor_oracle/verifier-evaluation.json; docs/chipsff/figures/workflow/caption.md; docs/mlip-arena/derived-cu2/reference-run/verification.json; docs/mlip-arena/derived-cu2/figure-caption.md.
 -->
 
 ---
@@ -231,14 +183,14 @@ source: Independent verifiers / positive and negative control receipts
 
 <div class="kicker">Scoring / interactive</div>
 
-# Reward checks reproduction; metrics describe the output
+# Workflow reward and scientific error have separate measures
 
-<p class="lede">Choose a task and recorded control to inspect the score and rejection reason.</p>
+<p class="lede">Select a task and control to inspect the score and failure reason.</p>
 
 <ScoreExplorer />
 
 <!--
-Show CHIPS Oracle MAEs alongside reward 1. Switch to nop and malformed: both should be rejected. Switch to MLIP for 618 frames and 16 fields. Any tolerance slider is a teaching simulation, not an additional experiment.
+Show CHIPS Oracle MAEs alongside reward 1. Switch to nop and malformed: both should be rejected. Switch to MLIP for 618 frames and 16 fields. Oracle, no-op and malformed are integration controls, not athlete trials. The tolerance slider is a teaching simulation, not an additional experiment.
 Lower MAE does not earn a higher reward in these tasks: the objective is to reproduce a fixed checkpoint, not select a better MLIP. Allowing model changes would change the task.
 Sources: both task verifiers; CHIPS harbor_oracle, harbor_noop, harbor_malformed receipts; MLIP validation-receipt.json.
 -->
@@ -250,105 +202,74 @@ source: Harbor 0.26.0 CLI help / task instructions / recorded run receipts
 
 <div class="kicker">From explanation to execution</div>
 
-# Freeze an athlete configuration before a new agent trial
+# Run one athlete on the fixed scientific contract
 
 <div class="two-col command-columns">
- <div><h2>Recorded control / equivalent call</h2><pre><code>uv run harbor run \
-  -p tasks/mlip-arena/homonuclear-cu2-mace-mp \
-  -a oracle -n 1</code></pre><p>The reference solution checks the execution path.<br>Inspect job, trial, and verifier receipts.</p></div>
- <div><h2>Pending / agent pilot template</h2><pre><code>uv run harbor run \
-  -p tasks/mlip-arena/homonuclear-cu2-mace-mp \
-  -a codex -m MODEL_ID -n 1 -k 1</code></pre><p>Freeze model, harness, prompt, tools, and budget.<br>Retain the complete independent trial trace.</p></div>
+ <div><h2>Scored pilot / Qwen 3.5 4B</h2><pre><code>harbor run \
+  -p .work/benchmark-pilot/runner-tasks-v2/chipsff-ge169 \
+  -a qwen-coder -m qwen3.5:4b \
+  -n 1 -k 1 --max-retries 0</code></pre><p>One task and one trial per cell.<br>Keep the verifier receipt with the run.</p></div>
+ <div><h2>Frozen study controls</h2><pre><code>Fixed task, input, MACE and verifier
+CHIPS-FF: 900 s agent limit
+MLIP Arena: 1200 s agent limit
+One concurrent trial, zero retries
+Qwen runtime context: 32,768 tokens</code></pre><p>Retain model, runner, tools, budget and task checksum.</p></div>
 </div>
-<div class="callout"><code>-n</code> sets concurrency; <code>-k</code> sets attempts. Configure authentication, Docker profile, and provider connectivity first.</div>
-<p class="mini" style="margin-top:14px">Scientific runtime is offline; agent-provider connectivity is a separate setting. Browser controls launch no paid or external computation.</p>
+<div class="callout">Reward 1 means workflow completion, not physical accuracy.</div>
 
 <!--
-The left command is an equivalent invocation on the tracked task, not the original receipt's complete shell command. The actual MLIP run used a generated directory and explicit DOCKER_HOST / DOCKER_CONFIG; see the runbook.
-Neither task has executed the competitive-agent pilot shown here. MODEL_ID is a placeholder. A manual human protocol must also be defined; no verified harbor -a human implementation is claimed.
-Sources: docs/mlip-arena/REPORT.md, Reproduction commands; local .venv/bin/harbor run --help; EVIDENCE.md.
+The command is a shortened reproduction of the completed Qwen 3.5 4B CHIPS-FF run. The actual call supplied the existing Docker profile and local Ollama endpoint; see docs/benchmark-pilot/RUNBOOK.md. The four Qwen outcomes are frozen at one run per cell. No Luna score or human baseline is available.
+Sources: docs/benchmark-pilot/RUNBOOK.md, MODEL_REGISTRY.json and pilot-results.json; both task instructions.
+-->
+
+
+---
+section: News
+source: docs/benchmark-pilot/pilot-results.json / REPORT.md
+---
+
+<div class="kicker">News / athlete pilot / 2026-12-02</div>
+
+# Qwen passed 1 of 4 valid trials. Luna has no score
+
+<PilotExplorer />
+
+<!--
+This six-cell view uses one run per exact actor/task configuration. The four valid Qwen trials produced one reward-1 pass and three verifier rejections. GPT-6 Luna infrastructure attempts are excluded from the denominator because no valid task response was produced. Cost is unavailable; tokens and runtime are runner-reported.
+Qwen 3.5 4B's CHIPS-FF force/stress arrays equal the source Oracle. Keep that output in the athlete registry. The source Oracle and no-op/malformed controls remain separate.
+No aggregate combines force, stress, curve metrics and reward. The PDF uses this same interactive component's default selection; select other cells during the live demo.
+Sources: docs/benchmark-pilot/pilot-results.json; docs/benchmark-pilot/REPORT.md; docs/benchmark-pilot/runs/.
 -->
 
 ---
-section: Steps
-source: Harbor-Master README / source-fit and adaptation contracts
+section: News
+source: AutoMat selected-run evidence / phase4 terminal record
 ---
 
-<div class="kicker">Admission remains a separate decision</div>
+<div class="kicker">AutoMat / selected results and current blocker</div>
 
-# A runnable task still needs a reason to enter the index
+# AutoMat has selected passes and an incomplete run
 
-<div class="admission-track">
- <div class="done"><b>1</b><h2>Contract</h2><p>Scope and outputs defined<br>Environment and verifier frozen</p><small>Two derived tasks delivered</small></div>
- <div class="done"><b>2</b><h2>Controls</h2><p>Oracle passes<br>Empty / bad outputs rejected</p><small>Recorded receipts available</small></div>
- <div><b>3</b><h2>Difficulty</h2><p>Valid competitive agent trials<br>Difficulty and value review</p><small>Pending for both tasks</small></div>
- <div><b>4</b><h2>Acceptance</h2><p>Rights, maintenance, human review<br>Owner verdict and index entry</p><small>No formal admission yet</small></div>
+<div class="two-col" style="margin-top:22px">
+ <div class="panel">
+  <span class="status">Selected single-attempt results</span>
+  <table class="compact-table result-table"><thead><tr><th>Task</th><th>Measure</th><th>Result</th></tr></thead><tbody><tr><td>0009</td><td>Class-1 F1</td><td>0.7168 (~0.72)</td></tr><tr><td>0053</td><td>Gaussian / WERCS R²</td><td>0.9870 / 0.9508</td></tr><tr><td>0069</td><td>Phase-set accuracy</td><td>4,468 / 4,933 = 0.9057</td></tr></tbody></table>
+  <p class="mini">Selected Codex attempts. No overall success rate.</p>
+ </div>
+ <div class="panel">
+  <span class="status">Job 2392017</span>
+  <h2 style="margin-top:16px">24-hour TIMEOUT</h2>
+  <div class="metric">8,745 <small>/ 15,000 epoch records</small></div>
+  <p>No complete ten-fold matrix. The code reports minibatch MSE. The paper claim uses RMSE.</p>
+  <strong>Scientific acceptance: HOLD</strong>
+ </div>
 </div>
-<div class="callout">The current difficulty workflow uses worker / frontier trials. Basic execution tasks may instead belong in a diagnostic suite.</div>
+<div class="callout">Separate incomplete runs from scientific failures. Resolve resource, I/O and metric contracts before rerunning.</div>
 
 <!--
-The README's worker rule can reject tasks solved twice as too easy. Frontier qualification uses up to six valid opportunities, with at most three passes to retain a task. Oracle controls cannot substitute for these trials. Infrastructure errors must not manufacture scientific difficulty.
-Native agent-task counts remain zero. Production and curation flags for the derived tasks have not been cleared.
-Sources: README.md, How curation works; docs/chipsff/adaptation_contract.json; docs/mlip-arena/derived-cu2/benchmark-contract.json.
--->
-
----
-section: News
-source: PR #1 refreshed 2026-12-02 / retained validation receipts
----
-
-<div class="kicker">News / current evidence</div>
-
-# Two derived workflows now have reviewable evidence
-
-<table class="compact-table result-table">
-<thead><tr><th>Evidence</th><th>CHIPS-FF / Ge-169</th><th>MLIP Arena / Cu₂</th></tr></thead>
-<tbody><tr><td>Native agent tasks in source</td><td>0</td><td>0</td></tr><tr><td>Derived Harbor tasks delivered</td><td>1</td><td>1</td></tr><tr><td>Recorded control rewards</td><td>Oracle 1 / nop 0 / malformed 0</td><td>Oracle 1 / nop 0 / malformed 0</td></tr><tr><td>Measured scope</td><td>1 structure / 36 force + 9 stress</td><td>1 pair / 618 frames / 16 fields</td></tr><tr><td>Agent success-rate study</td><td>Pending</td><td>Pending</td></tr></tbody>
-</table>
-<div class="pr-strip"><strong>PR #1 / Open</strong><span>Mergeable, unmerged; 17 focused tests passed; no CI check results.</span><a href="https://github.com/Open-SSI/harbor-master/pull/1" target="_blank">View PR ↗</a></div>
-<p class="mini" style="margin-top:16px">Snapshot: 2026-12-02. Tests and receipts qualify integration; they do not supply author, domain-expert, or index-owner sign-off.</p>
-
-<!--
-The 17 tests come from the existing PR validation receipt; preparing this deck did not rerun scientific calculations. The PR API was read on 2026-12-02: open, merged false, mergeable true, head 50c955c.
-Sources: https://github.com/Open-SSI/harbor-master/pull/1; both reports and control receipts. Remote CI status can change after this snapshot.
--->
-
----
-section: News
-source: AutoMat phase2/RESULTS.md / evidence/agent-0009
----
-
-<div class="kicker">AutoMat / a complementary case</div>
-
-# Selected AutoMat tasks have real agent feasibility evidence
-
-<p class="lede">Paper-result reproduction adds a different task family beyond fixed MLIP workflow execution.</p>
-
-<table class="compact-table result-table"><thead><tr><th>Selected task</th><th>Scientific target</th><th>Observed result</th></tr></thead><tbody><tr><td>0009</td><td>Class-1 F1</td><td>0.7167854828, rounded to the target 0.72</td></tr><tr><td>0053</td><td>Gaussian / WERCS R² ordering</td><td>0.987042 / 0.950764, on 48,406 rows</td></tr><tr><td>0069</td><td>Complete phase-set accuracy</td><td>4,468 / 4,933 = 0.905737</td></tr></tbody></table>
-<div class="two-col" style="margin-top:25px"><p><b>Recorded:</b> real Codex attempts and isolated replay<br><span class="mini">Replay checks reproducibility; it adds no autonomous attempt.</span></p><p><b>Scope:</b> selected, single-attempt successes<br><span class="mini">No overall AutoMat success rate or cross-domain ranking.</span></p></div>
-
-<!--
-Tasks 0009, 0053, and 0069 come from different papers, but shared authors and data lineage limit independence. Original AutoMat is gated and uses an LLM judge. The separately named public-source-preview enables anonymous builds and numeric verification, changing the information setting.
-0053 and 0069 each have one successful fixed gpt-6-astra / Codex 0.170.0 attempt. See the phase2 contract for selection and budget. Three selected results are not a representative success-rate study.
-Sources: docs/automat/phase2/RESULTS.md; historical selected numerical evidence in docs/automat/CURRENT_STATE.md.
--->
-
----
-section: News
-source: AutoMat phase4/README.md / terminal-outcome.json
----
-
-<div class="kicker">AutoMat / latest terminal outcome</div>
-
-# The long run timed out; scientific acceptance stays on HOLD
-
-<div class="two-col" style="margin-top:22px"><div class="panel"><span class="status">Observed / job 2392017</span><h2 style="margin-top:16px">24h TIMEOUT</h2><div class="metric">8,745 <small>/ 15,000 epoch records</small></div><div class="schedule-bar"><span style="width:58.3%"></span></div><p>Five complete folds plus part of fold six.<br>No full ten-fold matrix; 58.3% is the log-record fraction.</p></div><div class="panel"><span class="status">Scientific acceptance</span><h2 style="margin-top:16px">Original RMSE / HOLD</h2><p>The code reports minibatch MSE;<br>the paper claim uses RMSE.</p><p>Partial checkpoint readability is verified.<br>No full trajectory recovery or evaluator parity.</p></div></div>
-<div class="callout">Record timeout, resource issues, missing outputs, and scientific failure separately. Freeze resources, I/O, and recovery before a rerun.</div>
-
-<!--
-An earlier CURRENT_STATE snapshot says RUNNING; this slide uses the newer phase4 terminal record. Slurm did not record OOM. Near-limit RSS alone does not establish OOM: peak 8,386,412 KiB versus 8,388,608 KiB requested. High I/O and observability gaps are observations, not a proven single cause.
-A new complete execution needs its own resource and I/O contract. No automatic retry occurred, and a partial run does not count as a complete reproduction. The code also uses the final train-mode minibatch rather than full-training eval-mode metrics.
-Sources: docs/automat/phase4/README.md; terminal-outcome.md; terminal-outcome.json; checkpoint-partial-report.md.
+The selected tasks are from different papers but share authors and data lineage; they are not independent samples. Original AutoMat is gated and uses an LLM judge. The separately named public-source-preview changes the information setting. Replay checks reproducibility and does not add an autonomous attempt.
+The long run's 8,745/15,000 is the logged schedule-record fraction, not scientific completion. Five folds completed and fold six was partial. Slurm did not record OOM; near-limit RSS, high I/O and observability gaps do not prove one cause. The full-training RMSE claim remains on HOLD because code reports train-mode final-minibatch MSE. No full trajectory recovery or evaluator parity was established.
+Sources: docs/automat/phase2/RESULTS.md; docs/automat/CURRENT_STATE.md; docs/automat/phase4/README.md; phase4/terminal-outcome.json; checkpoint-partial-report.md.
 -->
 
 ---
@@ -358,9 +279,9 @@ source: Both friction logs / AutoMat phase4 terminal report
 
 <div class="kicker">Friction becomes reusable infrastructure</div>
 
-# Turn each integration failure into the next intake check
+# Four integration problems now have reusable checks
 
-<table class="compact-table challenge-table"><thead><tr><th>Challenge</th><th>Observed lesson</th><th>Reusable response</th></tr></thead><tbody><tr><td>Task semantics</td><td>Model benchmarks have no native agent contract.</td><td>Source-fit gate and derived contract</td></tr><tr><td>Artifact handoff</td><td>The separate verifier initially could not see output.</td><td>Task-level transfer check</td></tr><tr><td>Data / dependency drift</td><td>3×3 versus Voigt-6 stress; Torch loading changes</td><td>Version / hash pins and narrow repairs</td></tr><tr><td>Metrics and failures</td><td>MSE / RMSE conflict; timeout is not scientific failure.</td><td>Quantity audit and failure taxonomy</td></tr><tr><td>Access and release</td><td>Download, execution, and redistribution differ.</td><td>Separate rights / release / membership review</td></tr></tbody></table>
+<table class="compact-table challenge-table"><thead><tr><th>Observed friction</th><th>Reusable intake check</th></tr></thead><tbody><tr><td>No agent contract. Verifier missed transferred files.</td><td>Check source fit, output paths and artifact transfer</td></tr><tr><td>Stress shapes and dependencies changed across sources</td><td>Pin versions, hashes, units and accepted schemas</td></tr><tr><td>MSE / RMSE mismatch. Timeout is a separate failure class.</td><td>Audit metrics and classify each terminal outcome</td></tr><tr><td>Access, execution and redistribution have different rights</td><td>Review permission and release gates separately</td></tr></tbody></table>
 
 <!--
 These fixes are reusable adaptation knowledge, not universal scientific results. CHIPS license metadata ambiguity remains unresolved; retaining a notice is not legal clearance. The Torch compatibility shim is limited to trusted official assets and never loads solver-submitted pickle.
@@ -373,14 +294,16 @@ section: Roadmap
 
 <div class="kicker">Owner proposal / intake rubric</div>
 
-# Pass the hard gates before comparing evaluation value
+# Clear admission gates before scoring benchmark value
 
-<div class="two-col rubric-columns"><div class="panel"><h2>Hard gates / otherwise HOLD</h2><ul><li>Clear sources, rights, access, and maintenance</li><li>Executable agent task with a defined quantity</li><li>Trusted verifier and qualified controls</li><li>Leakage, tamper, resource, reproducibility checks</li><li>Real difficulty trials and required human verdict</li></ul></div><div class="panel"><h2>Quality profile / multiple dimensions</h2><ul><li>Coverage: materials, properties, workflow lineage</li><li>Agentic depth: plan, code, diagnose, recover</li><li>Verification: negative controls, false acceptance</li><li>Reliability: valid trials, variation, uncertainty</li><li>Cost: time, tokens, compute, and maintenance</li></ul></div></div>
-<div class="callout">Proposal: a failed critical gate cannot be offset by other strengths. No cross-benchmark composite score is implemented.</div>
+<p class="lede">Contracts and controls are complete. Difficulty, rights and human review remain open.</p>
+<div class="two-col rubric-columns"><div class="panel"><h2>Hard gates / otherwise HOLD</h2><ul><li>Clear source, rights, access and named maintenance</li><li>Executable task with units and a bounded estimand</li><li>Independent verifier and qualified controls</li><li>Leakage, tamper, resource and reproducibility checks</li><li>Scientific, human and index-owner verdicts</li></ul></div><div class="panel"><h2>Quality profile / keep dimensions visible</h2><ul><li>Coverage: materials, properties and workflow lineage</li><li>Agentic depth: plan, code, diagnose and recover</li><li>Difficulty: pass rate, valid denominator and uncertainty</li><li>Verifier quality: false acceptance and rejection</li><li>Generalization: held-out compositions and source families</li><li>Reproducibility, cost and maintenance burden</li></ul></div></div>
+<div class="callout">Proposal only. A failed critical gate sets HOLD. No composite score is implemented.</div>
 
 <!--
 Discuss which judgments require a human. Domain review, source-author clarification, rights decisions, and index approval have different authorities. Agent-assisted checks cannot replace their signatures.
 This is an owner proposal, not an implemented policy. The existing adaptation SOP is a starting point.
+The Qwen pilot is feasibility evidence only. Neither task is difficulty-qualified or formally admitted.
 Sources: docs/benchmark-adaptation-sop.md; EVIDENCE.md, Proposed intake rubric.
 -->
 
@@ -396,7 +319,7 @@ section: Roadmap
  <div class="envelope-sources"><span>CHIPS-FF<small>eV/Å / GPa</small></span><span>MLIP Arena<small>Curves and source metrics</small></span><span>AutoMat<small>F1 / R² / accuracy</small></span></div>
  <div class="envelope-core"><h2>Common envelope v1</h2><div><span>Task / version / source pins</span><span>Actor / tools / budget</span><span>Input / output schema</span><span>Verifier / success rule</span><span>Status / failure class</span><span>Raw metrics / units / scope</span><span>Provenance / receipts</span><span>Access / release / review</span></div></div>
 </div>
-<div class="callout">Report success rates, denominators, and cost by task family. Cross-family aggregation needs preregistered weights and missing-data rules.</div>
+<div class="callout">Stratify success rates, denominators and cost by task family; keep unlike scientific metrics separate.</div>
 
 <!--
 The shared layer is the envelope and execution semantics. Do not arbitrarily normalize and add eV/angstrom, GPa, and F1. Even success rates depend on task distribution, difficulty, and budget, so stratify by family.
@@ -412,7 +335,7 @@ section: Roadmap
 
 # Generalization needs held-out tasks and new valid trials
 
-<p class="lede">Explore the evaluation axes for expanding two smoke workflows into a qualified suite.</p>
+<p class="lede">Proposed test axes, not measured coverage.</p>
 
 <CoverageExplorer />
 
@@ -432,8 +355,6 @@ section: Roadmap
 # Three testable deliverables define the contribution
 
 <div class="contribution-rows"><div><b>01</b><h2>Domain contract & adapters</h2><p>Shared contracts and conformance checks<br>Preserve each scientific estimand</p><small>Test: reuse the process on a new benchmark</small></div><div><b>02</b><h2>Evidence & evaluation suite</h2><p>Real athletes and independent verifiers<br>Quantity audits and failure attribution</p><small>Test: replay evidence behind each conclusion</small></div><div><b>03</b><h2>Generalization study</h2><p>Lineage holdouts and agent / budget comparisons<br>Transfer to unseen source families</p><small>Test: preregistered metrics and audited costs</small></div></div>
-<p class="mini" style="margin-top:18px">Delivered: two derived workflows, a shared authoring guide, and friction logs. Generalization research and formal admission remain future work.</p>
-
 <!--
 Distinguish delivered engineering from proposed research. Yi's scope is domain contracts, adapter qualification, evidence, and study design; other collaborators retain their production, manuscript, and domain-review responsibilities.
 A future adaptation-method comparison could measure human time, first-pass qualification, repair rounds, and unseen-benchmark admission. There are no such controlled results yet, so no benefit chart is shown.
@@ -450,7 +371,7 @@ section: Roadmap
 
 <RoadmapTrack />
 
-<p class="mini" style="margin-top:15px">M0–M6 are dependency milestones, not calendar commitments. Trials require budget and provider setup; admission also needs rights, membership, and task-store access.</p>
+<p class="mini" style="margin-top:15px">Milestone dates remain open until evidence and access gates clear.</p>
 
 <!--
 Click through the seven milestones to discuss each deliverable and exit criterion. This interactive track reuses the source JHU component structure. Later stages are proposed, not executed results.
@@ -464,12 +385,12 @@ section: Discussion
 
 <div class="kicker">Discussion / decisions needed</div>
 
-# First decide which capabilities belong in this collection
+# Set the collection's purpose and acceptance criteria
 
-<div class="discussion-grid"><div><b>01 / Purpose</b><h2>Diagnostics or frontier challenges?</h2><p>Fixed workflows test execution reliability.<br>Open-ended tasks need stronger semantic and leakage controls.</p></div><div><b>02 / Evidence</b><h2>What supports a scientific claim?</h2><p>Which properties need independent recalculation?<br>Which need source-author or domain-expert review?</p></div><div><b>03 / Investment</b><h2>What is trustworthy review worth?</h2><p>Budget for verifier compute, long-run recovery,<br>and continuing human review.</p></div><div class="discussion-action"><b>Proposed next action</b><h2>Contract v1 + a small athlete pilot</h2><p>Freeze the shared contract on the two tasks.<br>Then collect the first competitive-agent traces.</p></div></div>
+<div class="discussion-grid"><div><b>01 / Purpose</b><h2>Diagnostics or frontier tasks?</h2><p>Choose whether this collection measures workflow reliability or open-ended science.</p></div><div><b>02 / Evidence</b><h2>What earns scientific acceptance?</h2><p>Set the requirements for independent checks and human review.</p></div><div class="discussion-action"><b>Next action</b><h2>Approve athlete and human qualification</h2><p>Resolve Luna access, then run matched trials against the task difficulty protocol.</p></div></div>
 
 <!--
-Close by seeking alignment on domain scope and the first collection's purpose. Implement the shared envelope and pilot protocol before promising a universal leaderboard. A human baseline is possible once information and budget conditions are defined.
+Close by aligning on diagnostic versus frontier use, on approved Luna access, and on the matched human protocol. Complete the contract and difficulty criteria before proposing an index admission or general leaderboard.
 This presentation does not start paid agents or new Slurm jobs. It delivers slides and evidence replay.
 -->
 
@@ -532,7 +453,7 @@ section: Appendix
 
 # Trace each result back to its contract and evidence
 
-<div class="two-col source-index"><div><h2>Scientific / integration evidence</h2><a href="https://github.com/Open-SSI/harbor-master/pull/1" target="_blank">PR #1 / adaptations and validation ↗</a><p>CHIPS-FF REPORT / FRICTION_LOG<br>derived_workflow/evidence/harbor_oracle</p><p>MLIP Arena REPORT / friction-log<br>derived-cu2/reference-run / validation-receipt</p><p>AutoMat phase2/RESULTS<br>phase4/README / terminal-outcome</p></div><div><h2>Interaction / visual references</h2><a href="https://github.com/TRI-AMDD/presentation-design" target="_blank">TRI-AMDD presentation-design ↗</a><p>Final presentation: progressive disclosure,<br>case switching, reusable stages and controls</p><a href="https://github.com/yicao-elina/RSI-Diagnosis-Tool" target="_blank">RSI-Diagnosis-Tool / JHU Slidev ↗</a><p>JHU shell and reusable role / roadmap controls<br>Heritage blue #002D72; spirit blue #68ACE5</p></div></div>
+<div class="two-col source-index"><div><h2>Scientific / integration evidence</h2><a href="https://github.com/Open-SSI/harbor-master/pull/2" target="_blank">Open-SSI adaptations PR #2 ↗</a><p>CHIPS-FF REPORT / FRICTION_LOG<br>derived_workflow/evidence/harbor_oracle</p><p>MLIP Arena REPORT / friction-log<br>derived-cu2/reference-run / validation-receipt</p><p>AutoMat phase2/RESULTS<br>phase4/README / terminal-outcome</p><a href="https://github.com/yicao-elina/harbor-master/pull/1" target="_blank">yicao-elina stacked pilot PR #1 ↗</a></div><div><h2>Interaction / visual references</h2><a href="https://github.com/TRI-AMDD/presentation-design" target="_blank">TRI-AMDD presentation-design ↗</a><p>Final presentation: progressive disclosure,<br>case switching, reusable stages and controls</p><a href="https://github.com/yicao-elina/RSI-Diagnosis-Tool" target="_blank">RSI-Diagnosis-Tool / JHU Slidev ↗</a><p>JHU shell with E2E stages and roadmap<br>Heritage blue #002D72; spirit blue #68ACE5</p></div></div>
 <p class="mini" style="margin-top:20px">The runbook provides local paths, commands, citations, and interaction instructions. Presenter notes retain detailed sources and speaking cues.</p>
 
 <!--

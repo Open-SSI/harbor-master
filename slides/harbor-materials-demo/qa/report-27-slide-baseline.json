@@ -1,8 +1,8 @@
 {
   "language": "en",
   "design": "JHU original Slidev reusable components",
-  "created": "2026-12-02T19:00:45.368Z",
-  "base": "http://127.0.0.1:3058/#",
+  "created": "2026-12-02T22:01:06.333Z",
+  "base": "http://localhost:3059",
   "slideCount": 27,
   "slides": [
     {
@@ -13,7 +13,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -26,7 +26,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -39,7 +39,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -52,7 +52,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -65,7 +65,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -78,7 +78,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -91,7 +91,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -104,7 +104,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -117,11 +117,11 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         },
         {
-          "src": "http://127.0.0.1:3058/evidence/chipsff-workflow.png",
+          "src": "/evidence/chipsff-workflow.png",
           "ok": true
         }
       ]
@@ -134,11 +134,11 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         },
         {
-          "src": "http://127.0.0.1:3058/evidence/mlip-cu2.png",
+          "src": "/evidence/mlip-cu2.png",
           "ok": true
         }
       ]
@@ -151,20 +151,20 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
     },
     {
       "slide": 12,
-      "title": "Freeze an athlete configuration before a new agent trial",
+      "title": "Run one athlete on the fixed scientific contract",
       "headerHeight": 40.109375,
       "overflow": [],
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -177,20 +177,20 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
     },
     {
       "slide": 14,
-      "title": "Two derived workflows now have reviewable evidence",
+      "title": "One Qwen trial passed; three were rejected; Luna has no score",
       "headerHeight": 40.109375,
       "overflow": [],
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -203,7 +203,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -216,7 +216,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -229,7 +229,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -242,7 +242,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -255,7 +255,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -268,7 +268,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -281,7 +281,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -294,7 +294,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -307,7 +307,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -320,7 +320,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -333,7 +333,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -346,7 +346,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -359,7 +359,7 @@
       "bodyHeight": 720,
       "images": [
         {
-          "src": "./brand/jhu-logo-horizontal-white.png",
+          "src": "/brand/jhu-logo-horizontal-white.png",
           "ok": true
         }
       ]
@@ -371,6 +371,7 @@
     "before-after benchmark switch",
     "24 pipeline states: 2 benchmarks × 2 actors × 6 steps",
     "6 scoring controls and simulated tolerance boundary",
+    "6 athlete pilot result cells with explicit pass, reject and no-score states",
     "4 proposed coverage axes",
     "agenda links",
     "presenter route loads",

@@ -1,0 +1,181 @@
+{
+  "observed_at": "2026-12-02",
+  "summary": {
+    "qwen_valid_scored_cells": 4,
+    "qwen_reward_passes": 1,
+    "qwen_reward_failures": 3,
+    "luna_valid_scored_cells": 0,
+    "luna_infrastructure_attempts": 4
+  },
+  "actors": [
+    {
+      "id": "qwen35-4b",
+      "label": "Qwen 3.5 4.7B Q4_K_M + Harbor qwen-coder 0.29.2"
+    },
+    {
+      "id": "qwen3-8b",
+      "label": "Qwen 3 8.2B Q4_K_M + Harbor qwen-coder 0.29.2"
+    },
+    {
+      "id": "gpt6-luna",
+      "label": "GPT-6 Luna + Harbor Codex 0.163.0, reasoning low"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "chipsff-ge169",
+      "label": "CHIPS-FF Ge-169"
+    },
+    {
+      "id": "mlip-arena-cu2",
+      "label": "MLIP Arena Cu₂"
+    }
+  ],
+  "cells": [
+    {
+      "actor_id": "gpt6-luna",
+      "task_id": "chipsff-ge169",
+      "state": "blocked_infrastructure_no_valid_trial",
+      "reward": null,
+      "failure_class": "workspace_managed_policy_configuration_block",
+      "note": "No valid task response. Codex auth.json mode failed to load workspace-managed policies.",
+      "agent_execution_seconds": null,
+      "tokens": null,
+      "required_artifacts_present": 0,
+      "required_artifacts_total": 3,
+      "infrastructure_attempts": 3,
+      "verifier": null
+    },
+    {
+      "actor_id": "qwen3-8b",
+      "task_id": "chipsff-ge169",
+      "state": "verified_rejection_or_incomplete_submission",
+      "reward": 0.0,
+      "failure_class": "agent_execution_failure_with_rejected_submission",
+      "note": "Agent timeout. The required force archive was not delivered.",
+      "agent_execution_seconds": 904.574,
+      "tokens": {
+        "input": 361421,
+        "cached_input": 350862,
+        "output": 10551,
+        "cost_usd": null
+      },
+      "required_artifacts_present": 0,
+      "required_artifacts_total": 3,
+      "infrastructure_attempts": 0,
+      "verifier": {
+        "failure_class": "invalid_or_incomplete_submission",
+        "reason": "Missing required output: AI-MLFF-forces-mlearn_Ge-test-multimae.csv.zip",
+        "status": "fail"
+      }
+    },
+    {
+      "actor_id": "qwen35-4b",
+      "task_id": "chipsff-ge169",
+      "state": "verified_pass",
+      "reward": 1.0,
+      "failure_class": null,
+      "note": "Verifier pass. Force and stress components exactly match the source Oracle values.",
+      "agent_execution_seconds": 111.136,
+      "tokens": {
+        "input": 160972,
+        "cached_input": 152853,
+        "output": 1376,
+        "cost_usd": null
+      },
+      "required_artifacts_present": 3,
+      "required_artifacts_total": 3,
+      "infrastructure_attempts": 0,
+      "verifier": {
+        "atoms": 12,
+        "force_components": 36,
+        "force_mae_eV_per_A": 0.0852831549,
+        "record_id": "Ge-169",
+        "single_structure_only": true,
+        "source_parity": false,
+        "status": "pass",
+        "stress_components": 9,
+        "stress_mae_GPa": 0.5577934199111112
+      }
+    },
+    {
+      "actor_id": "gpt6-luna",
+      "task_id": "mlip-arena-cu2",
+      "state": "blocked_infrastructure_no_valid_trial",
+      "reward": null,
+      "failure_class": "authentication_or_endpoint_infrastructure_failure",
+      "note": "No valid task response. Harbor's API-key mode resolved an empty key.",
+      "agent_execution_seconds": null,
+      "tokens": null,
+      "required_artifacts_present": 0,
+      "required_artifacts_total": 2,
+      "infrastructure_attempts": 1,
+      "verifier": null
+    },
+    {
+      "actor_id": "qwen3-8b",
+      "task_id": "mlip-arena-cu2",
+      "state": "verified_rejection_or_incomplete_submission",
+      "reward": 0.0,
+      "failure_class": "agent_execution_failure_with_rejected_submission",
+      "note": "Agent timeout. The submission directory was not delivered.",
+      "agent_execution_seconds": 1204.553,
+      "tokens": {
+        "input": 1741125,
+        "cached_input": 1730451,
+        "output": 16688,
+        "cost_usd": null
+      },
+      "required_artifacts_present": 0,
+      "required_artifacts_total": 2,
+      "infrastructure_attempts": 0,
+      "verifier": {
+        "schema_version": 1,
+        "status": "fail",
+        "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+        "tolerances": {
+          "energy_eV_abs": 0.0001,
+          "force_eV_per_angstrom_abs": 0.0002,
+          "geometry_angstrom_abs": 2e-06
+        },
+        "checks": {},
+        "failures": [
+          "submission directory is missing"
+        ]
+      }
+    },
+    {
+      "actor_id": "qwen35-4b",
+      "task_id": "mlip-arena-cu2",
+      "state": "verified_rejection_or_incomplete_submission",
+      "reward": 0.0,
+      "failure_class": "agent_execution_failure_with_rejected_submission",
+      "note": "Verifier reject. metrics.json is absent; the submitted curve file has a nonstandard frame header.",
+      "agent_execution_seconds": 860.487,
+      "tokens": {
+        "input": 1394198,
+        "cached_input": 1366441,
+        "output": 13981,
+        "cost_usd": null
+      },
+      "required_artifacts_present": 1,
+      "required_artifacts_total": 2,
+      "infrastructure_attempts": 0,
+      "verifier": {
+        "schema_version": 1,
+        "status": "fail",
+        "estimand": "reproduction of one fixed MACE-MP(M) Cu2 curve, not MLIP Arena ranking parity",
+        "tolerances": {
+          "energy_eV_abs": 0.0001,
+          "force_eV_per_angstrom_abs": 0.0002,
+          "geometry_angstrom_abs": 2e-06
+        },
+        "checks": {},
+        "failures": [
+          "required CuCu.extxyz and/or metrics.json is missing"
+        ]
+      }
+    }
+  ],
+  "source": "docs/benchmark-pilot/pilot-results.json"
+}

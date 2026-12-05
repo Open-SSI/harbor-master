@@ -34,3 +34,4 @@ htmlcov/
 
 # Agent tooling
 .claude/
+.work/
